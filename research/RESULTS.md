@@ -221,6 +221,34 @@ stocks, Rs 20,000 of premium each; 54 entry settings x 3 expiry windows x 3
 strikes x 384 exits = 186,624 variants. Median PF 0.71 in-sample and 0.71
 held back; no variant reaches PF 1.3 even in-sample.
 
+## Round 7: option-chain information and machine learning (`features.py`, `study_features.py`, `ml_*.py`)
+
+A new information set: at each 15-minute decision bar (10:00-14:30), price
+features plus open interest (put-call ratio and its change, call/put OI
+build-up, distance to the largest-OI strikes) and implied volatility (ATM IV,
+its change, put-call skew), with the real net P&L of buying the ATM call or put
+at the next minute and selling at +30, +60 minutes or 15:15. SENSEX 12,825 and
+NIFTY 23,332 decision points. Unconditional PF of buying at any decision bar:
+0.68-0.84.
+
+* **Single-feature screen** (480 cells): no feature fifth gives PF > 1.1
+  in-sample on both indices. A first run showed a strong "60-minute reversal"
+  (PF 1.25-1.65 everywhere, 16-25 for one trade a day): the 60-minute return at
+  10:00/10:15 indexed past the start of the day array and read that day's
+  close. Fixed (the window now reaches into the previous session); the effect
+  vanished.
+* **Walk-forward gradient boosting** (two classifiers per horizon, retrained
+  monthly on all earlier rows of both indices; one trade per day per index at
+  the first bar whose best probability exceeds a threshold chosen in-sample).
+  Six settings/seeds: with the in-sample threshold rule, held-back PF SENSEX
+  1.36-2.06 and NIFTY 1.16-1.51 (50-130 trades each, wide intervals); the
+  averaged ensemble, same rule: SENSEX 1.12 (126 trades), NIFTY 1.15 (141),
+  without the 3 best trades 0.86 / 0.94. Higher-confidence trades do better
+  held-back (SENSEX threshold 0.55: PF 2.23 on 48 trades, 90% interval
+  1.19-4.43) but NIFTY's in-sample PF there is ~1.0 and choosing that threshold
+  now would be after the fact. Most informative features: opening gap, ATM
+  implied vol, days to expiry, skew, put-call ratio. Not proven.
+
 ## Reproduce
 
 ```bash
@@ -239,4 +267,6 @@ python -m research.opt_stage3                   # round 4, SENSEX and NIFTY toge
 python -m research.opt_stage3_bnf               # round 4, BANKNIFTY (+ NIFTY pairing)
 python -m research.opt_bnf_full                 # round 6, BANKNIFTY every day of the month (Upstox)
 python -m research.study_stocks && python -m research.analyze_stocks   # round 6, NIFTY 50 stock options
+python -m research.features SENSEX NIFTY && python -m research.study_features   # round 7, option-chain screen
+python -m research.ml_walkforward eod && python -m research.ml_robust && python -m research.ml_ensemble   # round 7, ML
 ```
