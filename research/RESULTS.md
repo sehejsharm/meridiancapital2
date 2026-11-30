@@ -174,6 +174,33 @@ un-optimised GK rules on NIFTY hold up better than any optimised variant (note
 that GK's own v17-v19 settings were chosen by the owner on data that includes
 2025-26, so its held-back figure is less independent than the others).
 
+## Round 5: hypotheses from the research literature (`families_lit.py`, `study_lit.py`)
+
+Four research agents surveyed Indian and global academic work, long-premium
+option research and practitioner material (their page fetches were blocked by
+this environment's network rules, so their citations rest on search-result
+extracts and were not opened in full). Every testable idea was run on SENSEX,
+with NIFTY as the second market, one lot per trade, same costs and periods.
+
+| Hypothesis (source) | Median PF SENSEX in-sample / held back | NIFTY in-sample / held back | Verdict |
+|---|---|---|---|
+| Market intraday momentum, first half-hour -> last half-hour (Gao, Han, Li & Zhou 2018) | 0.83 / 0.87 | 0.73 / 0.92 | fails |
+| Same, filtered: abs(return to 15:00) > z x 20-day sd, top-tercile realised vol (Baltussen et al. 2021; later studies) | 0.91 / 0.92 | 0.67 / 0.80 | fails |
+| Noise-area intraday momentum (Zarattini, Barbon & Aziz 2024) | 1.05 / 1.00 | 0.99 / 0.82 | fails (also decayed in 2024-26 replications per the agent) |
+| Unconditional open-to-close ATM straddle (Bhat, Pandey & Rao 2024; Muravyev & Ni 2020) | 0.55-0.96 / 0.25-1.00 | 0.46-0.81 / 0.16-0.80 | fails |
+| Intraday straddle when yesterday's realised vol > implied | too few trades; PF < 1 | — | fails |
+| Expiry-day final-hour straddle (India expiry-effects preprints) | 0.35-0.76 / 0.54-0.88 | 0.37-0.57 / 0.58-0.80 | fails |
+| Expiry-day last-half-hour reversal (preprint; SEBI's 2025 Jane Street order) | positive only in SENSEX's Thursday-expiry regime (PF 1.6-2.3 on 11-17 trades); 0.03-1.07 in the other regimes | 0.54-0.96 | not robust |
+
+A first run of the momentum test showed PF 4-5; the cause was a 30-minute
+look-ahead in its confirmation window, fixed before any result was used.
+
+The survey's own cost arithmetic matches the tests: a SENSEX option buyer
+needs a gross edge of roughly 1.5-3% of premium per trade to cover charges and
+spread, several times the intraday effects the papers report. SEBI's FY26 study
+(per the agents): 87.7% of individual F&O traders lost money; 90% of mainly
+option buyers lost.
+
 ## Reproduce
 
 ```bash
