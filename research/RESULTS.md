@@ -1,5 +1,12 @@
 # Second algorithm: strategy research (Nov 2026)
 
+> **Update, round 8: a strategy that clears PF 1.3 robustly, in a different
+> asset class.** Monthly cross-sectional momentum on NSE cash equities
+> (delivery), Rs 50,000, survivorship-free universe: 49 of 64 settings have PF
+> > 1.3 in both the in-sample (Jul 2017 - Dec 2022) and held-back (Jan 2023 -
+> Aug 2026) periods, whole shares and full charges included. Details in
+> "Round 8" below. Everything on index and stock options (rounds 1-7) failed.
+
 Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
 profit factor above 1.3 that holds up. Real market prices only, nothing modelled.
@@ -249,6 +256,43 @@ NIFTY 23,332 decision points. Unconditional PF of buying at any decision bar:
   now would be after the fact. Most informative features: opening gap, ATM
   implied vol, days to expiry, skew, put-call ratio. Not proven.
 
+## Round 8: NSE cash equities, daily frameworks (`equity.py`, `study_equity.py`, `momentum.py`, `momentum_checks.py`)
+
+Asset class changed to cash equities on delivery: costs ~0.5% per round trip
+instead of option spreads, no margin, and decades of evidence for some
+frameworks. Data: NSE equity bhavcopy master (all EQ symbols, Jul 2017 - Aug
+2026, raw prices; checked against an independently adjusted NIFTY 500 set,
+which differs only on corporate-action dates). Splits and bonuses adjusted at
+standard ratios; universe each day = top 100/200 by 60-day median traded value
+known that day (no survivorship bias); NIFTYBEES as the market. Orders at the
+next open, 0.1% slippage per fill, Rs 20/order, STT 0.1% each side, stamp, fees,
+GST, DP charge.
+
+Six frameworks (small grids, in-sample Jul 2017 - Dec 2022, held back Jan 2023
+- Aug 2026): short-term mean reversion RSI(2) in uptrends (PF 0.46-0.89, fails),
+weekly 5-day reversal (0.64-0.98, fails), gap-down open-to-close reversal
+(0.49-0.94, fails), 52-week-high (inconsistent), Donchian breakout (fails
+in-sample), **monthly 12-1 / 6-1 momentum (passes)**.
+
+**Monthly momentum.** First session of each month: rank the top-N liquid
+stocks by return from t-L to t-21; hold the top k equally (Rs 50,000/k), keep a
+holding while it ranks within k x buffer; optional stock > 200-day average and
+market (NIFTYBEES) > 200-day average filters (cash otherwise).
+
+| Check | Result |
+|---|---|
+| Grid (k 3/5, N 100/200, L 6/12 months, filters on/off, buffer 1/2) | 50 of 64 settings PF > 1.3 in both periods; median PF 1.60 in-sample, 1.86 held back |
+| Whole shares only (price <= position size) | 49 of 64; median 1.63 / 1.82 |
+| Pre-set conservative choice: k=5, N=200, L=6 months, both filters, buffer 2 | Jul 2017 - Aug 2026: 176 trades, PF 1.82, win 49%, net Rs 85,725 on Rs 50,000 (~19%/yr simple), worst drawdown Rs 19,806 (~40% of capital), PF without 3 best trades 1.20 |
+| Same with 0.25% slippage per fill | PF 1.65 in-sample, 1.90 held back |
+| By year (PF) | 2018 0.51, 2019 0.37, 2020 1.56, 2021 4.73, 2022 0.86, 2023 3.17, 2024 3.79, 2025 0.72, 2026 (to Aug) 0.28 |
+| Biggest winners (real runs) | ADANIENT 2020-21 +273%, ADANIGREEN 2020-21 +243%, IRFC 2023-24 +152%, BSE 2023-24 +108% |
+| Benchmark NIFTYBEES buy & hold | 13.6%/yr (2017-22), 9.9%/yr (2023-26) |
+
+Caveats: profits come in trending years and losing years happen (4 of 9);
+drawdowns near 40% of a Rs 50k account; dividends are not added (conservative);
+demergers are not adjusted.
+
 ## Reproduce
 
 ```bash
@@ -269,4 +313,5 @@ python -m research.opt_bnf_full                 # round 6, BANKNIFTY every day o
 python -m research.study_stocks && python -m research.analyze_stocks   # round 6, NIFTY 50 stock options
 python -m research.features SENSEX NIFTY && python -m research.study_features   # round 7, option-chain screen
 python -m research.ml_walkforward eod && python -m research.ml_robust && python -m research.ml_ensemble   # round 7, ML
+python -m research.study_equity && python -m research.momentum && python -m research.momentum_checks   # round 8, equities
 ```
