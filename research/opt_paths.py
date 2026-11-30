@@ -91,11 +91,12 @@ def signal_table(sym: str, lookbacks, clearances, starts, ends, filters):
 
 
 def build(sym: str, lookbacks=(90,), clearances=(0.0,), starts=(59,), ends=(284,), filters=("none",),
-          dte_windows=((2, 6),), offsets=(3,), use_next: bool = True) -> PathSet:
+          dte_windows=((2, 6),), offsets=(3,), use_next: bool = True, source: str = "tm",
+          max_days: int = 7) -> PathSet:
     idx = D.load_index(sym)
     days, combos, sig = signal_table(sym, lookbacks, clearances, starts, ends, filters)
-    ch0 = runner.chains(sym, "tm", 0)
-    ch1 = runner.chains(sym, "tm", 1) if use_next else {}
+    ch0 = runner.chains(sym, source, 0, max_days)
+    ch1 = runner.chains(sym, source, 1, max_days) if use_next else {}
     step = D.STRIKE_STEP[sym]
     contracts = list(itertools.product(dte_windows, offsets))
     uniq: dict = {}

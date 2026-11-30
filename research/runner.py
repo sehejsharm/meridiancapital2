@@ -23,11 +23,12 @@ LOT = {"SENSEX": 20, "NIFTY": 65, "BANKNIFTY": 30}
 
 def build_cache(sym: str, source: str = "tm", skip: int = 0, width: int = 12, max_days: int = 7) -> str:
     os.makedirs(CACHE_DIR, exist_ok=True)
-    path = os.path.join(CACHE_DIR, f"{sym}_{source}_s{skip}.pkl")
+    path = os.path.join(CACHE_DIR, f"{sym}_{source}_s{skip}.pkl" if max_days == 7 or source == "tm" else
+                        f"{sym}_{source}_s{skip}_m{max_days}.pkl")
     if os.path.exists(path):
         return path
     idx = D.load_index(sym)
-    exps = D.expiries(sym)
+    exps = D.expiries(sym, source)
     step = D.STRIKE_STEP[sym]
     out: dict[date, tuple[date, D.Chain]] = {}
     for d in sorted(idx):
@@ -53,10 +54,10 @@ def build_cache(sym: str, source: str = "tm", skip: int = 0, width: int = 12, ma
 _CACHE: dict = {}
 
 
-def chains(sym: str, source: str = "tm", skip: int = 0):
-    key = (sym, source, skip)
+def chains(sym: str, source: str = "tm", skip: int = 0, max_days: int = 7):
+    key = (sym, source, skip, max_days)
     if key not in _CACHE:
-        with open(build_cache(sym, source, skip), "rb") as f:
+        with open(build_cache(sym, source, skip, max_days=max_days), "rb") as f:
             _CACHE[key] = pickle.load(f)
     return _CACHE[key]
 

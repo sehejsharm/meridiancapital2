@@ -95,10 +95,17 @@ def load_index(sym: str) -> dict[date, Day]:
     return out
 
 
+@lru_cache(maxsize=8)
 def expiries(sym: str, source: str = "tm") -> list[date]:
     if source == "tm":
         files = glob.glob(os.path.join(TM, "options", sym, "*.parquet"))
         return sorted(datetime.strptime(os.path.basename(f)[:10], "%Y-%m-%d").date() for f in files)
+    if source == "upstox":
+        import pyarrow.parquet as pq
+        out = set()
+        for f in glob.glob(os.path.join(UPSTOX, sym, f"{sym}_*.parquet")):
+            out |= set(pq.read_table(f, columns=["expiry"]).column(0).unique().to_pylist())
+        return sorted(date.fromisoformat(e) for e in out)
     raise ValueError(source)
 
 
@@ -133,16 +140,20 @@ def _load_upstox_year(sym: str, year: int) -> pd.DataFrame:
 
 
 def _load_expiry_upstox(sym: str, exp: date) -> dict[date, Chain]:
+    import pyarrow.parquet as pq
     parts = []
     for y in {exp.year, exp.year - 1}:
-        try:
-            yx = _load_upstox_year(sym, y)
-        except FileNotFoundError:
+        f = os.path.join(UPSTOX, sym, f"{sym}_{y}.parquet")
+        if not os.path.exists(f):
             continue
-        parts.append(yx[yx.expiry == exp.isoformat()])
+        t = pq.read_table(f, columns=["timestamp", "expiry", "open", "high", "low", "close", "volume", "strike", "option_type"],
+                          filters=[("expiry", "=", exp.isoformat())])
+        if t.num_rows:
+            parts.append(t.to_pandas())
     if not parts:
         return {}
     x = pd.concat(parts)
+    x["strike"] = x["strike"].astype(int)
     # Upstox writes a row for minutes with no trade (volume 0, last price
     # carried). Keep only traded minutes so both sources are treated alike.
     x = x[x.volume > 0]
