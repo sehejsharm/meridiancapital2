@@ -4,7 +4,8 @@ Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
 profit factor above 1.3 that holds up. Real market prices only, nothing modelled.
 
-**Outcome after four rounds (intraday; multi-day on monthly options; Ganesh
+**Outcome after six rounds (latest: BANKNIFTY on every day of the month and all
+NIFTY 50 stock options, also failing)**. Earlier summary: **after four rounds (intraday; multi-day on monthly options; Ganesh
 Kavach's own rules ported to SENSEX; a 60-million-variant optimisation of
 entry, contract and exits on SENSEX, NIFTY and BANKNIFTY): no setting clears
 PF 1.3 on SENSEX or BANKNIFTY out of sample. Settings that pass in-sample fail
@@ -201,6 +202,25 @@ spread, several times the intraday effects the papers report. SEBI's FY26 study
 (per the agents): 87.7% of individual F&O traders lost money; 90% of mainly
 option buyers lost.
 
+## Round 6: BANKNIFTY on every day of the month, and NIFTY 50 stock options
+
+**BANKNIFTY, all days of the month** (`opt_bnf_full.py`). Upstox 1-minute
+option data, Oct 2024 - Jun 2026 (BANKNIFTY weeklies until Nov 2024, then
+monthlies only); in-sample Oct 2024 - Jul 2025, held back Aug 2025 - Jun 2026.
+Expiry windows permuted: 0-1, 2-6, 7-13, 14-21, 22-35 days; 108 entry settings;
+0-3 strikes in the money; the 10,368-exit grid: 22,394,880 variants. In-sample
+rule as before with n >= 60 (shorter history): 882 pass, all in the 7-13 day
+window; held-back PF of those: median 0.84, none above 1.3.
+
+**NIFTY 50 stock options** (`stocks.py`, `study_stocks.py`, `analyze_stocks.py`).
+TradeMarkk 1-minute option bars for all 50 constituents (1,483 monthly
+contracts, ~30 sessions each; Jul 2021 - Mar 2024 and Sep 2025 - Jul 2026, with
+no data in between). No stock price series exists, so each stock's minute
+price is rebuilt by put-call parity from its own options. Trades pooled across
+stocks, Rs 20,000 of premium each; 54 entry settings x 3 expiry windows x 3
+strikes x 384 exits = 186,624 variants. Median PF 0.71 in-sample and 0.71
+held back; no variant reaches PF 1.3 even in-sample.
+
 ## Reproduce
 
 ```bash
@@ -217,4 +237,6 @@ python -m research.opt_stage1                   # round 4, entry search (GK exit
 python -m research.opt_stage2 SENSEX            # round 4, joint entry x contract x exit search
 python -m research.opt_stage3                   # round 4, SENSEX and NIFTY together
 python -m research.opt_stage3_bnf               # round 4, BANKNIFTY (+ NIFTY pairing)
+python -m research.opt_bnf_full                 # round 6, BANKNIFTY every day of the month (Upstox)
+python -m research.study_stocks && python -m research.analyze_stocks   # round 6, NIFTY 50 stock options
 ```
