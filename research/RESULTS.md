@@ -4,9 +4,11 @@ Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
 profit factor above 1.3 that holds up. Real market prices only, nothing modelled.
 
-**Outcome after three rounds (intraday; multi-day on monthly options; Ganesh
-Kavach's own rules ported to SENSEX): no strategy tested clears PF 1.3 on SENSEX
-or BANKNIFTY with enough robustness to trade.** Ganesh Kavach v19.1 on NIFTY
+**Outcome after four rounds (intraday; multi-day on monthly options; Ganesh
+Kavach's own rules ported to SENSEX; a 60-million-variant optimisation of
+entry, contract and exits on SENSEX, NIFTY and BANKNIFTY): no setting clears
+PF 1.3 on SENSEX or BANKNIFTY out of sample. Settings that pass in-sample fail
+held-back (median held-back PF 0.72-0.96).** Ganesh Kavach v19.1 on NIFTY
 itself makes PF 1.31-1.33 (realistic fills) / 1.23 (minute-close fills).
 The closest, family E on SENSEX (round 1), is described below with its
 weaknesses. Nothing here is ready for real money.
@@ -137,6 +139,41 @@ Data check: the SENSEX index and its options are minute-aligned (synthetic
 forward from real option prices vs index, change correlation 0.79 at lag 0,
 -0.01 at lag +1; NIFTY 0.91), so the gap is not a timestamp problem.
 
+## Round 4: optimising entry, contract and exits (`opt_*.py`)
+
+A compiled exit engine (`opt_kernel.py`, numba) evaluates every exit setting on
+every stored trade path; it reproduces the validated GK port exactly (SENSEX
+v19.1, 3 ITM: 400 trades, PF 0.94, net to the rupee). Paths (`opt_paths.py`)
+cover entry settings (lookback 30-180 min, breakout clearance 0-0.2%, entry
+window, direction filter: none / session average / day direction / gap
+direction / 20-day trend) and contracts (1-4 strikes in the money; expiry
+windows 0-6, 1-6, 2-6 days). The exit grid (10,368 settings) varies stop
+20-50%, break-even 15/25%/off, four trail shapes, late take-profit, fixed
+take-profit 40/80/150%/off, failed-breakout exit off/1/2 sigma, maximum hold
+60/120 min/off, exit time 14:40/15:10.
+
+Selection rule fixed before the runs: in-sample n >= 100, PF >= 1.3, PF without
+the 3 best trades >= 1.15, at least 3 of 4 half-years with PF > 1; held-back
+periods never used to choose.
+
+| Run | Variants | Pass in-sample | Held-back PF of those (median) | Share > 1.3 held-back |
+|---|---|---|---|---|
+| SENSEX joint search (stage 2) | 20,155,392 | 24,546 | 0.81 (top 200: 0.72) | 7% (top 200: 6%) |
+| Best SENSEX setting by in-sample robustness | 1 | in-sample PF 1.86 | 1.22 (without top 3: 0.88) | — |
+| SENSEX and NIFTY together (stage 3) | 15,116,544 pairs | 0 pass on both | — | — |
+| ... relaxed: in-sample PF >= 1.3 on both | 53 | — | SENSEX 0.59-0.94, NIFTY 0.64-0.86 | 0% |
+| BANKNIFTY (monthly, expiry week) | 15,116,544 | 19,541 | 0.96 (top 200: 0.96) | 9% (top 200: 4%) |
+| BANKNIFTY and NIFTY together | — | 0 pass on both | — | — |
+| GK v19.1 entry signal from NIFTY, SENSEX options | 1 | in-sample PF 1.13 | 0.95 | — |
+| Plain GK v19.1 on NIFTY, for reference | 1 | in-sample PF 1.33 | 1.32 (minute-close 1.21) | — |
+
+The pattern is the textbook sign of fitting noise: the more a setting is tuned
+to SENSEX's or BANKNIFTY's past, the worse it does on the months it was not
+tuned on, and nothing that works on one index works on the other. The plain,
+un-optimised GK rules on NIFTY hold up better than any optimised variant (note
+that GK's own v17-v19 settings were chosen by the owner on data that includes
+2025-26, so its held-back figure is less independent than the others).
+
 ## Reproduce
 
 ```bash
@@ -149,4 +186,8 @@ python -m research.study_e_itm                  # stage 5, moneyness x DTE, one 
 python -m research.study_positional             # round 2, multi-day on monthly options
 python -m research.validate_gk_port             # round 3, port vs the owner's GK markers
 python -m research.study_gk_sensex              # round 3, GK v19.1 on NIFTY and SENSEX
+python -m research.opt_stage1                   # round 4, entry search (GK exits)
+python -m research.opt_stage2 SENSEX            # round 4, joint entry x contract x exit search
+python -m research.opt_stage3                   # round 4, SENSEX and NIFTY together
+python -m research.opt_stage3_bnf               # round 4, BANKNIFTY (+ NIFTY pairing)
 ```
