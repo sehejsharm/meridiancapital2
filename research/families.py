@@ -321,3 +321,66 @@ def fam_s(sym, day, chain, ctx, p, costs: Costs, lot: int):
 
 
 FAMILIES["S"] = fam_s
+
+
+# ── IM: market intraday momentum (Gao, Han, Li & Zhou 2018) ───────────────────
+def fam_im(sym, day, chain, ctx, p, costs: Costs, lot: int):
+    """First half-hour return (previous close -> 09:45) predicts the last
+    half-hour: at `at` (default the 15:00 bar close) buy the ATM option in its
+    direction, sell at `force` (default 15:25)."""
+    pc = day.prev_close
+    if not math.isfinite(pc):
+        return []
+    r1 = day.c[hm2m(9, 44)] / pc - 1.0
+    if abs(r1) < p.get("k", 0.0) * (ctx["adr"] or 0):
+        return []
+    m = hm2m(*p.get("at", (14, 59)))
+    if p.get("confirm_mid"):  # Gao et al.'s second predictor: the half-hour ending at the entry, same direction
+        if (day.c[m] - day.c[m - 30]) * r1 <= 0:
+            return []
+    right = "CE" if r1 > 0 else "PE"
+    t = _enter(sym, day, chain, right, m, dict(p, force=p.get("force", (15, 25))), costs, lot, ctx, r1=round(r1, 4))
+    return [t] if t else []
+
+
+# ── NA: "noise area" intraday momentum (Zarattini, Barbon & Aziz 2024) ────────
+def fam_na(sym, day, chain, ctx, p, costs: Costs, lot: int):
+    """Bands = max/min(open, previous close) x (1 +/- sigma_t), sigma_t = mean over
+    the last 14 sessions of |close at minute t / that day's open - 1|. Checked
+    every `every` minutes: above the upper band buys a call, below the lower a
+    put; exit when the index closes back inside max(band, session average)
+    (min for puts), or at `force`. One position at a time; re-entry allowed."""
+    sig = ctx.get("na_sigma")
+    pc = day.prev_close
+    if sig is None or not math.isfinite(pc):
+        return []
+    up = max(day.o[0], pc) * (1 + p.get("mult", 1.0) * sig)
+    dn = min(day.o[0], pc) * (1 - p.get("mult", 1.0) * sig)
+    tw = twap(day)
+    every = p.get("every", 30)
+    s, e = hm2m(*p.get("start", (9, 45))), hm2m(*p.get("end", (14, 30)))
+    trades = []
+    m = s
+    while m <= e and len(trades) < p.get("max_trades", 3):
+        if (m + 1) % every != 0:   # bar closing on the half-hour / hour
+            m += 1
+            continue
+        right = "CE" if day.c[m] > up[m] else ("PE" if day.c[m] < dn[m] else None)
+        if right:
+            def spot_exit(mm, right=right):
+                if right == "CE" and day.c[mm] < max(up[mm], tw[mm]):
+                    return "BAND"
+                if right == "PE" and day.c[mm] > min(dn[mm], tw[mm]):
+                    return "BAND"
+                return None
+            t = _enter(sym, day, chain, right, m, p, costs, lot, ctx, spot_exit=spot_exit)
+            if t:
+                trades.append(t)
+                m = t.exit_m + 1
+                continue
+        m += 1
+    return trades
+
+
+FAMILIES["IM"] = fam_im
+FAMILIES["NA"] = fam_na

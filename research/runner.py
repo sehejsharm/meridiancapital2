@@ -62,14 +62,18 @@ def chains(sym: str, source: str = "tm", skip: int = 0):
 
 
 def contexts(sym: str) -> dict[date, dict]:
-    """Per-day facts known before the open: average daily range, trading DTE."""
+    """Per-day facts known before the open: average daily range, trading DTE,
+    and the noise-area sigma by minute (mean |close_t / open - 1| over the
+    previous 14 sessions)."""
     idx = D.load_index(sym)
     days = sorted(idx)
     rng = np.array([(np.max(idx[d].h) - np.min(idx[d].l)) / idx[d].c[-1] for d in days])
+    mv = np.stack([np.abs(idx[d].c / idx[d].o[0] - 1.0) for d in days])
     out = {}
     for i, d in enumerate(days):
         adr = float(np.mean(rng[max(0, i - 10): i])) if i >= 5 else float("nan")
-        out[d] = {"adr": adr, "i": i}
+        na = mv[i - 14: i].mean(axis=0) if i >= 14 else None
+        out[d] = {"adr": adr, "i": i, "na_sigma": na}
     return out
 
 
