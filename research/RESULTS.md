@@ -4,8 +4,10 @@ Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
 profit factor above 1.3 that holds up. Real market prices only, nothing modelled.
 
-**Outcome after two rounds (intraday, then multi-day on monthly options): no
-strategy tested clears PF 1.3 out of sample with enough robustness to trade.**
+**Outcome after three rounds (intraday; multi-day on monthly options; Ganesh
+Kavach's own rules ported to SENSEX): no strategy tested clears PF 1.3 on SENSEX
+or BANKNIFTY with enough robustness to trade.** Ganesh Kavach v19.1 on NIFTY
+itself makes PF 1.31-1.33 (realistic fills) / 1.23 (minute-close fills).
 The closest, family E on SENSEX (round 1), is described below with its
 weaknesses. Nothing here is ready for real money.
 
@@ -101,6 +103,40 @@ On Rs 50k a monthly at-the-money lot also costs about Rs 21,000 (NIFTY) to
 Rs 25,000 (BANKNIFTY), half the account, so even a working signal would risk
 far more per trade than Ganesh Kavach does.
 
+## Round 3: Ganesh Kavach v19.1 ported to SENSEX (`gk_port.py`)
+
+The rules are restated from the desk's `exit_rules.py`, the program-config
+tests and the changelog (90-minute Donchian breakout reaching into the previous
+session, entries 10:15-14:00, one trade a day, weekly contract 2-6 days out,
+2 strikes in the money, stop -30%, break-even +20%, trail 27.5% narrowing to
+20% by 180 min, runner +90%/10%, late take-profit +40% after 180 min, v19
+failed-breakout exit at 1 x IV-sigma, flat 15:10, sizing 1 lot per Rs 50k,
+50% cap, Rs 9,000 risk cap).
+
+**Port check.** With the v10-era settings behind the owner's backtest markers
+(one strike in the money, 2-8 days, -45% stop, fixed trail, no v19 exit),
+replayed on the owner's own NIFTY data with GK's minute-close convention: all
+519 marker days reproduced, 100% same entry minute, contract and side, 99.8%
+same exit minute and reason (`validate_gk_port.py`; with the Rs 9,000 cap at
+today's 65-lot size, 28 of those days are skipped for size). v19.1 on NIFTY,
+May 2021 - May 2026: 736 trades against the changelog's 737.
+
+| Run | Period | Trades | PF realistic fill | PF minute-close |
+|---|---|---|---|---|
+| NIFTY, GK v19.1 (baseline) | May 2021 - May 2026 | 736 | 1.33 (1.31 with Rs 50k sizing) | 1.23 |
+| SENSEX, v19.1, 3 strikes ITM (moneyness of NIFTY's 2) | Aug 2023 - Jul 2026 | 395 | 0.88 | 0.91 |
+| SENSEX, v19.1, 2 strikes ITM (literal) | same | 399 | 0.94 | 0.96 |
+| SENSEX, v18 (no failed-breakout exit), 3 ITM | same | 395 | 0.87 | — |
+| SENSEX, v19.1 3 ITM, Upstox prices instead of TradeMarkk | Nov 2024 - Jun 2026 | 222 | 0.82 (TradeMarkk: 0.77) | — |
+
+Same half-years, realistic fill, NIFTY vs SENSEX (3 ITM): 2023H2 1.06 / 0.91,
+2024H1 1.62 / 1.24, 2024H2 1.96 / 0.76, 2025H1 1.26 / 0.62, 2025H2 0.70 /
+0.92, 2026H1 1.88 / 0.96. SENSEX's worst drawdown exceeds the Rs 50k account.
+
+Data check: the SENSEX index and its options are minute-aligned (synthetic
+forward from real option prices vs index, change correlation 0.79 at lag 0,
+-0.01 at lag +1; NIFTY 0.91), so the gap is not a timestamp problem.
+
 ## Reproduce
 
 ```bash
@@ -111,4 +147,6 @@ python -m research.study_oos SENSEX             # stage 3, held-back period
 python -m research.study_e0                     # stage 4, expiry-day only, both indices
 python -m research.study_e_itm                  # stage 5, moneyness x DTE, one lot
 python -m research.study_positional             # round 2, multi-day on monthly options
+python -m research.validate_gk_port             # round 3, port vs the owner's GK markers
+python -m research.study_gk_sensex              # round 3, GK v19.1 on NIFTY and SENSEX
 ```
