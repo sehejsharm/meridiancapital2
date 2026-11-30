@@ -4,9 +4,10 @@ Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
 profit factor above 1.3 that holds up. Real market prices only, nothing modelled.
 
-**Outcome: no strategy tested clears PF 1.3 out of sample with enough
-robustness to trade.** The closest, family E on SENSEX, is described below with
-its weaknesses. Nothing here is ready for real money.
+**Outcome after two rounds (intraday, then multi-day on monthly options): no
+strategy tested clears PF 1.3 out of sample with enough robustness to trade.**
+The closest, family E on SENSEX (round 1), is described below with its
+weaknesses. Nothing here is ready for real money.
 
 ## Data (all real traded prices)
 
@@ -69,6 +70,37 @@ E is a fat-tailed, low-win-rate bet on a few expiry-day trend days a year. Its
 held-back PF passes 1.3 on SENSEX, but it is carried by a handful of trades and
 is not confirmed on NIFTY in 2025–26. It does not meet "PF over 1.3 for sure".
 
+## Round 2: multi-day trades on monthly options (BANKNIFTY, NIFTY)
+
+Data. TradeMarkk's monthly files only have tradable near-the-money strikes in
+the last ~5 sessions before expiry; Upstox has full-life monthly coverage only
+from 2025. So round 2 prices options from the **official NSE F&O bhavcopy**
+(daily, every contract; `rissin/nse-options-intraday` `historical_daily`).
+Checked against the one-minute data: daily high/low within 1% on 96% of
+BANKNIFTY and 85-88% of NIFTY contract-days; the bhavcopy close is NSE's
+last-half-hour closing price (median 0.4-0.5% from the 15:00-15:29 average), not
+the last trade. A long-history daily index file found on Hugging Face was
+rejected: its dates drift and its prices do not match the real index.
+
+Fill model (`positional_daily.py`). Decide at 15:00 from the one-minute index,
+fill at the official close (computed from 15:00-15:30, after the decision).
+Later sessions: premium stop hit if the day's low reaches it (gap opens fill at
+the open); exit rules read at 15:00, filled at the close; out by the close of the
+last session before expiry. One lot per trade. In-sample Aug 2021 - Mar 2025,
+held back Apr 2025 - Jun 2026.
+
+| Family | Idea | Median PF in-sample (BANKNIFTY / NIFTY) | Median PF held back | Verdict |
+|---|---|---|---|---|
+| P1 daily trend | 15:00 price beyond the prior 10/20 sessions' closes; exit on a 5/10-session opposite break, time or stop (64 settings) | 1.17 / 0.99 | 0.96 / 0.51 | fails |
+| P1, index exits only / in-the-money (32) | same, no premium stop or 2 strikes in the money | 1.22 / 0.92 | 0.72 / 0.44 | fails |
+| P2 pullback in trend | above the 20/50-session average, RSI(2) washed out; exit on rebound (32) | 0.31 / 0.78 | 0.43 / 0.46 | fails |
+| P3 strong-day momentum | a > 0.8-1.6 ATR day closing near its high; hold 1-5 sessions (18) | 1.20 / 0.74 | 0.83 / 1.40 | fails |
+| P4 overnight drift | buy a call at the close, sell at the next open (always, or above the 20-day average) | 0.69-0.80 / 0.87-1.07 | 0.42-0.51 / 0.49-0.61 | fails |
+
+On Rs 50k a monthly at-the-money lot also costs about Rs 21,000 (NIFTY) to
+Rs 25,000 (BANKNIFTY), half the account, so even a working signal would risk
+far more per trade than Ganesh Kavach does.
+
 ## Reproduce
 
 ```bash
@@ -78,4 +110,5 @@ python -m research.study_e_grid SENSEX          # stage 2, family E grid
 python -m research.study_oos SENSEX             # stage 3, held-back period
 python -m research.study_e0                     # stage 4, expiry-day only, both indices
 python -m research.study_e_itm                  # stage 5, moneyness x DTE, one lot
+python -m research.study_positional             # round 2, multi-day on monthly options
 ```
