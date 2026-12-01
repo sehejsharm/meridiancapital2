@@ -293,6 +293,33 @@ Caveats: profits come in trending years and losing years happen (4 of 9);
 drawdowns near 40% of a Rs 50k account; dividends are not added (conservative);
 demergers are not adjusted.
 
+## Round 9: intraday on cheaper instruments (`etf_intraday.py`, `study_etf.py`, `stock_intraday.py`, `gapfade_*.py`)
+
+**Index ETFs intraday (NIFTYBEES / BANKBEES, MIS).** Eight intraday frameworks on
+the validated one-minute index series (ETFs track with daily-return
+correlation 0.97-0.98; SENSEX ETFs trade ~Rs 1 crore a day, too thin). Before
+costs the trend-day pullback has a real edge on all three indices in both
+periods (gross PF NIFTY 1.43 / 1.52, BANKNIFTY 1.24 / 1.47, SENSEX 1.56 / 1.32),
+but it earns only 3-5 bps per trade against ~6.7 bps of intraday charges (STT,
+brokerage, fees), so net PF is 0.72-0.89 even with zero slippage. All other
+frameworks are weaker. Not viable at retail costs.
+
+**Stocks intraday, open to close (daily bars, survivorship-free universe).**
+Gap fade (short gap-ups / buy gap-downs of >= 3%, 2% stop, exit at close, top-200
+liquid, up to 3 x Rs 50,000): PF 1.58 in-sample (2,269 trades), 1.36 held back
+(1,494 trades); 72 of 108 neighbouring settings pass both periods (median 1.66 /
+1.42); both sides work; gap-and-go (the mirror) loses; 1-day reversal, 1-day
+continuation and intraday "tug of war" momentum fail. PF by year 1.20-2.44 for
+2018-2025, **0.68 for 2026 (Jan-Aug)**; 72 of 101 months positive; held-back PF
+1.25 at 0.10% slippage per side, 1.15 at 0.15%.
+
+**Execution check with real minute paths (NIFTY 50 names, prices rebuilt from
+their options):** entering at the official open PF 1.42; at 09:16 0.97, 09:20
+0.92, 09:30 1.01. The edge is the reversal of the opening auction print in the
+first minute or two: it is only capturable by trading inside NSE's 09:00-09:08
+pre-open call auction (fills at the equilibrium price, decided on the
+indicative price), which is a fragile, unverified execution dependency.
+
 ## Reproduce
 
 ```bash
@@ -314,4 +341,6 @@ python -m research.study_stocks && python -m research.analyze_stocks   # round 6
 python -m research.features SENSEX NIFTY && python -m research.study_features   # round 7, option-chain screen
 python -m research.ml_walkforward eod && python -m research.ml_robust && python -m research.ml_ensemble   # round 7, ML
 python -m research.study_equity && python -m research.momentum && python -m research.momentum_checks   # round 8, equities
+python -m research.study_etf                    # round 9, index ETFs intraday
+python -m research.stock_intraday && python -m research.gapfade_checks && python -m research.gapfade_minute   # round 9, stock gap fade
 ```
