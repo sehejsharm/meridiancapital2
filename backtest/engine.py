@@ -27,7 +27,7 @@ import pandas as pd
 
 from backtest import expiry as X
 from backtest.costs import order_cost, slip
-from backtest.sizing import size_position
+from backtest.sizing import risk_base, size_position
 from config.contracts import Contract
 from config.settings import Settings
 
@@ -194,7 +194,7 @@ class Backtester:
                     if roll and np.isfinite(stop_) and dir_ * (o - stop_) > 0:
                         sc = a["sc"][i]
                         m_need = lots_ * c_.lot_units * o * sc * c_.margin_pct
-                        if margin_used() + m_need <= rc.max_margin_util * min(prev_equity, rc.capital):
+                        if margin_used() + m_need <= rc.max_margin_util * risk_base(prev_equity, self.s):
                             open_leg(u, c_, dir_, lots_, o, sc, d, "roll", camp_,
                                      stop=stop_, best=best_, bars_held=held_, risk_inr=risk_)
                         else:

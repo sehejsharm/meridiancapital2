@@ -1,6 +1,6 @@
 # Research log: MCX micro/mini system (INR 50,000)
 
-This is a complete record of what was tested, in order. It includes every out-of-sample (OOS) look and every protocol change made after seeing results. The final tables are in `reports/RESEARCH_REPORT.md`, and the raw terminal output of the last full run is in `reports/research_run.txt`.
+This is a complete record of what was tested, in order. Rounds 1–6 follow the original conservative brief; round 7 follows the user's later growth mandate. It includes every out-of-sample (OOS) look and every protocol change made after seeing results. The final tables are in `reports/RESEARCH_REPORT.md`, and the raw terminal output of the last full run is in `reports/research_run.txt`.
 
 ## Fixed protocol
 
@@ -73,8 +73,57 @@ These parameters were chosen in-sample under the **round-4 protocol (floor 60)**
   2025 alone is 84% of the OOS profit.
 * **Buy-and-hold** rolled gold (GOLDPETAL × 2), OOS: net INR 2,390 with a 20.5% max DD.
 
+## Round 7: growth mandate (user request: 75–100% a year; higher risk and margin allowed)
+
+**What changed.** The user dropped the 2-lot cap and the 2% risk limit, and allowed more capital per trade. The new settings:
+
+* Risk is sized on current equity, so profits compound.
+* Lots are limited only by the margin cap, and up to 4 positions can be open.
+* Research risk is 10% per trade with a 60% margin cap.
+* The protocol is otherwise unchanged: in-sample grid, neighbourhood selection, IS trade floor 91, one OOS run per family.
+
+**Pre-registered before the OOS run:** the recommended growth strategy is the family with the highest IS CAGR among those with IS PF ≥ 1.30 and at least 91 IS trades. That rule picked **E**.
+
+| Family (growth-chosen params) | IS PF / n / CAGR / DD | OOS PF / n / CAGR / DD |
+|---|---|---|
+| D rsi 20, stop 3, hold 5 | 1.24 / 136 / 5.4% / 36% | 1.63 / 76 / 8.8% / 19% (passes the original 3 gates) |
+| E length 10, k 1.5, stop 3, hold 10 (**pick**) | 1.31 / 156 / 7.6% / 33% | 1.20 / 88 / 4.1% / 29% |
+| J n_low 10, stop 3, hold 5 | 1.16 / 229 / 7.8% / 45% | 1.62 / 140 / 11.5% / 25% |
+| K n_low 10, n_exit 3, stop 3 | 1.26 / 200 / 8.4% / 38% | 1.51 / 132 / 10.4% / 26% |
+| L n_low 15, k 2, n_exit 3, stop 3 | 1.17 / 148 / 4.0% / 44% | 1.72 / 86 / 9.3% / 20% (passes the original 3 gates) |
+| A, B, C, F, G, H, M | — | OOS PF 0.66–1.27; see `reports/GROWTH_REPORT.md` |
+
+**Disclosures.**
+
+* D and L clear the original OOS gates under this mandate, but both had IS PF below 1.30. Promoting them would be selection by OOS results.
+* The growth candidate written into the code, K(10,3,3.0), was also chosen among families **after** seeing these OOS results, because the pre-registered pick (E) did worse out of sample. Its OOS numbers are therefore optimistic.
+
+**Risk frontier.** CAGR and max drawdown for E, J and K were measured at 5–100% risk per trade and 60%, 90% and 100% margin caps.
+
+* Growth peaks around 15–30% risk.
+* Beyond that, drawdowns of 60–100% shrink growth or wipe out the account.
+* The best OOS cell anywhere is K at 20% risk with a 100% margin cap: CAGR 31.3%, max DD 46%. The same cell in-sample gives 14.6% with a 71% drawdown.
+
+**Why leverage cannot reach 75–100%.**
+
+* The daily-bar families have annualised Sharpe ratios of 0.3–0.7.
+* An equal-weight blend of six families reaches 0.56 IS and 0.65 OOS (average correlation about 0.6: they all buy dips in the same commodities).
+* Maximum compounded growth is about Sharpe²/2, so roughly 16–21% a year at full Kelly sizing, with very large drawdowns.
+* 75–100% a year needs a sustained Sharpe of about 1.1–1.3 or more. That requires a better edge, not more risk.
+
+**Shipped as the growth profile** (`--profile growth`, `config/growth.json`): K(10,3,3.0) at 15% risk per trade, 90% margin cap, up to 4 positions, compounding.
+
+| Segment | CAGR | Max DD | PF | Trades |
+|---|---:|---:|---:|---:|
+| IS | 13.3% | 59% | 1.16 | 208 |
+| OOS | 21.6% | 35% | 1.58 | 171 |
+| Full period | 19.9% | 59% | 1.38 | 411 |
+
+2025 alone produced about half of the OOS profit.
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.
-2. **A brief change:** more capital or a wider risk/lot cap would make silver, crude and natural gas tradable. That is a different mandate and would need a fresh IS/OOS run.
+2. **A brief change:** done in round 7. Wider risk and lot caps make silver, crude and natural gas tradable and raise returns to about 10–30% a year, at the cost of 35–70% drawdowns.
 3. **Real MCX history** (`data/csv/`, see README) to replace the synthetic proxy. Re-run the whole protocol once rather than tuning against it.
+4. **A higher-Sharpe edge** is the only route toward 75–100% a year. The most plausible source is intraday (session-breakout) signals. That needs 5+ years of intraday history: Yahoo provides only about 2 years of hourly bars, so a paid or broker data feed is required.

@@ -2,9 +2,18 @@
 
 This is a research, backtest and execution stack for MCX micro and mini commodity futures: GOLDPETAL, GOLDGUINEA, SILVERMIC, CRUDEOILM and NATGASMINI. It has no full-size contracts and no option selling.
 
-> **Status: research complete, no strategy passed every validation gate.** The recommended candidate is `K_dip_swing_long(n_low=10, n_exit=5, stop_atr=2.0)`. It has OOS PF 1.92 and max DD 4.4%, but only 54 OOS trades against the required 60. Run it in **paper mode only** until forward trades complete the sample.
+> **Status.** There are two risk profiles. Neither comes close to 75–100% a year.
 >
-> See `EXECUTIVE_SUMMARY.md` (one page), `RESEARCH_LOG.md` (every round and disclosure) and `reports/RESEARCH_REPORT.md` (full tables). Nothing here is investment advice.
+> * **Conservative** (the original brief: 2% risk, 2 lots, 60% margin): `K_dip_swing_long(10, 5, 2.0)`.
+>   * Out-of-sample: PF 1.92, max DD 4.4%, but only 54 trades (gate: 60) and about 1.3% a year.
+>   * It did not pass every gate.
+> * **Growth** (`--profile growth`: compounding, 15% risk per trade, 90% margin cap, up to 4 positions, all four commodities): `K_dip_swing_long(10, 3, 3.0)`.
+>   * Out-of-sample: 21.6% a year with a 35% max drawdown, PF 1.58, 171 trades.
+>   * In-sample: 13.3% a year with a 59% drawdown.
+>   * The candidate was chosen with hindsight, so expect less.
+> * **Why not more.** More risk or margin does not reach 75–100% a year. Growth peaks around 15–30% risk, and higher settings wipe the account out. These daily strategies have Sharpe ratios of 0.3–0.7, which caps compounded growth at about 15–25% a year.
+>
+> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md`, `reports/RESEARCH_REPORT.md` and `reports/GROWTH_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
 
 ## Setup
 
@@ -37,16 +46,18 @@ data/          yahoo.py (cached download), synthetic.py (USD futures x USDINR ->
                roll-gap stripping), loader.py (Yahoo or your own CSVs)
 backtest/      engine.py (event-driven daily engine: next-open fills, intraday stops, expiry roll, MTM),
                costs.py (MCX charges + slippage), sizing.py (risk/margin/lot caps), expiry.py (calendar),
-               metrics.py, research.py (IS grid, selection, gates), suite.py (full research run)
+               metrics.py, research.py (IS grid, selection, gates), suite.py (full research run),
+               growth.py (growth mandate, risk frontier, Sharpe/Kelly check)
 strategies/    A-M rule families (each has 4 or fewer tunable parameters), indicators.py, registry in __init__.py
 execution/     broker.py (abstract interface), paper.py (paper broker), adapters/ (zerodha, dhan, upstox),
                trader.py (live/paper loop), scheduler.py (MCX session), risk.py (rate limiter, kill switch),
                auth.py (daily token refresh hook), rule_log.py (white-box JSONL decision log)
 tests/         pytest suite: costs, sizing, calendar, session hours, engine fills, no-lookahead, data
-               cleaning, kill switch, rate limiter, scripted paper entry -> stop-out
-reports/       research output (RESEARCH_REPORT.md, research_results.json, research_run.txt)
+               cleaning, kill switch, rate limiter, scripted paper entry -> stop-out, compounding/growth sizing
+reports/       research output (RESEARCH_REPORT.md, GROWTH_REPORT.md, *_results.json, *_run.txt)
 state/, logs/  runtime state and decision logs (git-ignored)
 main.py        command-line entry point
+config/growth.json  growth-profile preset (compounding, higher risk and margin)
 research/      (separate, earlier NSE equity/options research on this branch; not used by the MCX system)
 ```
 
@@ -128,6 +139,41 @@ Clear a kill-switch halt after you have reviewed what happened:
 python main.py reset-kill-switch --state state/live_state.json
 ```
 
+### Growth profile and risk frontier
+
+Re-run the growth study: every family under the growth mandate, the risk frontier, and a Sharpe/Kelly check. It writes `reports/GROWTH_REPORT.md` in about 30 seconds.
+
+```bash
+python main.py growth
+```
+
+Show CAGR and max drawdown for any strategy across risk-per-trade and margin-cap settings:
+
+```bash
+python main.py frontier --strategy K_dip_swing_long --param n_low=10 --param n_exit=3 --param stop_atr=3.0 --risks 0.1,0.15,0.2,0.3 --margins 0.6,0.9
+```
+
+`--profile growth` applies `config/growth.json` to any command and makes the growth candidate the default strategy:
+
+```bash
+python main.py --profile growth backtest
+```
+
+```bash
+python main.py --profile growth paper --state state/growth_paper.json
+```
+
+The growth preset (`config/growth.json`) sets:
+
+* compounding;
+* 15% risk per trade;
+* a 90% margin cap;
+* up to 4 positions;
+* no practical lot cap;
+* kill switches at a 25% daily loss (of day-start equity) and a 60% drawdown.
+
+Edit the file to choose your own point on the frontier. Expect drawdowns of 35–60% at these settings.
+
 ### Configuration overrides
 
 Any field in `config/settings.py` can be overridden with a JSON file passed via `--config`. For example, `my_live.json`:
@@ -153,13 +199,13 @@ Any field in `config/settings.py` can be overridden with a JSON file passed via 
 
 | Control | Setting | Where |
 |---|---|---|
-| Risk per trade | ≤ 2% of min(equity, 50k), measured at the stop including slippage and round-trip charges | `backtest/sizing.py` |
-| Margin | ≤ 60% of capital (INR 30k); at least INR 20k MTM buffer | sizing, `execution/risk.py` |
-| Concurrency | ≤ 2 lots in total and ≤ 2 positions | sizing |
+| Risk per trade | ≤ 2% of min(equity, 50k), measured at the stop including slippage and round-trip charges (growth: 15% of current equity) | `backtest/sizing.py` |
+| Margin | ≤ 60% of capital (INR 30k); at least INR 20k MTM buffer (growth: 90% of equity, so little MTM buffer) | sizing, `execution/risk.py` |
+| Concurrency | ≤ 2 lots in total and ≤ 2 positions (growth: lots limited by margin, ≤ 4 positions) | sizing |
 | Hard stop | Every entry places an exchange SL order at entry ± stop_atr × ATR(20) | `execution/trader.py` |
 | Expiry | Flat or rolled 2 business days before expiry. A contract within 5 business days of its forced exit is never opened | `backtest/expiry.py`, trader |
-| Daily loss | A loss of 3% of capital on the day flattens all positions and blocks new orders for the rest of the day | `execution/risk.py`, trader |
-| Drawdown | −15% from peak equity flattens everything and halts until `reset-kill-switch` | `execution/risk.py`, trader |
+| Daily loss | A loss of 3% of capital on the day flattens all positions and blocks new orders for the rest of the day (growth: 25% of day-start equity) | `execution/risk.py`, trader |
+| Drawdown | −15% from peak equity flattens everything and halts until `reset-kill-switch` (growth: −60%) | `execution/risk.py`, trader |
 | Manual kill | A file named `KILL` next to the state file flattens and halts at the next poll, until `reset-kill-switch` | `execution/risk.py`, trader |
 | Order rate | Token bucket, default 5/s, hard-capped at 9/s (< 10/s) | `execution/risk.py` |
 

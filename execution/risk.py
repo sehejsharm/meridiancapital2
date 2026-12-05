@@ -50,7 +50,8 @@ class KillDecision:
 class KillSwitch:
     """Daily-loss and drawdown kill switch with a persistent halt flag.
 
-    * daily loss >= ``daily_loss_limit`` x capital  -> flatten, halt for the rest of the day
+    * daily loss >= ``daily_loss_limit`` x capital (x day-start equity when compounding)
+      -> flatten, halt for the rest of the day
     * drawdown from peak >= ``max_drawdown_halt``     -> flatten, halt until manual reset
     * a file named ``KILL`` next to the state file   -> flatten, halt until manual reset
     """
@@ -73,11 +74,12 @@ class KillSwitch:
         st["equity_peak"] = max(st.get("equity_peak", equity), equity)
         if st.get("halted_day") == today:
             return KillDecision(True, st.get("halt_reason", "daily halt"))
-        cap = self.rc.capital
+        # conservative profile: limit is a share of the fixed capital; growth profile: of today's opening equity
+        cap = st["day_start_equity"] if self.rc.compound else self.rc.capital
         day_loss = st["day_start_equity"] - equity
         if day_loss >= self.rc.daily_loss_limit * cap:
             st["halted_day"] = today
-            return self._halt(f"daily loss INR {day_loss:,.0f} >= {self.rc.daily_loss_limit:.0%} of capital")
+            return self._halt(f"daily loss INR {day_loss:,.0f} >= {self.rc.daily_loss_limit:.0%} of {'day-start equity' if self.rc.compound else 'capital'}")
         dd = (st["equity_peak"] - equity) / st["equity_peak"]
         if dd >= self.rc.max_drawdown_halt:
             return self._halt(f"drawdown {dd:.1%} >= {self.rc.max_drawdown_halt:.0%}", permanent=True)
@@ -106,4 +108,5 @@ class KillSwitch:
 
 def margin_ok(margin_used: float, new_margin: float, equity: float, settings: Settings) -> bool:
     rc = settings.risk
-    return margin_used + new_margin <= rc.max_margin_util * min(equity, rc.capital)
+    base = equity if rc.compound else min(equity, rc.capital)
+    return margin_used + new_margin <= rc.max_margin_util * base

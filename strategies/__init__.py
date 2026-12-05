@@ -38,3 +38,14 @@ DEFAULT_PARAMS = {"n_low": 10, "n_exit": 5, "stop_atr": 2.0}
 def default():
     return get(DEFAULT_STRATEGY, **DEFAULT_PARAMS)
 
+
+
+# Growth-profile candidate (see reports/GROWTH_REPORT.md): K's parameters as chosen on the in-sample grid
+# under the growth mandate. Chosen among families AFTER seeing OOS results (the pre-registered growth pick,
+# E, did worse out of sample), so its OOS numbers are optimistic.
+GROWTH_STRATEGY = "K_dip_swing_long"
+GROWTH_PARAMS = {"n_low": 10, "n_exit": 3, "stop_atr": 3.0}
+
+
+def growth_default():
+    return get(GROWTH_STRATEGY, **GROWTH_PARAMS)

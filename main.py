@@ -9,6 +9,10 @@
     python main.py live --broker zerodha --confirm-live   # real orders (see README first)
     python main.py status                        # positions, equity, kill-switch state
     python main.py reset-kill-switch             # clear a drawdown halt (manual)
+
+    python main.py growth                        # growth-mandate research + risk frontier -> reports/
+    python main.py frontier                      # CAGR / drawdown across risk and margin settings
+    python main.py --profile growth backtest     # any command with the growth preset (config/growth.json)
 """
 from __future__ import annotations
 
@@ -17,7 +21,14 @@ import json
 import logging
 import sys
 
-from config.settings import Settings
+from config.settings import Settings, _merge
+
+GROWTH_PRESET = "config/growth.json"
+
+
+def _default_strategy(args):
+    import strategies as ST
+    return ST.growth_default() if getattr(args, "profile", None) == "growth" else ST.default()
 
 
 def _params(kv: list[str] | None) -> dict:
@@ -57,7 +68,7 @@ def cmd_backtest(args, settings):
     from backtest.research import make_split, run_one
     from data import load_universe
     bars, _ = load_universe(settings)
-    st = ST.get(args.strategy, **_params(args.param)) if args.strategy else ST.default().with_params(**_params(args.param))
+    st = ST.get(args.strategy, **_params(args.param)) if args.strategy else _default_strategy(args).with_params(**_params(args.param))
     split = make_split(bars, settings)
     segs = {"IS": (split.is_start, split.is_end), "OOS": (split.oos_start, split.oos_end),
             "FULL": (split.is_start, split.oos_end)}
@@ -81,9 +92,32 @@ def cmd_backtest(args, settings):
 
 def cmd_trade(args, settings, live: bool):
     from execution.trader import run_trader
+    name, params = args.strategy, _params(args.param)
+    if not name:
+        d = _default_strategy(args)
+        name, params = d.name, {**d.params, **params}
     run_trader(settings, live=live, broker_name=args.broker, once=args.once,
-               confirm_live=getattr(args, "confirm_live", False), strategy_name=args.strategy,
-               params=_params(args.param), state_path=args.state)
+               confirm_live=getattr(args, "confirm_live", False), strategy_name=name,
+               params=params, state_path=args.state)
+
+
+def cmd_growth(args, settings):
+    from backtest.growth import run_growth
+    run_growth(settings, out_dir=args.out)
+
+
+def cmd_frontier(args, settings):
+    import strategies as ST
+    from backtest import research as R
+    from backtest.growth import frontier_table, risk_frontier
+    from data import load_universe
+    bars, _ = load_universe(settings)
+    split = R.make_split(bars, settings)
+    st = ST.get(args.strategy, **_params(args.param)) if args.strategy else ST.growth_default().with_params(**_params(args.param))
+    risks = tuple(float(x) for x in args.risks.split(","))
+    margins = tuple(float(x) for x in args.margins.split(","))
+    print(f"{st.label()} - CAGR / max drawdown, compounding, lots limited by margin, up to 4 positions")
+    print(frontier_table(risk_frontier(st, bars, settings, split, risks, margins)))
 
 
 def cmd_status(args, settings):
@@ -100,6 +134,9 @@ def cmd_reset(args, settings):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="JSON file overriding config/settings.py defaults")
+    ap.add_argument("--profile", choices=("conservative", "growth"), default="conservative",
+                    help="growth: apply config/growth.json (compounding, 15%% risk, 90%% margin, 4 positions) "
+                         "and default to the growth candidate")
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -129,6 +166,15 @@ def main(argv=None):
             t.add_argument("--confirm-live", action="store_true",
                            help="required: acknowledge that real orders will be sent")
 
+    g = sub.add_parser("growth", help="growth-mandate research and risk frontier")
+    g.add_argument("--out", default="reports")
+
+    f = sub.add_parser("frontier", help="CAGR / max drawdown across risk-per-trade and margin caps")
+    f.add_argument("--strategy", default=None, help="default: the growth candidate")
+    f.add_argument("--param", action="append")
+    f.add_argument("--risks", default="0.05,0.1,0.15,0.2,0.3,0.5,1.0")
+    f.add_argument("--margins", default="0.6,0.9,1.0")
+
     s = sub.add_parser("status")
     s.add_argument("--state", default="state/paper_state.json")
     k = sub.add_parser("reset-kill-switch")
@@ -137,7 +183,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    settings = Settings.from_json(args.config)
+    settings = Settings()
+    if args.profile == "growth":
+        with open(GROWTH_PRESET) as fh:
+            settings = _merge(settings, json.load(fh))
+    if args.config:
+        with open(args.config) as fh:
+            settings = _merge(settings, json.load(fh))
     if args.cmd == "fetch":
         cmd_fetch(args, settings)
     elif args.cmd == "research":
@@ -146,6 +198,10 @@ def main(argv=None):
         cmd_backtest(args, settings)
     elif args.cmd in ("paper", "live"):
         cmd_trade(args, settings, live=args.cmd == "live")
+    elif args.cmd == "growth":
+        cmd_growth(args, settings)
+    elif args.cmd == "frontier":
+        cmd_frontier(args, settings)
     elif args.cmd == "status":
         cmd_status(args, settings)
     elif args.cmd == "reset-kill-switch":

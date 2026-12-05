@@ -1,0 +1,11 @@
+{
+  "risk": {
+    "compound": true,
+    "risk_per_trade": 0.15,
+    "max_margin_util": 0.90,
+    "max_open_positions": 4,
+    "max_total_lots": 5000,
+    "daily_loss_limit": 0.25,
+    "max_drawdown_halt": 0.60
+  }
+}

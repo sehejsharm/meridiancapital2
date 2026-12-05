@@ -35,6 +35,9 @@ class RiskConfig:
     exit_bdays_before_expiry: int = 2        # flat 2 business days before expiry
     min_bdays_to_roll_on_entry: int = 5      # open the next contract if the front must be exited within 5 bdays
     roll_positions: bool = True              # re-open in the next contract after a forced exit
+    # False: size on min(equity, capital) - risk never grows past the INR 50k base (conservative brief).
+    # True: size on current equity, so profits compound (growth profile).
+    compound: bool = False
     # Live/paper kill switch
     daily_loss_limit: float = 0.03           # flatten + halt for the day at -3% on the day
     max_drawdown_halt: float = 0.15          # flatten + halt until manual reset at -15% from peak
