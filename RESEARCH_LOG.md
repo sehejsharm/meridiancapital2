@@ -1,6 +1,6 @@
 # Research log: MCX micro/mini system (INR 50,000)
 
-This is a complete record of what was tested, in order. Rounds 1–6 follow the original conservative brief; round 7 follows the user's later growth mandate. It includes every out-of-sample (OOS) look and every protocol change made after seeing results. The final tables are in `reports/RESEARCH_REPORT.md`, and the raw terminal output of the last full run is in `reports/research_run.txt`.
+This is a complete record of what was tested, in order. Rounds 1–6 follow the original conservative brief; round 7 follows the user's later growth mandate; round 8 tests intraday strategies on 5-minute data. It includes every out-of-sample (OOS) look and every protocol change made after seeing results. The final tables are in `reports/RESEARCH_REPORT.md`, and the raw terminal output of the last full run is in `reports/research_run.txt`.
 
 ## Fixed protocol
 
@@ -157,9 +157,41 @@ These parameters were chosen in-sample under the **round-4 protocol (floor 60)**
 * An engine smoke test ran each family once at its default parameters on **IS only**.
 * It showed that I6's "no stop" grid value sized trades at a 50 × ATR notional stop. That forced 1-lot GOLDPETAL trades, which the INR 20 per order brokerage swamps. The value was replaced by a 2 × ATR stop before the grid run. No OOS data had been touched.
 
+### Results (`reports/INTRADAY_REPORT.md`, raw output in `reports/intraday_run.txt`)
+
+Every family lost money in-sample and out-of-sample. At the 10% research risk each one lost almost the whole account.
+
+| Family (IS-chosen params) | IS PF / Sharpe | OOS PF / Sharpe | OOS CAGR / max DD |
+|---|---|---|---|
+| I1 ORB 09:00 (60 min, stop 0.5 × range, no target) | 0.43 / −3.13 | 0.52 / −2.14 | −46% / 99% |
+| I2 ORB 08:30 NY (30 min, stop 1.0 × range, no target) | 0.59 / −2.16 | 0.34 / −3.00 | −47% / 99% |
+| I3 prior-day breakout (buf 0.1, stop 1.0 ATR) | 0.68 / −1.50 | 0.88 / −1.30 | −45% / 99% |
+| I4 intraday momentum (19:00 IST, 0.25 ATR, stop 0.5 ATR) | 0.67 / −1.65 | 0.67 / −1.91 | −45% / 98% |
+| I5 VWAP fade (1.0 ATR, stop 0.25 ATR, from 10:00) | 0.61 / −0.92 | 0.26 / −1.91 | −30% / 91% |
+| I6 session drift (short 08:30 NY → square-off, stop 0.5 ATR) | 0.54 / −1.83 | 0.58 / −2.08 | −46% / 99% |
+
+* **Pre-registered pick: none.** No family reached IS PF 1.30, and none reached IS PF 1.0 for the fallback rule. The deep-dive (cost stress, neighbours, random test, frontier) therefore did not run.
+* **Kelly ceiling: 0%.** The equal-weight blend has a Sharpe of −3.7 IS and −4.1 OOS.
+
+**Why: the gross edge is smaller than the cost of trading it.** This is a post-hoc diagnostic on the chosen settings, not used for selection.
+
+* Before any cost, the chosen settings make −0.2 to +4.5 bp per trade in-sample and −11 to +8 bp out-of-sample. Per-trade standard deviations are 50–210 bp.
+* The best point of any grid (I4 at 10 h, 0.5 ATR) makes +8 bp in-sample.
+* A round trip at the brief's costs pays 10 bp of slippage plus about 1.7 bp of charges plus INR 47 of brokerage with GST. On a INR 50k account that brokerage is another 6–20 bp, because each trade's notional is only INR 20–80k.
+* Re-running the same trades with slippage cut to one tick per side, at 2% risk, still loses in every family (OOS PF 0.40–0.66). The median charges plus brokerage per taken trade is still 7–21 bp.
+
+**Disclosures.**
+
+* There were 12 OOS evaluations in this round:
+  * 6 pre-registered chosen-parameter runs;
+  * 6 near-frictionless diagnostic runs, made after the results were known and used for no decision.
+* `python main.py intraday` was run four times while report sections were added. No parameter, grid or rule changed between runs, and the selections and OOS numbers were identical each time.
+
+**Conclusion.** Simple intraday price patterns on these contracts move the account away from 75–100% a year. On a INR 50k account, costs per trade are larger than any edge measured here. The daily growth profile (round 7) stays the best realistic option.
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.
 2. **A brief change:** done in round 7. Wider risk and lot caps make silver, crude and natural gas tradable and raise returns to about 10–30% a year, at the cost of 35–70% drawdowns.
 3. **Real MCX history** (`data/csv/`, see README) to replace the synthetic proxy. Re-run the whole protocol once rather than tuning against it.
-4. **A higher-Sharpe edge** is the only route toward 75–100% a year. The most plausible source is intraday (session-breakout) signals. That needs 5+ years of intraday history: Yahoo provides only about 2 years of hourly bars, so a paid or broker data feed is required.
+4. **A higher-Sharpe edge** is the only route toward 75–100% a year. Round 8 tested the most plausible retail candidate, intraday session signals, on 17 years of 5-minute data, and it failed: gross edges of a few basis points per trade are smaller than the costs. Real MCX tick data with measured spreads could narrow the cost side, but no family here made money even with slippage cut to one tick.

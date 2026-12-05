@@ -1,0 +1,998 @@
+{
+ "settings": {
+  "costs": {
+   "brokerage_per_order": 20.0,
+   "ctt_sell": 0.0001,
+   "exchange_txn": 2.1e-05,
+   "sebi_per_crore": 10.0,
+   "stamp_buy": 2e-05,
+   "gst": 0.18,
+   "slippage_pct": 0.0005
+  },
+  "risk": {
+   "capital": 50000.0,
+   "risk_per_trade": 0.1,
+   "max_margin_util": 0.6,
+   "max_open_positions": 4,
+   "max_total_lots": 5000,
+   "exit_bdays_before_expiry": 2,
+   "min_bdays_to_roll_on_entry": 5,
+   "roll_positions": true,
+   "compound": true,
+   "daily_loss_limit": 0.03,
+   "max_drawdown_halt": 0.15,
+   "max_orders_per_sec": 5.0
+  },
+  "data": {
+   "source": "yahoo",
+   "csv_dir": "data/csv",
+   "cache_dir": "data/cache",
+   "download_start": "2008-01-01",
+   "backtest_start": "2010-01-01",
+   "backtest_end": null,
+   "fx_ticker": "USDINR=X",
+   "apply_import_duty": true,
+   "roll_adjust": true,
+   "carry_drift_annual": 0.03,
+   "is_fraction": 0.6
+  },
+  "execution": {
+   "broker": "paper",
+   "poll_seconds": 300,
+   "entry_delay_minutes": 5,
+   "limit_buffer_pct": 0.002,
+   "stop_limit_buffer_pct": 0.005,
+   "order_tag": "MCXALGO1",
+   "holidays_file": "config/mcx_holidays.txt",
+   "expected_static_ip": "",
+   "log_dir": "logs"
+  },
+  "universe": [
+   "GOLD",
+   "SILVER",
+   "CRUDE",
+   "NATGAS"
+  ],
+  "contracts": [
+   "GOLDPETAL",
+   "GOLDGUINEA",
+   "SILVERMIC",
+   "CRUDEOILM",
+   "NATGASMINI"
+  ]
+ },
+ "split": {
+  "is_start": "2010-01-04",
+  "is_end": "2020-02-28",
+  "oos_start": "2020-03-02",
+  "oos_end": "2026-12-04"
+ },
+ "floor": 91,
+ "table": "| Strategy | Params (chosen IS) | Seg | Trades | Win% | PF | Net P&L (INR) | Max DD | CAGR | Gate |\n|---|---|---|---:|---:|---:|---:|---:|---:|---|\n| I1_orb_mcx_open | or_min=60, stop_frac=0.5, target_r=inf | IS | 373 | 5.6% | 0.43 | -49,516 | 99.1% | -37.38% |  |\n| I1_orb_mcx_open | or_min=60, stop_frac=0.5, target_r=inf | OOS | 466 | 7.3% | 0.52 | -49,285 | 98.5% | -46.49% | fail |\n| I2_orb_us_open | or_min=30, stop_frac=1.0, target_r=inf | IS | 453 | 25.2% | 0.59 | -49,516 | 99.0% | -36.59% |  |\n| I2_orb_us_open | or_min=30, stop_frac=1.0, target_r=inf | OOS | 259 | 21.2% | 0.34 | -49,327 | 98.7% | -46.86% | fail |\n| I3_prior_day_breakout | buf=0.1, stop_atr=1.0 | IS | 477 | 37.3% | 0.68 | -49,339 | 98.7% | -34.93% |  |\n| I3_prior_day_breakout | buf=0.1, stop_atr=1.0 | OOS | 640 | 38.4% | 0.88 | -49,113 | 99.4% | -45.18% | fail |\n| I4_intraday_momentum | t_dec_h=10.0, thr_atr=0.25, stop_atr=0.5 | IS | 356 | 33.4% | 0.67 | -49,446 | 99.3% | -35.80% |  |\n| I4_intraday_momentum | t_dec_h=10.0, thr_atr=0.25, stop_atr=0.5 | OOS | 371 | 35.0% | 0.67 | -49,169 | 98.3% | -45.27% | fail |\n| I5_vwap_fade | k_dev=1.0, stop_atr=0.25, start_h=1.0 | IS | 258 | 27.1% | 0.61 | -42,443 | 86.6% | -16.99% |  |\n| I5_vwap_fade | k_dev=1.0, stop_atr=0.25, start_h=1.0 | OOS | 159 | 20.8% | 0.26 | -45,411 | 90.8% | -29.77% | fail |\n| I6_session_drift | window=2, side=-1, stop_atr=0.5 | IS | 271 | 26.2% | 0.54 | -49,419 | 98.9% | -35.45% |  |\n| I6_session_drift | window=2, side=-1, stop_atr=0.5 | OOS | 266 | 26.7% | 0.58 | -49,247 | 98.9% | -46.25% | fail |",
+ "pick": null,
+ "pick_flagged": true,
+ "decomposition": [
+  {
+   "strategy": "I1_orb_mcx_open",
+   "IS": {
+    "n": 9062,
+    "gross_bp": -0.15035838611934002,
+    "sd_bp": 53.563404284638374,
+    "breakeven_slip_pct": -0.0093477919305967,
+    "tick_cost_bp_median": 8.357370564274476,
+    "tick_pf": 0.4507151615025205,
+    "tick_cagr": -0.2652945907813562,
+    "tick_cagr_txt": "-26.5%",
+    "tick_sharpe": -2.7933099254500307,
+    "tick_dd": 0.9571403289122007
+   },
+   "OOS": {
+    "n": 6859,
+    "gross_bp": 1.8875919316344314,
+    "sd_bp": 89.150594306418,
+    "breakeven_slip_pct": 0.0008419596581721578,
+    "tick_cost_bp_median": 9.446934417356372,
+    "tick_pf": 0.638770552654745,
+    "tick_cagr": -0.35521195443943243,
+    "tick_cagr_txt": "-35.5%",
+    "tick_sharpe": -1.5872819060786842,
+    "tick_dd": 0.9484501372475251
+   }
+  },
+  {
+   "strategy": "I2_orb_us_open",
+   "IS": {
+    "n": 10073,
+    "gross_bp": 3.453810586875601,
+    "sd_bp": 89.91318272243477,
+    "breakeven_slip_pct": 0.008673052934378004,
+    "tick_cost_bp_median": 13.665954071601782,
+    "tick_pf": 0.5884813464800218,
+    "tick_cagr": -0.2535261483839333,
+    "tick_cagr_txt": "-25.4%",
+    "tick_sharpe": -1.906816475397628,
+    "tick_dd": 0.9494639275311869
+   },
+   "OOS": {
+    "n": 6773,
+    "gross_bp": 4.486942539451339,
+    "sd_bp": 126.74666889358251,
+    "breakeven_slip_pct": 0.013838712697256695,
+    "tick_cost_bp_median": 13.419035303196239,
+    "tick_pf": 0.6178528001952291,
+    "tick_cagr": -0.35140779551776236,
+    "tick_cagr_txt": "-35.1%",
+    "tick_sharpe": -2.6156718979313975,
+    "tick_dd": 0.9542400284410709
+   }
+  },
+  {
+   "strategy": "I3_prior_day_breakout",
+   "IS": {
+    "n": 8161,
+    "gross_bp": 4.459881218366818,
+    "sd_bp": 146.05052263133427,
+    "breakeven_slip_pct": 0.013703406091834092,
+    "tick_cost_bp_median": 20.91837055031229,
+    "tick_pf": 0.46294000376069766,
+    "tick_cagr": -0.23598272507339657,
+    "tick_cagr_txt": "-23.6%",
+    "tick_sharpe": -3.193085889639322,
+    "tick_dd": 0.9349719262560025
+   },
+   "OOS": {
+    "n": 5559,
+    "gross_bp": 5.682559918146251,
+    "sd_bp": 212.5310918003083,
+    "breakeven_slip_pct": 0.019816799590731255,
+    "tick_cost_bp_median": 16.394630130545572,
+    "tick_pf": 0.5891099315639502,
+    "tick_cagr": -0.28518073937883925,
+    "tick_cagr_txt": "-28.5%",
+    "tick_sharpe": -3.1344024001720614,
+    "tick_dd": 0.905444036727184
+   }
+  },
+  {
+   "strategy": "I4_intraday_momentum",
+   "IS": {
+    "n": 5299,
+    "gross_bp": 3.792361473520649,
+    "sd_bp": 108.4951999705975,
+    "breakeven_slip_pct": 0.010365807367603246,
+    "tick_cost_bp_median": 14.350644123661176,
+    "tick_pf": 0.6375456874641453,
+    "tick_cagr": -0.24568971305034226,
+    "tick_cagr_txt": "-24.6%",
+    "tick_sharpe": -2.128981275876944,
+    "tick_dd": 0.9549672776832648
+   },
+   "OOS": {
+    "n": 3666,
+    "gross_bp": 7.9121416390978085,
+    "sd_bp": 154.92294691443038,
+    "breakeven_slip_pct": 0.030964708195489042,
+    "tick_cost_bp_median": 12.114381334121859,
+    "tick_pf": 0.6550448716772292,
+    "tick_cagr": -0.30247471553090144,
+    "tick_cagr_txt": "-30.2%",
+    "tick_sharpe": -2.3133595814539327,
+    "tick_dd": 0.9156629864757615
+   }
+  },
+  {
+   "strategy": "I5_vwap_fade",
+   "IS": {
+    "n": 394,
+    "gross_bp": 2.43766523933052,
+    "sd_bp": 89.65378245781794,
+    "breakeven_slip_pct": 0.0035923261966526,
+    "tick_cost_bp_median": 6.547676489867905,
+    "tick_pf": 0.6825137861479301,
+    "tick_cagr": -0.09573255942199677,
+    "tick_cagr_txt": "-9.6%",
+    "tick_sharpe": -0.797009487897884,
+    "tick_dd": 0.6822593886436659
+   },
+   "OOS": {
+    "n": 336,
+    "gross_bp": -10.9645507773668,
+    "sd_bp": 97.47510942958812,
+    "breakeven_slip_pct": -0.063418753886834,
+    "tick_cost_bp_median": 7.312902449946815,
+    "tick_pf": 0.40111293393160974,
+    "tick_cagr": -0.1651172284911152,
+    "tick_cagr_txt": "-16.5%",
+    "tick_sharpe": -1.6888296498360253,
+    "tick_dd": 0.7045919922408793
+   }
+  },
+  {
+   "strategy": "I6_session_drift",
+   "IS": {
+    "n": 10425,
+    "gross_bp": 3.775014560204932,
+    "sd_bp": 116.03130585116475,
+    "breakeven_slip_pct": 0.01027907280102466,
+    "tick_cost_bp_median": 14.639955051459957,
+    "tick_pf": 0.5267655867502149,
+    "tick_cagr": -0.24269227296614115,
+    "tick_cagr_txt": "-24.3%",
+    "tick_sharpe": -2.021660832171149,
+    "tick_dd": 0.9462890062572651
+   },
+   "OOS": {
+    "n": 6978,
+    "gross_bp": 2.26640464011265,
+    "sd_bp": 160.7764491811078,
+    "breakeven_slip_pct": 0.002736023200563251,
+    "tick_cost_bp_median": 13.354004507158127,
+    "tick_pf": 0.6165997643658512,
+    "tick_cagr": -0.32787612236727304,
+    "tick_cagr_txt": "-32.8%",
+    "tick_sharpe": -2.476378549840112,
+    "tick_dd": 0.9408288625553034
+   }
+  }
+ ],
+ "blend": {
+  "IS": {
+   "single": {
+    "I1_orb_mcx_open": -3.13,
+    "I2_orb_us_open": -2.16,
+    "I3_prior_day_breakout": -1.5,
+    "I4_intraday_momentum": -1.65,
+    "I5_vwap_fade": -0.92,
+    "I6_session_drift": -1.83
+   },
+   "blend": -3.71,
+   "avg_corr": 0.07,
+   "kelly_growth": 0.0
+  },
+  "OOS": {
+   "single": {
+    "I1_orb_mcx_open": -2.14,
+    "I2_orb_us_open": -3.0,
+    "I3_prior_day_breakout": -1.3,
+    "I4_intraday_momentum": -1.91,
+    "I5_vwap_fade": -1.91,
+    "I6_session_drift": -2.08
+   },
+   "blend": -4.14,
+   "avg_corr": 0.04,
+   "kelly_growth": 0.0
+  }
+ },
+ "best_oos": {
+  "strategy": "I5_vwap_fade",
+  "cagr": -0.29774181108886244,
+  "max_dd": 0.9082139790387749
+ },
+ "results": [
+  {
+   "strategy": "I1_orb_mcx_open",
+   "params": {
+    "or_min": 60,
+    "stop_frac": 0.5,
+    "target_r": null
+   },
+   "rules": "Range = high/low of the first 60 min after 09:00 IST (MCX open). Buy-stop at the range high, sell-stop at the range low (first touch wins, one trade a day). Stop 0.5 x range from the trigger; target none; flat 15 min before the MCX close.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 373,
+    "legs": 373,
+    "win_rate": 0.05630026809651475,
+    "profit_factor": 0.4262655674898063,
+    "net_pnl": -49516.16049739085,
+    "gross_pnl": -25969.475762616516,
+    "costs": 23546.684734774324,
+    "avg_trade": -132.75110052919797,
+    "avg_win": 1751.8503549745863,
+    "avg_loss": -245.18471009050327,
+    "max_drawdown": 0.9913602932834867,
+    "cagr": -0.37376549609269183,
+    "sharpe": -3.1279004335460985,
+    "final_equity": 483.83950260913116,
+    "avg_bars_held": 31.22520107238606,
+    "long_trades": 215,
+    "long_pf": 0.46858205506350153,
+    "short_pf": 0.3664486549328445,
+    "pf_ex_top3": 0.22266136821877516,
+    "by_underlying": {
+     "GOLD": 253,
+     "SILVER": 82,
+     "CRUDE": 31,
+     "NATGAS": 7
+    },
+    "skipped": {
+     "risk+margin": 428,
+     "risk": 8261
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 466,
+    "legs": 466,
+    "win_rate": 0.07296137339055794,
+    "profit_factor": 0.5220968630492063,
+    "net_pnl": -49285.01776932762,
+    "gross_pnl": -21947.05089752978,
+    "costs": 27337.96687179783,
+    "avg_trade": -105.76184070671164,
+    "avg_win": 1583.6062350643085,
+    "avg_loss": -238.72136518869007,
+    "max_drawdown": 0.985384933002429,
+    "cagr": -0.4649419156434573,
+    "sharpe": -2.1389992762799803,
+    "final_equity": 714.9822306723436,
+    "avg_bars_held": 29.435622317596568,
+    "long_trades": 246,
+    "long_pf": 0.6995523610992119,
+    "short_pf": 0.35193772202682,
+    "pf_ex_top3": 0.33123781718507495,
+    "by_underlying": {
+     "GOLD": 303,
+     "CRUDE": 71,
+     "SILVER": 67,
+     "NATGAS": 25
+    },
+    "skipped": {
+     "risk+margin": 1785,
+     "risk": 4608
+    }
+   },
+   "is_by_underlying": {
+    "CRUDE": {
+     "trades": 31,
+     "net": -2905.68,
+     "pf": 0.4214187806272535
+    },
+    "GOLD": {
+     "trades": 253,
+     "net": -32416.15,
+     "pf": 0.4141844392781422
+    },
+    "NATGAS": {
+     "trades": 7,
+     "net": -513.81,
+     "pf": 0.6490830887404377
+    },
+    "SILVER": {
+     "trades": 82,
+     "net": -13680.52,
+     "pf": 0.4412390713435171
+    }
+   },
+   "oos_by_underlying": {
+    "CRUDE": {
+     "trades": 71,
+     "net": -3238.7,
+     "pf": 0.8535549475740931
+    },
+    "GOLD": {
+     "trades": 303,
+     "net": -34242.15,
+     "pf": 0.39899382194877986
+    },
+    "NATGAS": {
+     "trades": 25,
+     "net": -2504.63,
+     "pf": 0.42295061710107523
+    },
+    "SILVER": {
+     "trades": 67,
+     "net": -9299.54,
+     "pf": 0.5278720347779814
+    }
+   },
+   "oos_yearly": {
+    "2020": -43189.18,
+    "2021": -6095.84
+   },
+   "passes": false,
+   "meets_target": false
+  },
+  {
+   "strategy": "I2_orb_us_open",
+   "params": {
+    "or_min": 30,
+    "stop_frac": 1.0,
+    "target_r": null
+   },
+   "rules": "Range = high/low of the first 30 min after 08:30 New York (18:00/19:00 IST). Buy-stop at the range high, sell-stop at the range low (first touch wins, one trade a day). Stop 1.0 x range from the trigger; target none; flat 15 min before the MCX close.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 453,
+    "legs": 453,
+    "win_rate": 0.25165562913907286,
+    "profit_factor": 0.5880904898671593,
+    "net_pnl": -49516.25550736076,
+    "gross_pnl": -21797.227103188237,
+    "costs": 27719.028404172524,
+    "avg_trade": -109.30740730101712,
+    "avg_win": 620.1336262985476,
+    "avg_loss": -354.6061619628176,
+    "max_drawdown": 0.990351055419364,
+    "cagr": -0.36591765844246027,
+    "sharpe": -2.1593431312792695,
+    "final_equity": 483.7444926391763,
+    "avg_bars_held": 31.916114790286976,
+    "long_trades": 225,
+    "long_pf": 0.5722498958257667,
+    "short_pf": 0.602317274724167,
+    "pf_ex_top3": 0.47074653108667147,
+    "by_underlying": {
+     "GOLD": 321,
+     "CRUDE": 69,
+     "SILVER": 56,
+     "NATGAS": 7
+    },
+    "skipped": {
+     "risk+margin": 672,
+     "risk": 8948
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 259,
+    "legs": 259,
+    "win_rate": 0.21235521235521235,
+    "profit_factor": 0.34163221480771344,
+    "net_pnl": -49326.79458668656,
+    "gross_pnl": -34840.03561091778,
+    "costs": 14486.758975768778,
+    "avg_trade": -190.45094435014116,
+    "avg_win": 465.3829298631057,
+    "avg_loss": -367.26890063312436,
+    "max_drawdown": 0.9865573205606096,
+    "cagr": -0.4685890022440333,
+    "sharpe": -2.995261227543771,
+    "final_equity": 673.2054133134297,
+    "avg_bars_held": 30.235521235521237,
+    "long_trades": 138,
+    "long_pf": 0.3596733514013232,
+    "short_pf": 0.32523355967057077,
+    "pf_ex_top3": 0.2604683255353659,
+    "by_underlying": {
+     "GOLD": 186,
+     "SILVER": 32,
+     "CRUDE": 29,
+     "NATGAS": 12
+    },
+    "skipped": {
+     "risk+margin": 705,
+     "risk": 5809
+    }
+   },
+   "is_by_underlying": {
+    "CRUDE": {
+     "trades": 69,
+     "net": -15011.87,
+     "pf": 0.2533464901681764
+    },
+    "GOLD": {
+     "trades": 321,
+     "net": -42739.47,
+     "pf": 0.47674041490084185
+    },
+    "NATGAS": {
+     "trades": 7,
+     "net": 353.5,
+     "pf": 1.1832498272503174
+    },
+    "SILVER": {
+     "trades": 56,
+     "net": 7881.59,
+     "pf": 1.4777417517542584
+    }
+   },
+   "oos_by_underlying": {
+    "CRUDE": {
+     "trades": 29,
+     "net": -11386.2,
+     "pf": 0.343837977205451
+    },
+    "GOLD": {
+     "trades": 186,
+     "net": -25097.56,
+     "pf": 0.3497897565148287
+    },
+    "NATGAS": {
+     "trades": 12,
+     "net": -524.99,
+     "pf": 0.8036158054736141
+    },
+    "SILVER": {
+     "trades": 32,
+     "net": -12318.04,
+     "pf": 0.24418539907371625
+    }
+   },
+   "oos_yearly": {
+    "2020": -49200.15,
+    "2021": -126.64
+   },
+   "passes": false,
+   "meets_target": false
+  },
+  {
+   "strategy": "I3_prior_day_breakout",
+   "params": {
+    "buf": 0.1,
+    "stop_atr": 1.0
+   },
+   "rules": "Buy-stop at the previous session high + 0.1 x ATR, sell-stop at the previous low - 0.1 x ATR (gap opens fill at the open). Stop 1.0 x ATR from the trigger; flat 15 min before the MCX close.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 477,
+    "legs": 477,
+    "win_rate": 0.3731656184486373,
+    "profit_factor": 0.6754640104731263,
+    "net_pnl": -49339.080969363655,
+    "gross_pnl": -21688.99156897267,
+    "costs": 27650.089400390985,
+    "avg_trade": -103.43622844730326,
+    "avg_win": 576.9131026290053,
+    "avg_loss": -508.4602449408917,
+    "max_drawdown": 0.9874107064634208,
+    "cagr": -0.3492924748280434,
+    "sharpe": -1.4958646475252408,
+    "final_equity": 660.9190306362652,
+    "avg_bars_held": 115.937106918239,
+    "long_trades": 268,
+    "long_pf": 0.7774437516623658,
+    "short_pf": 0.5808775392352366,
+    "pf_ex_top3": 0.5900651307922076,
+    "by_underlying": {
+     "GOLD": 333,
+     "SILVER": 73,
+     "CRUDE": 49,
+     "NATGAS": 22
+    },
+    "skipped": {
+     "risk+margin": 312,
+     "risk": 7372
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 640,
+    "legs": 640,
+    "win_rate": 0.384375,
+    "profit_factor": 0.8809201678656792,
+    "net_pnl": -49112.95784923856,
+    "gross_pnl": -7514.086419489073,
+    "costs": 41598.87142974945,
+    "avg_trade": -76.73899663943526,
+    "avg_win": 1476.9279947964676,
+    "avg_loss": -1046.7950369775879,
+    "max_drawdown": 0.9939578698357847,
+    "cagr": -0.45182859492283356,
+    "sharpe": -1.3046917210210818,
+    "final_equity": 887.0421507614228,
+    "avg_bars_held": 127.5703125,
+    "long_trades": 367,
+    "long_pf": 0.9354080260633005,
+    "short_pf": 0.8072555884026357,
+    "pf_ex_top3": 0.7947681668367088,
+    "by_underlying": {
+     "GOLD": 372,
+     "SILVER": 99,
+     "CRUDE": 94,
+     "NATGAS": 75
+    },
+    "skipped": {
+     "risk+margin": 421,
+     "risk": 4498
+    }
+   },
+   "is_by_underlying": {
+    "CRUDE": {
+     "trades": 49,
+     "net": 5327.97,
+     "pf": 1.4539784412962828
+    },
+    "GOLD": {
+     "trades": 333,
+     "net": -35752.44,
+     "pf": 0.5971233835464427
+    },
+    "NATGAS": {
+     "trades": 22,
+     "net": -3443.48,
+     "pf": 0.7565019471137887
+    },
+    "SILVER": {
+     "trades": 73,
+     "net": -15471.14,
+     "pf": 0.5864310127884548
+    }
+   },
+   "oos_by_underlying": {
+    "CRUDE": {
+     "trades": 94,
+     "net": -3625.98,
+     "pf": 0.9564567691351753
+    },
+    "GOLD": {
+     "trades": 372,
+     "net": -34734.8,
+     "pf": 0.8048001982310591
+    },
+    "NATGAS": {
+     "trades": 75,
+     "net": -991.97,
+     "pf": 0.9847637085928901
+    },
+    "SILVER": {
+     "trades": 99,
+     "net": -9760.21,
+     "pf": 0.8866589172003647
+    }
+   },
+   "oos_yearly": {
+    "2020": -11575.53,
+    "2021": -37035.3,
+    "2022": -502.13
+   },
+   "passes": false,
+   "meets_target": false
+  },
+  {
+   "strategy": "I4_intraday_momentum",
+   "params": {
+    "t_dec_h": 10.0,
+    "thr_atr": 0.25,
+    "stop_atr": 0.5
+   },
+   "rules": "At 19:00 IST, if price has moved >= 0.25 x ATR from the 09:00 open, enter in that direction at the next bar's open. Stop 0.5 x ATR; flat 15 min before the MCX close.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 356,
+    "legs": 356,
+    "win_rate": 0.3342696629213483,
+    "profit_factor": 0.6669941137675685,
+    "net_pnl": -49446.266377101936,
+    "gross_pnl": -25116.358600173113,
+    "costs": 24329.90777692883,
+    "avg_trade": -138.89400667725263,
+    "avg_win": 832.2554232794669,
+    "avg_loss": -626.5175601154367,
+    "max_drawdown": 0.992965059223042,
+    "cagr": -0.3579867063694637,
+    "sharpe": -1.6522527007778078,
+    "final_equity": 553.7336228979839,
+    "avg_bars_held": 44.71629213483146,
+    "long_trades": 186,
+    "long_pf": 0.7404999207736633,
+    "short_pf": 0.5991735065209324,
+    "pf_ex_top3": 0.5637659946330058,
+    "by_underlying": {
+     "GOLD": 275,
+     "SILVER": 46,
+     "CRUDE": 23,
+     "NATGAS": 12
+    },
+    "skipped": {
+     "risk+margin": 356,
+     "risk": 4587
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 371,
+    "legs": 371,
+    "win_rate": 0.3504043126684636,
+    "profit_factor": 0.6678960462412965,
+    "net_pnl": -49169.06741963531,
+    "gross_pnl": -25541.674659202523,
+    "costs": 23627.39276043278,
+    "avg_trade": -132.5311790286666,
+    "avg_win": 760.6475056812292,
+    "avg_loss": -614.3288097850419,
+    "max_drawdown": 0.98326664363574,
+    "cagr": -0.452725525069827,
+    "sharpe": -1.9078319202878833,
+    "final_equity": 830.9325803647444,
+    "avg_bars_held": 44.16711590296496,
+    "long_trades": 194,
+    "long_pf": 0.6465794710551219,
+    "short_pf": 0.6904836886230398,
+    "pf_ex_top3": 0.5730644633054813,
+    "by_underlying": {
+     "GOLD": 283,
+     "SILVER": 49,
+     "CRUDE": 32,
+     "NATGAS": 7
+    },
+    "skipped": {
+     "risk+margin": 596,
+     "risk": 2699
+    }
+   },
+   "is_by_underlying": {
+    "CRUDE": {
+     "trades": 23,
+     "net": 926.86,
+     "pf": 1.1332866166760336
+    },
+    "GOLD": {
+     "trades": 275,
+     "net": -43159.02,
+     "pf": 0.568389283688759
+    },
+    "NATGAS": {
+     "trades": 12,
+     "net": -2623.77,
+     "pf": 0.6287479081155097
+    },
+    "SILVER": {
+     "trades": 46,
+     "net": -4590.33,
+     "pf": 0.8668241951117857
+    }
+   },
+   "oos_by_underlying": {
+    "CRUDE": {
+     "trades": 32,
+     "net": 7227.79,
+     "pf": 1.6957279280539614
+    },
+    "GOLD": {
+     "trades": 283,
+     "net": -45059.82,
+     "pf": 0.570989726797574
+    },
+    "NATGAS": {
+     "trades": 7,
+     "net": -335.23,
+     "pf": 0.8438608872277827
+    },
+    "SILVER": {
+     "trades": 49,
+     "net": -11001.81,
+     "pf": 0.6391124050841991
+    }
+   },
+   "oos_yearly": {
+    "2020": -34727.11,
+    "2021": -11820.56,
+    "2022": -2621.4
+   },
+   "passes": false,
+   "meets_target": false
+  },
+  {
+   "strategy": "I5_vwap_fade",
+   "params": {
+    "k_dev": 1.0,
+    "stop_atr": 0.25,
+    "start_h": 1.0
+   },
+   "rules": "From 10:00 IST, the first bar closing >= 1.0 x ATR from the session VWAP is faded at the next open; target = that VWAP, stop 0.25 x ATR; flat 15 min before the MCX close.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 258,
+    "legs": 258,
+    "win_rate": 0.2713178294573643,
+    "profit_factor": 0.6108385007735175,
+    "net_pnl": -42443.29070904777,
+    "gross_pnl": -24975.74834426413,
+    "costs": 17467.54236478364,
+    "avg_trade": -164.5088787172394,
+    "avg_win": 951.7163776163128,
+    "avg_loss": -580.124665649945,
+    "max_drawdown": 0.8660629531522709,
+    "cagr": -0.16987639186647796,
+    "sharpe": -0.9195099651898083,
+    "final_equity": 7556.709290952233,
+    "avg_bars_held": 17.03488372093023,
+    "long_trades": 151,
+    "long_pf": 0.7736512012111512,
+    "short_pf": 0.3149911626238412,
+    "pf_ex_top3": 0.4130700965478763,
+    "by_underlying": {
+     "GOLD": 132,
+     "SILVER": 99,
+     "CRUDE": 17,
+     "NATGAS": 10
+    },
+    "skipped": {
+     "risk+margin": 136
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 159,
+    "legs": 159,
+    "win_rate": 0.20754716981132076,
+    "profit_factor": 0.2634949284451344,
+    "net_pnl": -45410.69895193873,
+    "gross_pnl": -35766.29752093173,
+    "costs": 9644.401431006998,
+    "avg_trade": -285.60188020087253,
+    "avg_win": 492.3123897606565,
+    "avg_loss": -489.34133185746344,
+    "max_drawdown": 0.9082139790387749,
+    "cagr": -0.29774181108886244,
+    "sharpe": -1.9113408733209427,
+    "final_equity": 4589.3010480612575,
+    "avg_bars_held": 15.767295597484276,
+    "long_trades": 92,
+    "long_pf": 0.22731090199377993,
+    "short_pf": 0.3301883662819902,
+    "pf_ex_top3": 0.1518856702022069,
+    "by_underlying": {
+     "GOLD": 109,
+     "SILVER": 37,
+     "CRUDE": 8,
+     "NATGAS": 5
+    },
+    "skipped": {
+     "risk+margin": 117,
+     "risk": 60
+    }
+   },
+   "is_by_underlying": {
+    "CRUDE": {
+     "trades": 17,
+     "net": -406.32,
+     "pf": 0.9034369941739101
+    },
+    "GOLD": {
+     "trades": 132,
+     "net": -39852.37,
+     "pf": 0.2727780342538757
+    },
+    "NATGAS": {
+     "trades": 10,
+     "net": 272.92,
+     "pf": 1.136848822105098
+    },
+    "SILVER": {
+     "trades": 99,
+     "net": -2457.52,
+     "pf": 0.9488659609900311
+    }
+   },
+   "oos_by_underlying": {
+    "CRUDE": {
+     "trades": 8,
+     "net": -4118.55,
+     "pf": 0.08191743341326364
+    },
+    "GOLD": {
+     "trades": 109,
+     "net": -22027.66,
+     "pf": 0.30286733173334895
+    },
+    "NATGAS": {
+     "trades": 5,
+     "net": -157.86,
+     "pf": 0.9010101936329953
+    },
+    "SILVER": {
+     "trades": 37,
+     "net": -19106.63,
+     "pf": 0.20318396323465315
+    }
+   },
+   "oos_yearly": {
+    "2020": -23860.94,
+    "2021": -9109.9,
+    "2022": -5687.81,
+    "2023": -3471.41,
+    "2024": -549.35,
+    "2025": -1621.79,
+    "2026": -1109.49
+   },
+   "passes": false,
+   "meets_target": false
+  },
+  {
+   "strategy": "I6_session_drift",
+   "params": {
+    "window": 2,
+    "side": -1,
+    "stop_atr": 0.5
+   },
+   "rules": "Short over 08:30 New York to the square-off, market in and out, stop 0.5 x ATR.",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 271,
+    "legs": 271,
+    "win_rate": 0.26199261992619927,
+    "profit_factor": 0.538214389436247,
+    "net_pnl": -49418.78605515555,
+    "gross_pnl": -31541.98517132571,
+    "costs": 17876.80088382985,
+    "avg_trade": -182.35714411496514,
+    "avg_win": 811.2386486833527,
+    "avg_loss": -535.083650558368,
+    "max_drawdown": 0.9893222634869668,
+    "cagr": -0.3544693139729289,
+    "sharpe": -1.8327922807940005,
+    "final_equity": 581.2139448444577,
+    "avg_bars_held": 50.420664206642066,
+    "long_trades": 0,
+    "long_pf": null,
+    "short_pf": 0.538214389436247,
+    "pf_ex_top3": 0.3997633337798981,
+    "by_underlying": {
+     "GOLD": 271
+    },
+    "skipped": {
+     "risk+margin": 547,
+     "risk": 9607
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 266,
+    "legs": 266,
+    "win_rate": 0.2669172932330827,
+    "profit_factor": 0.5831236023226954,
+    "net_pnl": -49247.053233456434,
+    "gross_pnl": -32118.860344877463,
+    "costs": 17128.192888578975,
+    "avg_trade": -185.13929787013697,
+    "avg_win": 970.2311482330957,
+    "avg_loss": -605.8126397846474,
+    "max_drawdown": 0.9891540501493132,
+    "cagr": -0.46248204971292717,
+    "sharpe": -2.0792682931847444,
+    "final_equity": 752.9467665435513,
+    "avg_bars_held": 52.54135338345865,
+    "long_trades": 0,
+    "long_pf": null,
+    "short_pf": 0.5831236023226954,
+    "pf_ex_top3": 0.3826301177896578,
+    "by_underlying": {
+     "GOLD": 265,
+     "SILVER": 1
+    },
+    "skipped": {
+     "risk+margin": 470,
+     "risk": 6242
+    }
+   },
+   "is_by_underlying": {
+    "GOLD": {
+     "trades": 271,
+     "net": -49418.79,
+     "pf": 0.538214389436247
+    }
+   },
+   "oos_by_underlying": {
+    "GOLD": {
+     "trades": 265,
+     "net": -48480.73,
+     "pf": 0.5869309922718798
+    },
+    "SILVER": {
+     "trades": 1,
+     "net": -766.33,
+     "pf": 0.0
+    }
+   },
+   "oos_yearly": {
+    "2020": -46984.26,
+    "2021": -2262.8
+   },
+   "passes": false,
+   "meets_target": false
+  }
+ ]
+}

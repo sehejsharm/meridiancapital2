@@ -12,8 +12,9 @@ This is a research, backtest and execution stack for MCX micro and mini commodit
 >   * In-sample: 13.3% a year with a 59% drawdown.
 >   * The candidate was chosen with hindsight, so expect less.
 > * **Why not more.** More risk or margin does not reach 75–100% a year. Growth peaks around 15–30% risk, and higher settings wipe the account out. These daily strategies have Sharpe ratios of 0.3–0.7, which caps compounded growth at about 15–25% a year.
+> * **Intraday (round 8): all six families lose money.** They were tested on 17 years of 5-minute data. Before costs they make a few basis points per trade. A round trip costs more than that: 0.10% slippage, about 0.02% charges, and INR 47 of brokerage, which is 6–20 bp on a INR 50k account.
 >
-> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md`, `reports/RESEARCH_REPORT.md` and `reports/GROWTH_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
+> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md`, `reports/RESEARCH_REPORT.md`, `reports/GROWTH_REPORT.md` and `reports/INTRADAY_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
 
 ## Setup
 
@@ -43,18 +44,22 @@ The first command that needs data downloads it from Yahoo Finance into `data/cac
 config/        contracts.py (lot sizes, margins, expiry rules), settings.py (costs, risk, data, execution),
                mcx_holidays.txt (fill in the MCX holiday list each year)
 data/          yahoo.py (cached download), synthetic.py (USD futures x USDINR -> INR MCX units, duty,
-               roll-gap stripping), loader.py (Yahoo or your own CSVs)
+               roll-gap stripping), loader.py (Yahoo or your own CSVs), intraday.py (OANDA 5-minute bars
+               from Hugging Face -> MCX session, INR units)
 backtest/      engine.py (event-driven daily engine: next-open fills, intraday stops, expiry roll, MTM),
                costs.py (MCX charges + slippage), sizing.py (risk/margin/lot caps), expiry.py (calendar),
                metrics.py, research.py (IS grid, selection, gates), suite.py (full research run),
-               growth.py (growth mandate, risk frontier, Sharpe/Kelly check)
-strategies/    A-M rule families (each has 4 or fewer tunable parameters), indicators.py, registry in __init__.py
+               growth.py (growth mandate, risk frontier, Sharpe/Kelly check),
+               intraday.py (5-minute day-grid engine and portfolio sizer), intraday_research.py (round 8)
+strategies/    A-M daily rule families and I1-I6 intraday families (intraday.py), each with 4 or fewer tunable
+               parameters, indicators.py, registry in __init__.py
 execution/     broker.py (abstract interface), paper.py (paper broker), adapters/ (zerodha, dhan, upstox),
                trader.py (live/paper loop), scheduler.py (MCX session), risk.py (rate limiter, kill switch),
                auth.py (daily token refresh hook), rule_log.py (white-box JSONL decision log)
 tests/         pytest suite: costs, sizing, calendar, session hours, engine fills, no-lookahead, data
-               cleaning, kill switch, rate limiter, scripted paper entry -> stop-out, compounding/growth sizing
-reports/       research output (RESEARCH_REPORT.md, GROWTH_REPORT.md, *_results.json, *_run.txt)
+               cleaning, kill switch, rate limiter, scripted paper entry -> stop-out, compounding/growth sizing,
+               intraday fills, square-off, portfolio P&L and no-lookahead
+reports/       research output (RESEARCH_REPORT.md, GROWTH_REPORT.md, INTRADAY_REPORT.md, *_results.json, *_run.txt)
 state/, logs/  runtime state and decision logs (git-ignored)
 main.py        command-line entry point
 config/growth.json  growth-profile preset (compounding, higher risk and margin)
@@ -174,6 +179,16 @@ The growth preset (`config/growth.json`) sets:
 
 Edit the file to choose your own point on the frontier. Expect drawdowns of 35–60% at these settings.
 
+### Intraday research (round 8)
+
+Run every intraday family through the IS grid, selection and one OOS run, then the cost breakdown and Sharpe check. It writes `reports/INTRADAY_REPORT.md`:
+
+```bash
+python main.py intraday
+```
+
+The first run downloads about 134 MB of OANDA 5-minute bars from Hugging Face into `data/cache/intraday/` and caches the converted grids. Later runs take about 20 seconds. Add `--refresh` to fetch the latest month again.
+
 ### Configuration overrides
 
 Any field in `config/settings.py` can be overridden with a JSON file passed via `--config`. For example, `my_live.json`:
@@ -193,6 +208,9 @@ Any field in `config/settings.py` can be overridden with a JSON file passed via 
   * A 3%/yr carry drift approximates the INR–USD rate differential.
   * This is a proxy: real MCX prices, spreads and liquidity differ, especially in GOLDPETAL.
 * **Your own MCX data.** Put one CSV per contract in `data/csv/<CONTRACT>.csv` with columns `date,open,high,low,close`. You can add an optional `raw_close` holding the unadjusted price if `close` is back-adjusted. Prices are in the exchange's quoted units. Then set `{"data": {"source": "csv"}}` in a `--config` file.
+* **Intraday data (research only).** OANDA 5-minute mid prices for gold, silver, WTI and natural gas, from the Hugging Face datasets `bunqi/OANDA_*`. The datasets state no license, so use them for personal research only.
+  * Bars are converted like the daily series: IST timestamps, MCX hours only, × the previous day's USD/INR close, × the bullion import duty.
+  * Against real MCX gold futures (Aug–Nov 2026), returns correlate 0.82 at 5 minutes and 0.94 per session. Real MCX prices sat about 9% above the converted level.
 * **Live mode** sends orders at broker LTP, but signals are still computed on the configured daily data source. Use real MCX daily bars (`source: csv`) before trading live.
 
 ## Risk controls (all enforced in code)

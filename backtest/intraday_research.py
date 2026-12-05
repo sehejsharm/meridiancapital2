@@ -31,6 +31,7 @@ from backtest.growth import _cagr_txt, frontier_table, growth_settings
 from backtest.intraday import (N_SLOTS, build_grid, candidate_trades, run_portfolio, simulate,
                                trading_calendar)
 from backtest.metrics import summarize, yearly_pnl
+from config.contracts import CONTRACTS
 from config.settings import Settings
 from strategies.intraday import INTRADAY_REGISTRY, get_intraday
 
@@ -200,6 +201,39 @@ def frontier(tr, base, split, cal, risks=INTRADAY_RISKS, margins=INTRADAY_MARGIN
     return rows
 
 
+def charges_bp(settings: Settings) -> float:
+    """Proportional MCX charges per round trip in basis points (no brokerage, no slippage)."""
+    c = settings.costs
+    return 1e4 * (c.ctt_sell + c.stamp_buy + 2 * (c.exchange_txn + c.sebi_per_crore / 1e7) * (1 + c.gst))
+
+
+def cost_decomposition(name, st, tr, settings, split, cal) -> dict:
+    """Post-hoc diagnostic (not used for selection): gross edge per trade vs costs, and a near-frictionless run."""
+    out = {"strategy": name}
+    ch = charges_bp(settings)
+    for seg, a, b in (("IS", split.is_start, split.is_end), ("OOS", split.oos_start, split.oos_end)):
+        t = tr[(tr["day"] >= a) & (tr["day"] <= b)]
+        g = 1e4 * t["side"] * (t["exit_px"] - t["entry_px"]) / t["entry_px"]
+        out[seg] = {"n": int(len(t)), "gross_bp": float(g.mean()) if len(t) else float("nan"),
+                    "sd_bp": float(g.std()) if len(t) else float("nan")}
+        out[seg]["breakeven_slip_pct"] = (out[seg]["gross_bp"] - ch) / 2 / 100
+    lo = growth_settings(settings, risk_per_trade=0.02)
+    lo = replace(lo, costs=replace(lo.costs, slippage_pct=0.0))          # one tick per side remains
+    for seg, a, b in (("IS", split.is_start, split.is_end), ("OOS", split.oos_start, split.oos_end)):
+        res = run_portfolio(tr, lo, a, b, cal)
+        m = summarize(res)
+        tt = res.trades
+        if len(tt):
+            units = tt["lots"] * tt["contract"].map(lambda c: CONTRACTS[c].lot_units)
+            cbp = 1e4 * tt["costs"] / (units * tt["entry_price"])
+            out[seg]["tick_cost_bp_median"] = float(cbp.median())
+        else:
+            out[seg]["tick_cost_bp_median"] = float("nan")
+        out[seg].update({"tick_pf": m["profit_factor"], "tick_cagr": m["cagr"], "tick_cagr_txt": _cagr_txt(m),
+                         "tick_sharpe": m["sharpe"], "tick_dd": m["max_drawdown"]})
+    return out
+
+
 def sharpe_blend(eqs: dict) -> dict:
     out = {}
     for seg in ("IS", "OOS"):
@@ -272,6 +306,21 @@ def run_intraday(settings: Settings, out_dir: str = "reports", refresh: bool = F
         rep["frontier"] = {"rows": fr, "table": frontier_table(fr)}
         print(f"\n  Risk frontier, CAGR / max drawdown: {st.label()}")
         print(rep["frontier"]["table"])
+    ch = charges_bp(settings)
+    print(f"\nCost decomposition (post-hoc diagnostic, not used for selection). Round trip at the brief's costs: "
+          f"{2 * settings.costs.slippage_pct * 1e4:.1f} bp slippage + {ch:.1f} bp charges + INR "
+          f"{2 * settings.costs.brokerage_per_order:.0f} brokerage (+GST). 'Tick' = slippage cut to one tick per "
+          "side, risk 2%/trade:")
+    rep["decomposition"] = []
+    for name in INTRADAY_REGISTRY:
+        st, tr = trades[name]
+        d = cost_decomposition(name, st, tr, settings, split, cal)
+        rep["decomposition"].append(d)
+        print(f"  {name}: gross edge/trade IS {d['IS']['gross_bp']:+.1f} bp (sd {d['IS']['sd_bp']:.0f}) | OOS "
+              f"{d['OOS']['gross_bp']:+.1f} bp (sd {d['OOS']['sd_bp']:.0f}) | break-even slippage IS "
+              f"{d['IS']['breakeven_slip_pct']:.3f}%/side | tick: IS PF {d['IS']['tick_pf']:.2f} Sharpe "
+              f"{d['IS']['tick_sharpe']:.2f}, OOS PF {d['OOS']['tick_pf']:.2f} Sharpe {d['OOS']['tick_sharpe']:.2f} "
+              f"CAGR {d['OOS']['tick_cagr_txt']}")
     rep["blend"] = sharpe_blend(eqs)
     for seg, v in rep["blend"].items():
         print(f"\n{seg}: Sharpe by family {v['single']} | equal-weight blend {v['blend']} (avg corr {v['avg_corr']})"
@@ -336,7 +385,26 @@ def write_markdown(rep: dict, path: str) -> None:
                      f"strategy PF {_f(v['strategy_pf'])} beats {_f(v['beats_pct'], '{:.0%}')} of random runs.")
         L += ["", "### Risk frontier (CAGR / max drawdown; 'ruin' = equity went to zero)", "",
               rep["frontier"]["table"], ""]
-    L += ["## Sharpe and the growth ceiling", ""]
+    L += ["## Why every family fails: gross edge per trade vs costs", "",
+          "Post-hoc diagnostic on the chosen settings, not used for selection. 'Gross edge' is the mean "
+          "mid-price move per trade in the trade's direction, before any cost. At the brief's costs a round trip "
+          "pays 10 bp of slippage plus about 1.7 bp of charges plus INR 40 brokerage (+GST). 'Tick' re-runs the "
+          "same trades with slippage cut to one tick per side, at 2% risk per trade.", "",
+          "| Family | Candidate trades IS / OOS | IS gross bp/trade (sd) | OOS gross bp/trade (sd) | "
+          "Break-even slippage (IS) | Tick: median charges+brokerage IS (bp) | Tick: IS PF / Sharpe | "
+          "Tick: OOS PF / Sharpe / CAGR |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for d in rep.get("decomposition", []):
+        i, o = d["IS"], d["OOS"]
+        L.append(f"| {d['strategy']} | {i['n']:,} / {o['n']:,} | {i['gross_bp']:+.1f} ({i['sd_bp']:.0f}) | {o['gross_bp']:+.1f} ({o['sd_bp']:.0f}) | "
+                 f"{i['breakeven_slip_pct']:.3f}%/side | {_f(i['tick_cost_bp_median'], '{:.0f}')} | {_f(i['tick_pf'])} / {_f(i['tick_sharpe'])} | "
+                 f"{_f(o['tick_pf'])} / {_f(o['tick_sharpe'])} / {o['tick_cagr_txt']} |")
+    L += ["", "The protocol table counts only trades actually taken. At 10% risk per trade every family lost most "
+          "of the account within its first few hundred trades; after that, one lot risked more than 10% of what "
+          "was left, so the sizer skipped most candidate trades. Break-even slippage ignores brokerage and the "
+          "one-tick minimum, so it flatters the strategies. Even the 'tick' runs lose money: on INR 50k each trade's "
+          "notional is only about INR 20-80k, so the flat INR 20/order brokerage alone (INR 47 a round trip with GST) "
+          "costs 6-20 bp, and more once losses shrink the account.", "",
+          "## Sharpe and the growth ceiling", ""]
     for seg, v in rep["blend"].items():
         L.append(f"* {seg}: Sharpe by family {v['single']}; equal-weight blend {v['blend']} (average correlation "
                  f"{v['avg_corr']}). Kelly ceiling on growth ~{v['kelly_growth']:.0%}/yr.")

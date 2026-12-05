@@ -1,10 +1,10 @@
 # Executive Summary: MCX Micro/Mini Algo (INR 50,000)
 
-**Verdict: no validated strategy here reaches 75–100% a year.** The best realistic setting, the growth profile, made 21.6% a year out-of-sample with a 35% drawdown, and 13.3% in-sample with a 59% drawdown. More risk does not help: growth peaks at 15–30% risk per trade, and beyond that drawdowns compound into losses or ruin.
+**Verdict: nothing tested here reaches 75–100% a year.** The best realistic setting, the daily growth profile, made 21.6% a year out-of-sample with a 35% drawdown (13.3% in-sample, 59% drawdown). More risk does not help: growth peaks at 15–30% risk per trade. Intraday trading lost money in all six families tested.
 
 ## Strategy Overview & Edge
 
-K "dip swing" buys short-term dips in commodities that are in an uptrend. It is long only and trades daily bars.
+K "dip swing" buys short-term dips in uptrending commodities. Long only, daily bars.
 
 - **Entry:** the close is the lowest of the last 10 closes and above the 200-day EMA. Buy at the next open.
 - **Exit:** after a close above the prior 3-day closing high, after 15 days, or at an exchange stop 3 × ATR(20) away.
@@ -33,15 +33,17 @@ Net of brokerage, CTT, exchange charge, SEBI fee, stamp duty, GST and 0.05% slip
 | Profit factor | 1.96 | 1.92 | 1.16 | 1.58 |
 | Trades | 70 | 54 | 208 | 171 |
 
-Over 2010–2026 the growth profile compounds at 19.9% a year: INR 50k becomes about INR 10.8 lakh, with a 59% drawdown along the way.
+Over 2010–2026 the growth profile compounds at 19.9% a year (INR 50k → about INR 10.8 lakh), with a 59% drawdown.
+
+Intraday (round 8, 5-minute data 2010–2026, same split): six families had OOS PF of 0.26–0.88. Before costs they made a few basis points per trade; a round trip costs 10 bp of slippage plus 6–20 bp of brokerage at this account size.
 
 ## Key Risks & Failure Modes
 
-- **Hindsight.** The growth candidate was picked after seeing out-of-sample results; the pre-registered pick made 4.1% a year. Expect less than 21.6%.
+- **Hindsight.** The growth candidate was picked after seeing out-of-sample results; the pre-registered pick made 4.1%. Expect less than 21.6%.
 - **Drawdowns.** At 15% risk, one stop-out costs 15% of equity, and four losers in a row halve the account.
 - **Concentration.** 2025 produced about half of the growth profile's OOS profit.
 - **Thin buffer.** At 90% margin, a gap can trigger broker margin calls before stops fill.
-- **Proxy data.** Prices are COMEX/NYMEX × USDINR; real MCX fills and spreads will differ.
+- **Proxy data.** Prices are COMEX/NYMEX (daily) or OANDA (intraday) × USDINR; real MCX fills and spreads will differ.
 
 ## Go-Live Checklist
 
