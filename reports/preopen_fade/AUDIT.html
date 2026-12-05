@@ -1,0 +1,55 @@
+<html><head><meta charset=utf-8><style>body{font-family:Inter,sans-serif;font-size:10pt;margin:20mm;line-height:1.5}table{border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}</style></head><body><h1>Audit of the Pre-open Fade backtest (retracted)</h1>
+<p>Date: 5 Dec 2026. Triggered by: broker confirms pre-open (09:00–09:08) entries are not allowed; profit factor 17.6 with a 3.8% drawdown judged unrealistic.</p>
+<h2>Verdict</h2>
+<p>The strategy is <strong>not tradable</strong> and the reported metrics are <strong>not realistic</strong>. The arithmetic was correct; the assumptions were not.</p>
+<h2>Checks</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Recompute PF, drawdown, win rate from the saved trade and equity files</td>
+<td>PF 17.58, max DD −3.78%, 947 trades, 28 losers: the code computed what it assumed</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Same signal, entry at the 09:16 open (first price tradable after seeing the auction), exit 09:16–09:30 VWAP, 0.306% round-trip cost</td>
+<td>1,187 trades, avg −0.28%, win 11%, <strong>PF 0.08</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Same, exit at 15:15</td>
+<td>avg −0.26%, win 30%, <strong>PF 0.45</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Where the "profit" sits</td>
+<td>median move from auction print to 09:16 open: 0.31–0.98% by ETF; from 09:16 to 09:30: 0.05–0.14%. All of the edge is the jump from a price you cannot trade</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Plausibility of the 09:15 print</td>
+<td>09:15 bar range 10–20× a normal minute; NIFTYBEES auction &gt; 0.2% above the 09:16 price on 67% of days, below on 11%. In the most liquid Indian ETF this should be arbitraged away. Either a pre-open quirk reachable only inside the auction, or a vendor artifact. External verification (Yahoo) was blocked from this environment; the earlier 28-of-29 match could not be re-checked</td>
+</tr>
+</tbody>
+</table>
+<h2>Why the metrics looked so good</h2>
+<ol>
+<li><strong>Fills inside the auction.</strong> A trade was recorded only when the auction print was already far from the previous close, and was then measured against the price a minute later. Entry condition and profit came from the same dislocated print, so 97% of trades won.</li>
+<li><strong>Look-ahead in sizing.</strong> The "concentrated" headline split capital using which orders the <em>final</em> auction price showed would fill. Without it, the 2026 return at 1× was 7%.</li>
+<li><strong>Fitted after the holdout.</strong> The volatility band that removed the gold losses was added after seeing them.</li>
+<li><strong>Compounding a tiny, capped edge</strong> at daily frequency produced three-digit CAGRs that capacity and fills would not allow.</li>
+</ol>
+<h2>What is realistic on this data (entries from 09:15, all charges)</h2>
+<ul>
+<li>Five conventional intraday families (opening-range breakout, intraday momentum, gap fade, VWAP reversion, NIFTYBEES lead-lag): <strong>none reached PF 1.3 even on the design data at 0.03% slippage; all lost on the 2024–26 holdout</strong> (reports/preopen_fade/conventional_scan.csv).</li>
+<li>E3 trend rotation (daily): PF 1.85, CAGR 3.6%, max DD 5.4%, about 20 trades a year.</li>
+<li>A positive edge of a few percent a year cannot be levered to 80–100% within intraday margin limits, and leverage multiplies negative intraday edges.</li>
+</ul>
+<p><strong>Conclusion:</strong> 80–100% a year with PF &gt; 1.3 is not achievable on these five index ETFs with entries from 09:15.</p></body></html>

@@ -1,5 +1,7 @@
 # Pre-open Fade: an intraday NSE ETF strategy for an 80–100% a year target
 
+> **RETRACTED (audit, 5 Dec 2026): not tradable and not realistic. (1) The broker does not accept pre-open entries; entering at 09:16, the first tradable price after the auction, the same signal has profit factor 0.08. (2) The 97% win rate came from booking fills inside the auction at a price that only existed there. (3) The concentrated-margin headline sized trades using the final auction price, which is look-ahead. (4) The volatility band was added after seeing the holdout. See AUDIT.md.**
+
 **Backtest report · NSE 1-minute data 03 Jan 2022 – 13 Nov 2026 · 1,207 sessions · NIFTYBEES, JUNIORBEES, BANKBEES, GOLDBEES, MON100 · Rs 50,000 · all NSE intraday charges + 0.10% slippage**
 
 ## 1. Summary

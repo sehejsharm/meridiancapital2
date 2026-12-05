@@ -243,6 +243,8 @@ def report_md(R, tr) -> str:
     A = L.append
     A(f"# {NAME}: an intraday NSE ETF strategy for an 80–100% a year target")
     A("")
+    A("> **RETRACTED (audit, 5 Dec 2026): not tradable and not realistic. (1) The broker does not accept pre-open entries; entering at 09:16, the first tradable price after the auction, the same signal has profit factor 0.08. (2) The 97% win rate came from booking fills inside the auction at a price that only existed there. (3) The concentrated-margin headline sized trades using the final auction price, which is look-ahead. (4) The volatility band was added after seeing the holdout. See AUDIT.md.**")
+    A("")
     A(f"**Backtest report · NSE 1-minute data {dt(R['data']['first'])} – {dt(R['data']['last'])} · {R['data']['sessions']:,} sessions · "
       f"NIFTYBEES, JUNIORBEES, BANKBEES, GOLDBEES, MON100 · Rs {R['capital']:,.0f} · all NSE intraday charges + 0.10% slippage**")
     A("")
@@ -589,6 +591,7 @@ ol, ul {{ margin:0; padding-left: 12pt; }} li {{ margin: 0 0 2pt; }}
 <div class='head'><div><h1>{NAME}: intraday ETF strategy, backtest summary</h1>
 <div style='color:#5c5c5c;margin-top:2pt'>NSE 1-min data · 5 ETFs (NIFTY, JUNIOR, BANK, GOLD, MON100 BeES) · Rs 50,000 · all intraday charges + 0.10% slippage</div></div>
 <div class='meta'>Data<br><b>{dt(R['data']['first'])} – {dt(R['data']['last'])}</b><br>design 2022–23 · holdout 2024–26</div></div>
+<div class='verdict' style='background:#fdecec;border-left-color:#dc3c3d'><b>RETRACTED (audit, 5 Dec 2026): not tradable and not realistic. (1) The broker does not accept pre-open entries; entering at 09:16, the first tradable price after the auction, the same signal has profit factor 0.08. (2) The 97% win rate came from booking fills inside the auction at a price that only existed there. (3) The concentrated-margin headline sized trades using the final auction price, which is look-ahead. (4) The volatility band was added after seeing the holdout. See AUDIT.md.</b></div>
 <div class='verdict'><b>Verdict:</b> meets the brief (≥ 80% a year, PF &gt; 1.3, frequent trades) in every period, with no leverage, by fading the 09:00–09:08 pre-open
 auction: thin ETFs clear 1–3% from fair value (mostly above, on retail buy orders) and snap back by 09:16. The edge is <b>shrinking</b>, <b>capacity-bound</b>
 (about Rs {0.05 * min(R['auction']['auction_value_median'].values()) / 1e5:.1f}–{0.05 * max(R['auction']['auction_value_median'].values()) / 1e5:.1f} lakh per order) and rests on one step the data cannot verify, being filled in the pre-open at our limit. <b>Shadow-test 2–4 weeks before trading.</b></div>
