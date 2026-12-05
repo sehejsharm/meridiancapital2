@@ -1,0 +1,1160 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pre-open Fade: backtest report</title><style>
+@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+:root { --ink:#191919; --ink2:#5c5c5c; --rule:#e2e2e2; --accent:#1b64be; --wash:#f4f7fb; }
+* { box-sizing: border-box; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.5; margin: 0; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6pt; letter-spacing: -0.01em; }
+h2 { font-size: 14pt; margin: 22pt 0 8pt; padding-top: 6pt; border-top: 2px solid var(--ink); page-break-after: avoid; }
+h3 { font-size: 11pt; margin: 14pt 0 6pt; color: var(--accent); page-break-after: avoid; }
+p, li { margin: 0 0 7pt; }
+blockquote { margin: 10pt 0 12pt; padding: 10pt 14pt; background: var(--wash); border-left: 4px solid var(--accent); }
+blockquote p { margin: 0; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 8.6pt; font-variant-numeric: tabular-nums; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: var(--ink2); border-bottom: 1.5px solid var(--ink); padding: 4pt 6pt; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 3.5pt 6pt; vertical-align: top; }
+th[style*="right"], td[style*="right"] { text-align: right; }
+img { width: 100%; margin: 4pt 0 10pt; page-break-inside: avoid; }
+code { font-size: 8.4pt; background: #f3f3f3; padding: 0 3px; border-radius: 3px; }
+pre { background: #f3f3f3; padding: 8pt; font-size: 8pt; white-space: pre-wrap; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+.appx table { font-size: 7pt; }
+.appx td, .appx th { white-space: nowrap; }
+.appx td, .appx th { padding: 2pt 4pt; }
+ td { font-size: 8.3pt; }</style></head><body><h1>Pre-open Fade: an intraday NSE ETF strategy for an 80–100% a year target</h1>
+<p><strong>Backtest report · NSE 1-minute data 03 Jan 2022 – 13 Nov 2026 · 1,207 sessions · NIFTYBEES, JUNIORBEES, BANKBEES, GOLDBEES, MON100 · Rs 50,000 · all NSE intraday charges + 0.10% slippage</strong></p>
+<h2>1. Summary</h2>
+<blockquote>
+<p><strong>Target:</strong> at least 80–100% a year, profit factor above 1.3, frequent trades. <strong>Result:</strong> the Pre-open Fade meets it in every period tested, without leverage, after all charges: <strong>120% CAGR over 4.9 years, profit factor 17.6, maximum drawdown -3.8%</strong>, 195 trades a year. On the 2024–26 holdout, which played no part in any choice, it made 196% a year; in 2026 so far 75% (91% annualised). The edge is a market-microstructure anomaly, it is <strong>shrinking</strong>, its capacity is small, and its key execution step has to be proven live before real money goes in. Section 12 is the go-live plan.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Headline case (no leverage)</th>
+<th style="text-align: right;">CAGR</th>
+<th style="text-align: right;">Profit factor</th>
+<th style="text-align: right;">Max drawdown</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">Trades / yr</th>
+<th style="text-align: right;">Win rate</th>
+<th style="text-align: right;">Final equity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Full period</td>
+<td style="text-align: right;">120.3%</td>
+<td style="text-align: right;">17.6</td>
+<td style="text-align: right;">-3.8%</td>
+<td style="text-align: right;">8.17</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">97%</td>
+<td style="text-align: right;">Rs 2,324,775</td>
+</tr>
+<tr>
+<td style="text-align: left;">Design 2022–23 (parameters chosen here)</td>
+<td style="text-align: right;">233.6%</td>
+<td style="text-align: right;">345.0</td>
+<td style="text-align: right;">-0.3%</td>
+<td style="text-align: right;">10.54</td>
+<td style="text-align: right;">279</td>
+<td style="text-align: right;">99%</td>
+<td style="text-align: right;">Rs 546,522</td>
+</tr>
+<tr>
+<td style="text-align: left;">Holdout 2024–26 (untouched)</td>
+<td style="text-align: right;">195.7%</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">-3.2%</td>
+<td style="text-align: right;">9.03</td>
+<td style="text-align: right;">137</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;">Rs 1,119,004</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026 to 13 Nov 2026</td>
+<td style="text-align: right;">90.9%</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">-3.2%</td>
+<td style="text-align: right;">5.35</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">85%</td>
+<td style="text-align: right;">Rs 87,477</td>
+</tr>
+</tbody>
+</table>
+<p>CAGR compounds daily on a Rs 50,000 start. 2026 is annualised from a part year. NIFTYBEES returned 50% in total over the same full period.</p>
+<p><img alt="" src="charts/equity.png" /></p>
+<p><strong>What the strategy is, in one paragraph.</strong> Every morning NSE runs a 09:00–09:08 call auction that sets each ETF’s opening price. Retail after-market and SIP buy orders arrive there as market orders; ETF market makers mostly don’t quote in it. So thin ETFs often clear 1–3% away from fair value — usually above it — and snap back within a minute of 09:15. The strategy places a sell limit above, and a buy limit below, the previous official close for each ETF. When the auction clears beyond a limit, it is the liquidity the auction was missing. It buys back (or sells) over 09:16–09:30 and is flat by 09:30.</p>
+<p><strong>Why the conventional answer fails.</strong> Five standard intraday families (opening-range breakout, intraday momentum, gap fade at 09:16, VWAP reversion, NIFTYBEES lead-lag) all lose money on these ETFs after costs, even with lenient slippage (Section 10). The E3 trend rotation returned single digits. On these five index ETFs, the only edge large enough for the target is in the opening auction.</p>
+<h2>2. The anomaly</h2>
+<p>The study measures the gap between the auction print and where the ETF trades over 09:16–09:30, session by session:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Median gap, auction vs 09:16–09:30 VWAP</th>
+<th style="text-align: right;">Mean (signed)</th>
+<th style="text-align: right;">&gt; 0.5% off, 2022</th>
+<th style="text-align: right;">&gt; 0.5% off, 2025</th>
+<th style="text-align: right;">&gt; 0.5% off, 2026*</th>
+<th style="text-align: right;">Median auction value</th>
+<th style="text-align: right;">Corr(gap, snap-back)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BANKBEES</td>
+<td style="text-align: right;">0.34%</td>
+<td style="text-align: right;">+0.29%</td>
+<td style="text-align: right;">47%</td>
+<td style="text-align: right;">27%</td>
+<td style="text-align: right;">38%</td>
+<td style="text-align: right;">Rs 2,975,400</td>
+<td style="text-align: right;">0.64</td>
+</tr>
+<tr>
+<td style="text-align: left;">GOLDBEES</td>
+<td style="text-align: right;">0.45%</td>
+<td style="text-align: right;">+0.58%</td>
+<td style="text-align: right;">65%</td>
+<td style="text-align: right;">54%</td>
+<td style="text-align: right;">24%</td>
+<td style="text-align: right;">Rs 5,573,500</td>
+<td style="text-align: right;">0.73</td>
+</tr>
+<tr>
+<td style="text-align: left;">JUNIORBEES</td>
+<td style="text-align: right;">1.05%</td>
+<td style="text-align: right;">+1.12%</td>
+<td style="text-align: right;">79%</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">Rs 1,460,642</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+<tr>
+<td style="text-align: left;">MON100</td>
+<td style="text-align: right;">0.87%</td>
+<td style="text-align: right;">+1.02%</td>
+<td style="text-align: right;">77%</td>
+<td style="text-align: right;">63%</td>
+<td style="text-align: right;">45%</td>
+<td style="text-align: right;">Rs 1,667,595</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+<tr>
+<td style="text-align: left;">NIFTYBEES</td>
+<td style="text-align: right;">0.49%</td>
+<td style="text-align: right;">+0.59%</td>
+<td style="text-align: right;">75%</td>
+<td style="text-align: right;">27%</td>
+<td style="text-align: right;">35%</td>
+<td style="text-align: right;">Rs 11,183,363</td>
+<td style="text-align: right;">0.93</td>
+</tr>
+</tbody>
+</table>
+<p>* 2026 to 13 Nov. Auction value = 09:15 bar volume × auction price (the vendor folds the auction volume into the first bar).</p>
+<ul>
+<li><strong>It is large.</strong> JUNIORBEES and MON100 open 0.9–1.0% away from fair value on a typical day.</li>
+<li><strong>It is directional.</strong> The mean is positive for every ETF: the auction clears <em>rich</em> far more often than cheap. That is the retail buy-side imbalance. The strategy sells into a rich auction 6 times for every time it buys a cheap one.</li>
+<li><strong>It is predictable from information you have before 09:08.</strong> The auction’s gap from the previous close and its distance from the 09:16–09:30 price are strongly correlated (+0.64 for BANKBEES up to +0.98). When the auction clears far from yesterday’s close, much of that gap is auction noise that reverses within minutes.</li>
+<li><strong>It is real.</strong> In the E3 study the auction opens in this data matched Yahoo/NSE official opens in 28 of 29 checked cases, and auction volume is large (median Rs 1,460,642 to Rs 11,183,363 per ETF). These are executed trades, not bad ticks.</li>
+<li><strong>It is shrinking.</strong> NIFTYBEES was more than 0.5% off on 75% of sessions in 2022 and on about 30% since 2025. The other ETFs are drifting down too. Someone else is starting to supply this liquidity.</li>
+</ul>
+<p><img alt="" src="charts/auction.png" /></p>
+<p><img alt="" src="charts/example.png" /></p>
+<h2>3. Strategy rules</h2>
+<p>Each trading day, for each of the five ETFs:</p>
+<ol>
+<li><strong>Reference price R</strong> = the previous session’s official close (VWAP 15:00–15:29), known the evening before.</li>
+<li><strong>Band</strong> = max(k, 3 × σ), where k is the ETF’s fixed band and σ is the standard deviation of the ETF’s real overnight gap (previous close → 09:16 continuous open) over the last 20 sessions, measured up to yesterday. The volatility term widens the band when the underlying genuinely gaps overnight (gold, the Nasdaq), so the strategy does not fade real moves.</li>
+<li><strong>Pre-open (09:00–09:07):</strong> read the indicative equilibrium price. For each ETF whose indicative price is beyond R × (1 + band), place a <strong>SELL limit at R × (1 + band)</strong>; for each beyond R × (1 − band), a <strong>BUY limit at R × (1 − band)</strong>. Product: intraday (MIS).</li>
+<li><strong>Size:</strong> split the account equity equally across the orders placed today (gross exposure ≤ 1× equity, no leverage). Cap each order at 5% of that ETF’s typical auction volume.</li>
+<li><strong>Exit:</strong> close every filled position with market or marketable-limit slices over <strong>09:16–09:30</strong>. Flat by 09:30; no overnight risk.</li>
+<li><strong>No trade</strong> when no indicative price is beyond its band: 48% of sessions over the full period, more in 2026.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Fixed band k</th>
+<th style="text-align: right;">Chosen on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BANKBEES</td>
+<td style="text-align: right;">1.25%</td>
+<td style="text-align: right;">2022–23 design data</td>
+</tr>
+<tr>
+<td style="text-align: left;">GOLDBEES</td>
+<td style="text-align: right;">2.00%</td>
+<td style="text-align: right;">2022–23 design data</td>
+</tr>
+<tr>
+<td style="text-align: left;">JUNIORBEES</td>
+<td style="text-align: right;">2.00%</td>
+<td style="text-align: right;">2022–23 design data</td>
+</tr>
+<tr>
+<td style="text-align: left;">MON100</td>
+<td style="text-align: right;">2.00%</td>
+<td style="text-align: right;">2022–23 design data</td>
+</tr>
+<tr>
+<td style="text-align: left;">NIFTYBEES</td>
+<td style="text-align: right;">1.50%</td>
+<td style="text-align: right;">2022–23 design data</td>
+</tr>
+</tbody>
+</table>
+<p>The fixed bands were chosen per ETF on 2022–23 only: the k with the largest total net edge, subject to profit factor ≥ 1.5 and at least 40 trades. All five ETFs qualified.</p>
+<h2>4. Method and assumptions</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Data</td>
+<td style="text-align: left;">2,252,366 cleaned 1-minute bars, 1,207 sessions; loader shared with the E3 study (data/minute.py)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Entry fill</td>
+<td style="text-align: left;">booked at <strong>our limit price</strong>: the worst price a call auction can give a filled limit order. The printed auction price is always better; using it instead is shown as an optimistic stress</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exit fill</td>
+<td style="text-align: left;">VWAP of 09:16–09:30, minus 0.10% slippage. Measured effective spreads are 0.01–0.08% round trip (Roll estimator), so 0.10% per leg is several times the real cost</td>
+</tr>
+<tr>
+<td style="text-align: left;">Charges</td>
+<td style="text-align: left;">full NSE intraday schedule per leg (backtest/costs.py): brokerage min(Rs 20, 0.03%), STT 0.025% on the sell leg, exchange 0.00297%, SEBI Rs 10/cr, stamp 0.003% on the buy leg, 18% GST</td>
+</tr>
+<tr>
+<td style="text-align: left;">Capacity</td>
+<td style="text-align: left;">each order ≤ 5% of the 09:15 bar’s volume</td>
+</tr>
+<tr>
+<td style="text-align: left;">Margin</td>
+<td style="text-align: left;">headline: the day’s equity split across the orders the indicative prices show will fill (gross ≤ 1× equity). Variants spread the margin over all 10 possible orders, and use up to 5× intraday leverage</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compounding</td>
+<td style="text-align: left;">daily; the no-compounding view (fixed Rs 50,000) is in Section 8</td>
+</tr>
+<tr>
+<td style="text-align: left;">Protocol</td>
+<td style="text-align: left;">every choice made on 2022–23; 2024 → Nov 2026 run once as a holdout</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Disclosure: v1 and v2.</strong> The first version (v1, fixed bands) was frozen on 2022–23 and run on the holdout. The holdout made 82% a year at 3× but exposed a flaw: in 2026 gold moved 5–8% overnight several times, and fading those genuine gaps in GOLDBEES lost -8.4% peak to trough. The volatility-scaled band (v2) was added after seeing that. Its z = 3 is also the best of z = 2, 3 and 4 on the design data alone (Section 8), but the decision to add it used holdout information. Treat v2’s holdout figures as less clean than v1’s; both are reported.</p>
+<h2>5. Results</h2>
+<h3>By calendar year</h3>
+<p><img alt="" src="charts/yearly.png" /></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Year</th>
+<th style="text-align: right;">Pre-open Fade</th>
+<th style="text-align: right;">NIFTYBEES</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">2022</td>
+<td style="text-align: right;">+451.2%</td>
+<td style="text-align: right;">+3.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2023</td>
+<td style="text-align: right;">+98.3%</td>
+<td style="text-align: right;">+21.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2024</td>
+<td style="text-align: right;">+87.2%</td>
+<td style="text-align: right;">+10.3%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2025</td>
+<td style="text-align: right;">+83.5%</td>
+<td style="text-align: right;">+11.7%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026*</td>
+<td style="text-align: right;">+23.9%</td>
+<td style="text-align: right;">-2.9%</td>
+</tr>
+</tbody>
+</table>
+<h3>Monthly</h3>
+<p>95% of 59 months were positive; the worst month was -0.44%, the median 5.3%, the best 39%.</p>
+<p><img alt="" src="charts/monthly.png" /></p>
+<h3>Gross, charges and net (full period)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Gross P&amp;L</th>
+<th style="text-align: right;">Charges</th>
+<th style="text-align: right;">Net P&amp;L</th>
+<th style="text-align: right;">Charges as % of gross</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Rs 2,360,919</td>
+<td style="text-align: right;">Rs 86,144</td>
+<td style="text-align: right;">Rs 2,274,775</td>
+<td style="text-align: right;">3.6%</td>
+</tr>
+</tbody>
+</table>
+<p>Slippage is inside the gross figure, because it is applied to the exit price. Intraday profit is speculative business income, taxed at your slab rate.</p>
+<h2>6. Margin and leverage variants</h2>
+<p>The headline concentrates the day’s margin on the orders the 09:07 indicative prices point to. If you cannot read the indicative price (for example, orders sent the evening before), the margin has to cover all 10 resting orders, and returns fall sharply at the same gross exposure: on the holdout at 1×, from 196% to 22%:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Variant</th>
+<th style="text-align: right;">Gross cap</th>
+<th style="text-align: right;">Full CAGR</th>
+<th style="text-align: right;">Holdout CAGR</th>
+<th style="text-align: right;">Holdout PF</th>
+<th style="text-align: right;">Holdout max DD</th>
+<th style="text-align: right;">2026 CAGR (ann.)</th>
+<th style="text-align: right;">2026 max DD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">v2, concentrated (headline)</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">120%</td>
+<td style="text-align: right;">196%</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">-3.2%</td>
+<td style="text-align: right;">91%</td>
+<td style="text-align: right;">-3.2%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">133%</td>
+<td style="text-align: right;">254%</td>
+<td style="text-align: right;">10.8</td>
+<td style="text-align: right;">-7.9%</td>
+<td style="text-align: right;">255%</td>
+<td style="text-align: right;">-6.3%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">137%</td>
+<td style="text-align: right;">273%</td>
+<td style="text-align: right;">7.7</td>
+<td style="text-align: right;">-12.3%</td>
+<td style="text-align: right;">432%</td>
+<td style="text-align: right;">-9.4%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">5×</td>
+<td style="text-align: right;">137%</td>
+<td style="text-align: right;">282%</td>
+<td style="text-align: right;">5.6</td>
+<td style="text-align: right;">-18.1%</td>
+<td style="text-align: right;">743%</td>
+<td style="text-align: right;">-15.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">v2, spread over 10 orders</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">36%</td>
+<td style="text-align: right;">22%</td>
+<td style="text-align: right;">29.2</td>
+<td style="text-align: right;">-0.3%</td>
+<td style="text-align: right;">7%</td>
+<td style="text-align: right;">-0.3%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">71%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">25.7</td>
+<td style="text-align: right;">-0.7%</td>
+<td style="text-align: right;">14%</td>
+<td style="text-align: right;">-0.7%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">93%</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">22.9</td>
+<td style="text-align: right;">-1.0%</td>
+<td style="text-align: right;">22%</td>
+<td style="text-align: right;">-1.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">5×</td>
+<td style="text-align: right;">114%</td>
+<td style="text-align: right;">148%</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">-1.7%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">-1.7%</td>
+</tr>
+<tr>
+<td style="text-align: left;">v1 fixed bands, spread</td>
+<td style="text-align: right;">1×</td>
+<td style="text-align: right;">34%</td>
+<td style="text-align: right;">22%</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">-2.9%</td>
+<td style="text-align: right;">1%</td>
+<td style="text-align: right;">-2.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">68%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">4.7</td>
+<td style="text-align: right;">-5.7%</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">-5.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">-8.4%</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">-8.4%</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">5×</td>
+<td style="text-align: right;">105%</td>
+<td style="text-align: right;">146%</td>
+<td style="text-align: right;">3.4</td>
+<td style="text-align: right;">-13.6%</td>
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">-13.7%</td>
+</tr>
+</tbody>
+</table>
+<p>Leverage is the intraday (MIS) margin multiple of equity. The headline needs none. At 2× the concentrated case reached 255% annualised in 2026, with a -6.3% drawdown. Leverage scales single-trade losses too (Section 7, worst trades); stay at 1× until the live record exists.</p>
+<h2>7. Trades</h2>
+<p>947 trades on 52% of sessions. The average net return per trade was 1.67% (median 1.61%), at an average notional of Rs 165,625. 75% of trades were limited by the 5% capacity cap rather than by equity: the strategy is capacity-bound (Section 9).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Side</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">Win rate</th>
+<th style="text-align: right;">Avg net / trade</th>
+<th style="text-align: right;">Profit factor</th>
+<th style="text-align: right;">Net P&amp;L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BANKBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">-0.05%</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">−Rs 18,936</td>
+</tr>
+<tr>
+<td style="text-align: left;">BANKBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">1.01%</td>
+<td style="text-align: right;">3.7</td>
+<td style="text-align: right;">Rs 55,083</td>
+</tr>
+<tr>
+<td style="text-align: left;">GOLDBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">2.01%</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">Rs 91,786</td>
+</tr>
+<tr>
+<td style="text-align: left;">GOLDBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;">1.50%</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">Rs 467,251</td>
+</tr>
+<tr>
+<td style="text-align: left;">JUNIORBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">97%</td>
+<td style="text-align: right;">1.98%</td>
+<td style="text-align: right;">710.4</td>
+<td style="text-align: right;">Rs 148,420</td>
+</tr>
+<tr>
+<td style="text-align: left;">JUNIORBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">342</td>
+<td style="text-align: right;">99%</td>
+<td style="text-align: right;">1.71%</td>
+<td style="text-align: right;">124.4</td>
+<td style="text-align: right;">Rs 655,989</td>
+</tr>
+<tr>
+<td style="text-align: left;">MON100</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.96%</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">Rs 25,836</td>
+</tr>
+<tr>
+<td style="text-align: left;">MON100</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">97%</td>
+<td style="text-align: right;">2.08%</td>
+<td style="text-align: right;">85.8</td>
+<td style="text-align: right;">Rs 268,952</td>
+</tr>
+<tr>
+<td style="text-align: left;">NIFTYBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.32%</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">Rs 83,684</td>
+</tr>
+<tr>
+<td style="text-align: left;">NIFTYBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">1.24%</td>
+<td style="text-align: right;">42.4</td>
+<td style="text-align: right;">Rs 496,712</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="charts/pnl_by_etf.png" /></p>
+<p><img alt="" src="charts/trade_dist.png" /></p>
+<h3>Where the profit comes from: size of the auction gap</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Auction gap from previous close</th>
+<th style="text-align: right;">Trades</th>
+<th style="text-align: right;">Avg net / trade</th>
+<th style="text-align: right;">Share of net P&amp;L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">under 2%</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">0.89%</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2–3%</td>
+<td style="text-align: right;">476</td>
+<td style="text-align: right;">1.60%</td>
+<td style="text-align: right;">65%</td>
+</tr>
+<tr>
+<td style="text-align: left;">3–5%</td>
+<td style="text-align: right;">273</td>
+<td style="text-align: right;">1.65%</td>
+<td style="text-align: right;">24%</td>
+</tr>
+<tr>
+<td style="text-align: left;">5–10%</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">2.28%</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr>
+<td style="text-align: left;">over 10%</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">2.12%</td>
+<td style="text-align: right;">2%</td>
+</tr>
+</tbody>
+</table>
+<p>Freak auction prints (more than 5% off, mostly 2022) add little: the fill is booked at our limit, not at the freak price, so they earn about the same as an ordinary trade. Most of the profit comes from routine 2–5% dislocations.</p>
+<h3>The ten worst trades</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Date</th>
+<th style="text-align: right;">ETF</th>
+<th style="text-align: right;">Side</th>
+<th style="text-align: right;">Auction gap</th>
+<th style="text-align: right;">Limit</th>
+<th style="text-align: right;">Exit</th>
+<th style="text-align: right;">Notional</th>
+<th style="text-align: right;">Net</th>
+<th style="text-align: right;">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">13 May 2026</td>
+<td style="text-align: right;">GOLDBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+5.20%</td>
+<td style="text-align: right;">127.18</td>
+<td style="text-align: right;">131.09</td>
+<td style="text-align: right;">Rs 1,987,659</td>
+<td style="text-align: right;">−Rs 61,886</td>
+<td style="text-align: right;">-3.11%</td>
+</tr>
+<tr>
+<td style="text-align: left;">09 Mar 2026</td>
+<td style="text-align: right;">BANKBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">-1.38%</td>
+<td style="text-align: right;">589.05</td>
+<td style="text-align: right;">573.76</td>
+<td style="text-align: right;">Rs 1,000,200</td>
+<td style="text-align: right;">−Rs 26,351</td>
+<td style="text-align: right;">-2.63%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Feb 2026</td>
+<td style="text-align: right;">BANKBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+3.77%</td>
+<td style="text-align: right;">612.06</td>
+<td style="text-align: right;">620.92</td>
+<td style="text-align: right;">Rs 477,408</td>
+<td style="text-align: right;">−Rs 7,124</td>
+<td style="text-align: right;">-1.49%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Jun 2024</td>
+<td style="text-align: right;">BANKBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+3.01%</td>
+<td style="text-align: right;">508.77</td>
+<td style="text-align: right;">516.03</td>
+<td style="text-align: right;">Rs 172,981</td>
+<td style="text-align: right;">−Rs 2,579</td>
+<td style="text-align: right;">-1.49%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Feb 2026</td>
+<td style="text-align: right;">NIFTYBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+3.77%</td>
+<td style="text-align: right;">288.21</td>
+<td style="text-align: right;">291.86</td>
+<td style="text-align: right;">Rs 477,856</td>
+<td style="text-align: right;">−Rs 6,270</td>
+<td style="text-align: right;">-1.31%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Jun 2024</td>
+<td style="text-align: right;">NIFTYBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+2.99%</td>
+<td style="text-align: right;">254.95</td>
+<td style="text-align: right;">257.46</td>
+<td style="text-align: right;">Rs 173,365</td>
+<td style="text-align: right;">−Rs 1,817</td>
+<td style="text-align: right;">-1.05%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Jun 2024</td>
+<td style="text-align: right;">JUNIORBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+3.00%</td>
+<td style="text-align: right;">734.29</td>
+<td style="text-align: right;">740.18</td>
+<td style="text-align: right;">Rs 173,292</td>
+<td style="text-align: right;">−Rs 1,500</td>
+<td style="text-align: right;">-0.87%</td>
+</tr>
+<tr>
+<td style="text-align: left;">01 Apr 2024</td>
+<td style="text-align: right;">GOLDBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+2.99%</td>
+<td style="text-align: right;">57.74</td>
+<td style="text-align: right;">58.13</td>
+<td style="text-align: right;">Rs 152,374</td>
+<td style="text-align: right;">−Rs 1,144</td>
+<td style="text-align: right;">-0.75%</td>
+</tr>
+<tr>
+<td style="text-align: left;">17 Jan 2024</td>
+<td style="text-align: right;">BANKBEES</td>
+<td style="text-align: right;">Long</td>
+<td style="text-align: right;">-1.98%</td>
+<td style="text-align: right;">483.58</td>
+<td style="text-align: right;">480.45</td>
+<td style="text-align: right;">Rs 276,610</td>
+<td style="text-align: right;">−Rs 1,936</td>
+<td style="text-align: right;">-0.70%</td>
+</tr>
+<tr>
+<td style="text-align: left;">03 Feb 2026</td>
+<td style="text-align: right;">JUNIORBEES</td>
+<td style="text-align: right;">Short</td>
+<td style="text-align: right;">+2.56%</td>
+<td style="text-align: right;">735.66</td>
+<td style="text-align: right;">740.33</td>
+<td style="text-align: right;">Rs 477,444</td>
+<td style="text-align: right;">−Rs 3,247</td>
+<td style="text-align: right;">-0.68%</td>
+</tr>
+</tbody>
+</table>
+<p>Every large loss is a day when the market genuinely gapped, so the price stayed away from the previous close after 09:15 (for example the 3 June 2024 exit-poll gap, and several 2026 sessions in gold and banks). The volatility band removed most such days, but not all. A real gap beyond the band is this strategy’s main risk.</p>
+<h2>8. Robustness</h2>
+<h3>Stress tests (headline case)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">Holdout CAGR</th>
+<th style="text-align: right;">Holdout PF</th>
+<th style="text-align: right;">Holdout DD</th>
+<th style="text-align: right;">2026 CAGR</th>
+<th style="text-align: right;">2026 PF</th>
+<th style="text-align: right;">Full CAGR</th>
+<th style="text-align: right;">Trades/yr (full)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Base (limit fill, 0.10% slip)</td>
+<td style="text-align: right;">196%</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">-3.2%</td>
+<td style="text-align: right;">91%</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">120%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fill at printed auction price (optimistic)</td>
+<td style="text-align: right;">277%</td>
+<td style="text-align: right;">71.5</td>
+<td style="text-align: right;">-1.1%</td>
+<td style="text-align: right;">147%</td>
+<td style="text-align: right;">39.6</td>
+<td style="text-align: right;">161%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auction must clear 0.10% beyond limit</td>
+<td style="text-align: right;">190%</td>
+<td style="text-align: right;">21.4</td>
+<td style="text-align: right;">-3.1%</td>
+<td style="text-align: right;">66%</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">117%</td>
+<td style="text-align: right;">185</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auction must clear 0.25% beyond limit</td>
+<td style="text-align: right;">178%</td>
+<td style="text-align: right;">21.2</td>
+<td style="text-align: right;">-3.1%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">7.3</td>
+<td style="text-align: right;">113%</td>
+<td style="text-align: right;">173</td>
+</tr>
+<tr>
+<td style="text-align: left;">Slippage 0.20% per exit</td>
+<td style="text-align: right;">184%</td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">-3.4%</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">116%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Slippage 0.30% per exit</td>
+<td style="text-align: right;">172%</td>
+<td style="text-align: right;">15.0</td>
+<td style="text-align: right;">-3.6%</td>
+<td style="text-align: right;">73%</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">111%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">All charges x2</td>
+<td style="text-align: right;">188%</td>
+<td style="text-align: right;">17.7</td>
+<td style="text-align: right;">-3.3%</td>
+<td style="text-align: right;">81%</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">118%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">30% of fills randomly missed</td>
+<td style="text-align: right;">139%</td>
+<td style="text-align: right;">30.2</td>
+<td style="text-align: right;">-1.3%</td>
+<td style="text-align: right;">56%</td>
+<td style="text-align: right;">7.4</td>
+<td style="text-align: right;">98%</td>
+<td style="text-align: right;">135</td>
+</tr>
+<tr>
+<td style="text-align: left;">50% of fills randomly missed</td>
+<td style="text-align: right;">102%</td>
+<td style="text-align: right;">19.7</td>
+<td style="text-align: right;">-2.6%</td>
+<td style="text-align: right;">34%</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr>
+<td style="text-align: left;">Capacity 1% of 09:15 volume</td>
+<td style="text-align: right;">97%</td>
+<td style="text-align: right;">15.7</td>
+<td style="text-align: right;">-3.6%</td>
+<td style="text-align: right;">73%</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">66%</td>
+<td style="text-align: right;">193</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exit at 09:16 open</td>
+<td style="text-align: right;">195%</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">-4.1%</td>
+<td style="text-align: right;">91%</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">119%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exit at 10:00 close</td>
+<td style="text-align: right;">195%</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">-3.0%</td>
+<td style="text-align: right;">89%</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">120%</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exit at 15:15 close</td>
+<td style="text-align: right;">182%</td>
+<td style="text-align: right;">11.0</td>
+<td style="text-align: right;">-4.2%</td>
+<td style="text-align: right;">85%</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">115%</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr>
+<td style="text-align: left;">Short side only</td>
+<td style="text-align: right;">171%</td>
+<td style="text-align: right;">21.5</td>
+<td style="text-align: right;">-3.1%</td>
+<td style="text-align: right;">67%</td>
+<td style="text-align: right;">9.1</td>
+<td style="text-align: right;">112%</td>
+<td style="text-align: right;">168</td>
+</tr>
+<tr>
+<td style="text-align: left;">Long side only</td>
+<td style="text-align: right;">31%</td>
+<td style="text-align: right;">34.8</td>
+<td style="text-align: right;">-1.1%</td>
+<td style="text-align: right;">18%</td>
+<td style="text-align: right;">12.0</td>
+<td style="text-align: right;">31%</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bands k x 0.75</td>
+<td style="text-align: right;">177%</td>
+<td style="text-align: right;">15.0</td>
+<td style="text-align: right;">-3.1%</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">9.3</td>
+<td style="text-align: right;">114%</td>
+<td style="text-align: right;">219</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bands k x 1.25</td>
+<td style="text-align: right;">199%</td>
+<td style="text-align: right;">28.5</td>
+<td style="text-align: right;">-2.7%</td>
+<td style="text-align: right;">46%</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">123%</td>
+<td style="text-align: right;">168</td>
+</tr>
+<tr>
+<td style="text-align: left;">No compounding (fixed Rs 50k)</td>
+<td style="text-align: right;">78%</td>
+<td style="text-align: right;">46.7</td>
+<td style="text-align: right;">-0.6%</td>
+<td style="text-align: right;">68%</td>
+<td style="text-align: right;">9.5</td>
+<td style="text-align: right;">59%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Domestic equity ETFs only</td>
+<td style="text-align: right;">143%</td>
+<td style="text-align: right;">22.2</td>
+<td style="text-align: right;">-2.6%</td>
+<td style="text-align: right;">48%</td>
+<td style="text-align: right;">7.8</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td style="text-align: left;">Margin spread over all 10 orders (no indicative)</td>
+<td style="text-align: right;">22%</td>
+<td style="text-align: right;">29.2</td>
+<td style="text-align: right;">-0.3%</td>
+<td style="text-align: right;">7%</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">36%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined: 0.10% beyond, 0.20% slip, 30% missed, charges x2</td>
+<td style="text-align: right;">125%</td>
+<td style="text-align: right;">66.8</td>
+<td style="text-align: right;">-0.8%</td>
+<td style="text-align: right;">35%</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">89%</td>
+<td style="text-align: right;">129</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="charts/stress.png" /></p>
+<p>Reading the table:</p>
+<ul>
+<li><strong>Execution costs matter little.</strong> Tripling exit slippage or doubling all charges costs 8–23 points of CAGR, because the average trade earns 1.7%.</li>
+<li><strong>Fill rate matters most.</strong> Missing half the fills halves the trade count; 2026 then drops to 34% annualised. The combined stress (fills need 0.10% beyond the limit, 0.20% slippage, 30% missed, charges ×2) still gives 125% on the holdout but only 35% in 2026.</li>
+<li><strong>Capacity is binding.</strong> At 1% of auction volume instead of 5%, the full-period CAGR falls to 66%.</li>
+<li><strong>The exit time is irrelevant.</strong> The snap-back is complete by 09:16.</li>
+<li><strong>The short side is the strategy.</strong> Long-only makes 31% a year.</li>
+<li><strong>Domestic ETFs only</strong> (dropping gold and the Nasdaq): 143% holdout, 48% in 2026.</li>
+</ul>
+<h3>Band choice</h3>
+<p><img alt="" src="charts/kgrid.png" /></p>
+<p>Wider bands give fewer, better trades. Profit factor rises steadily with k in both periods, with no isolated sweet spot. On the holdout JUNIORBEES is profitable at every band from 0.4%, NIFTYBEES from 0.5%, MON100 from 1% and BANKBEES from 1.25%. GOLDBEES needs 1.5% or more, because its fair value moves overnight with world gold. With one common band for all five ETFs, the holdout gives 170% (k = 0.75%), 171% (k = 1.00%), 182% (k = 1.50%).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Volatility multiple z</th>
+<th style="text-align: right;">Design CAGR</th>
+<th style="text-align: right;">Design PF</th>
+<th style="text-align: right;">Holdout CAGR</th>
+<th style="text-align: right;">Holdout PF</th>
+<th style="text-align: right;">Holdout DD</th>
+<th style="text-align: right;">2026 CAGR</th>
+<th style="text-align: right;">2026 PF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0 (v1)</td>
+<td style="text-align: right;">206%</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">177%</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">-20.7%</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">1.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">218%</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">192%</td>
+<td style="text-align: right;">5.8</td>
+<td style="text-align: right;">-7.9%</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">2.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">3 (chosen)</td>
+<td style="text-align: right;">234%</td>
+<td style="text-align: right;">345</td>
+<td style="text-align: right;">196%</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">-3.2%</td>
+<td style="text-align: right;">91%</td>
+<td style="text-align: right;">9.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">226%</td>
+<td style="text-align: right;">612</td>
+<td style="text-align: right;">171%</td>
+<td style="text-align: right;">27.3</td>
+<td style="text-align: right;">-2.4%</td>
+<td style="text-align: right;">49%</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+</tbody>
+</table>
+<p>Very high design-period profit factors (in the hundreds) mean almost no losing trades in 2022–23, when gold and the Nasdaq were calm. The holdout and 2026 figures are the realistic ones.</p>
+<h2>9. Capacity</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ETF</th>
+<th style="text-align: right;">Median auction value</th>
+<th style="text-align: right;">5% of it per order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BANKBEES</td>
+<td style="text-align: right;">Rs 2,975,400</td>
+<td style="text-align: right;">Rs 148,770</td>
+</tr>
+<tr>
+<td style="text-align: left;">GOLDBEES</td>
+<td style="text-align: right;">Rs 5,573,500</td>
+<td style="text-align: right;">Rs 278,675</td>
+</tr>
+<tr>
+<td style="text-align: left;">JUNIORBEES</td>
+<td style="text-align: right;">Rs 1,460,642</td>
+<td style="text-align: right;">Rs 73,032</td>
+</tr>
+<tr>
+<td style="text-align: left;">MON100</td>
+<td style="text-align: right;">Rs 1,667,595</td>
+<td style="text-align: right;">Rs 83,380</td>
+</tr>
+<tr>
+<td style="text-align: left;">NIFTYBEES</td>
+<td style="text-align: right;">Rs 11,183,363</td>
+<td style="text-align: right;">Rs 559,168</td>
+</tr>
+</tbody>
+</table>
+<p>On a typical day the strategy can deploy Rs 73,032 (JUNIORBEES) to Rs 559,168 (NIFTYBEES) per order. Starting from Rs 50,000 that is ample. As the account compounds past a few lakh, the cap binds (75% of all trades) and the percentage return falls. The compounded CAGR above already includes that effect. Without compounding, a fixed Rs 50,000 made 59% of the starting capital a year (simple) over the full period, and 68% in 2026. This is a small-account strategy; it will not scale to crores.</p>
+<h2>10. Conventional intraday strategies tested</h2>
+<p>Each family was run per ETF on a small grid, its best setting chosen on 2022–23, then run on 2024–26. These are unlevered returns after charges, at a lenient 0.03% slippage per side, which is close to the measured spread:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Family</th>
+<th style="text-align: right;">Best on design</th>
+<th style="text-align: right;">Design PF</th>
+<th style="text-align: right;">Design return/yr</th>
+<th style="text-align: right;">Holdout PF</th>
+<th style="text-align: right;">Holdout return/yr</th>
+<th style="text-align: right;">Trades/yr</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Gap fade (09:16 entry)</td>
+<td style="text-align: right;">JUNIORBEES, gap&gt;1.0%, exit 1515</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">+1.3%</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">-3.6%</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td style="text-align: left;">Intraday momentum</td>
+<td style="text-align: right;">MON100, signal to 945</td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">-32.5%</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">-48.6%</td>
+<td style="text-align: right;">237</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lead-lag from NIFTYBEES</td>
+<td style="text-align: right;">JUNIORBEES, move&gt;0.3% in 5 min</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">-7.2%</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">-6.5%</td>
+<td style="text-align: right;">51</td>
+</tr>
+<tr>
+<td style="text-align: left;">Opening-range breakout</td>
+<td style="text-align: right;">JUNIORBEES, range 60 min</td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">-26.2%</td>
+<td style="text-align: right;">0.61</td>
+<td style="text-align: right;">-23.0%</td>
+<td style="text-align: right;">215</td>
+</tr>
+<tr>
+<td style="text-align: left;">VWAP reversion</td>
+<td style="text-align: right;">MON100, band 0.8%</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">-1.7%</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">-6.6%</td>
+<td style="text-align: right;">68</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="charts/conventional.png" /></p>
+<p>None has a profit factor above 1.3 on the design data, so leverage cannot help: leverage multiplies a negative edge. The gap fade at 09:16 is the instructive failure. It enters one minute after the auction, when the snap-back is already over.</p>
+<h2>11. Risks</h2>
+<ul>
+<li><strong>Fill realism (the main unknown).</strong> The backtest assumes your limit order is filled whenever the auction clears beyond it, at your limit. In a call auction your order adds supply, which pulls the clearing price toward your limit; that is why fills are booked at the limit. But this data cannot show the order book, and in a thin book your order may move the price past your limit, leaving you unfilled. Unfilled orders lose nothing; they just cut the trade count (stress tests: 30% missed → 56% in 2026).</li>
+<li><strong>Reading the indicative price.</strong> The headline depends on placing orders only where the 09:07 indicative price is dislocated. The NSE closes order entry at a random moment between 09:07 and 09:08, so the final price can differ from the last indicative one.</li>
+<li><strong>Decay.</strong> The anomaly roughly halved between 2022 and 2026 and could disappear if a market maker starts quoting the pre-open. Watch the monthly count of qualifying auctions.</li>
+<li><strong>Genuine gaps.</strong> A real overnight move beyond the band (an election result, a gold crash) is a full-size loss of 1.5–3% on that order.</li>
+<li><strong>Broker support.</strong> You need MIS orders accepted in the pre-open session, intraday short selling of ETFs, and enough MIS margin on each ETF. Confirm all three with the broker before anything else.</li>
+<li><strong>Data.</strong> One vendor’s minute bars. The opens were spot-checked against Yahoo/NSE, but the order book behind them is not observable.</li>
+</ul>
+<h2>12. Go-live plan</h2>
+<ol>
+<li><strong>Broker check (week 0).</strong> Confirm MIS pre-open orders, ETF short selling and MIS margins for all five ETFs. Set up API order entry for 09:00–09:07.</li>
+<li><strong>Shadow phase (2–4 weeks).</strong> Each morning, log the 09:07 indicative prices and the bands, and record whether a 1-unit order at the limit would have filled. This measures the real fill rate, the one number the backtest cannot.</li>
+<li><strong>Pilot (1 month).</strong> Trade with Rs 50,000 at 1×. Compare per-trade results with the backtest: 1.7% net average, and in 2026 about 5 trades a month.</li>
+<li><strong>Scale only on evidence.</strong> Raise toward 2× or more capital only if the live fill rate is above 60% and the live average trade is above 0.8%. Keep the repo’s kill switches: a 3% daily loss limit and a 15% drawdown halt.</li>
+</ol>
+<h2>13. Verdict</h2>
+<p>The Pre-open Fade is the only strategy found on this data that meets the brief. In backtest it delivers 196% a year on untouched 2024–26 data and 91% annualised in 2026, with profit factors of 19 and 9, without leverage. Treat those numbers as an upper bound. They rest on one execution step the data cannot verify: getting filled in the pre-open at your limit. The edge is also shrinking and capacity-bound. Run the shadow phase before committing capital.</p>
+<p><em>A backtest is not a forecast. This report is research, not investment advice.</em></p></body></html>

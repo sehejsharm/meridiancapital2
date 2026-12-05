@@ -9,3 +9,5 @@ data/cache/
 execution/state/
 *.log
 config/live.json
+!reports/e3_minute/*.csv
+!reports/preopen_fade/*.csv

@@ -1,0 +1,1117 @@
+{
+ "params": {
+  "lookback": 63,
+  "top_k": 3,
+  "stop_atr": 4.0
+ },
+ "rules": "At every close rank NIFTYBEES, JUNIORBEES, BANKBEES, GOLDBEES and MON100 by 63-day return. Eligible = positive return and close above the 200-day SMA. BUY at next open each eligible ETF ranked in the top 3 that is not held. SELL at next open when a holding ranks below 4 or is no longer eligible; otherwise stay in cash. HARD STOP: entry - 4.0 x ATR(20).",
+ "qa": {
+  "minute_rows": 2252366,
+  "symbols": [
+   "BANKBEES",
+   "GOLDBEES",
+   "JUNIORBEES",
+   "MON100",
+   "NIFTYBEES"
+  ],
+  "sessions": 1207,
+  "first": "2022-01-03",
+  "last": "2026-11-13",
+  "zero_volume_bars": 7983,
+  "auction_bars_off_by_1pct": 1812,
+  "bad_opens_repaired": 154,
+  "highs_clipped": 192,
+  "lows_clipped": 228,
+  "degraded_sessions": {
+   "MON100": 74
+  }
+ },
+ "degraded_dates": {
+  "MON100": [
+   "2024-12-26",
+   "2026-04-27",
+   "2026-05-04",
+   "2026-05-05",
+   "2026-05-06",
+   "2026-05-07",
+   "2026-05-08",
+   "2026-05-11",
+   "2026-05-12",
+   "2026-05-13",
+   "2026-05-14",
+   "2026-05-15",
+   "2026-05-18",
+   "2026-05-19",
+   "2026-05-20",
+   "2026-05-21",
+   "2026-05-22",
+   "2026-05-25",
+   "2026-05-26",
+   "2026-05-27",
+   "2026-05-29",
+   "2026-06-01",
+   "2026-06-02",
+   "2026-06-03",
+   "2026-06-04",
+   "2026-06-05",
+   "2026-06-09",
+   "2026-06-12",
+   "2026-06-15",
+   "2026-06-16",
+   "2026-06-19",
+   "2026-06-22",
+   "2026-06-25",
+   "2026-06-29",
+   "2026-06-30",
+   "2026-07-01",
+   "2026-07-03",
+   "2026-07-06",
+   "2026-07-07",
+   "2026-07-09",
+   "2026-07-10",
+   "2026-07-13",
+   "2026-07-15",
+   "2026-07-16",
+   "2026-07-20",
+   "2026-07-21",
+   "2026-07-22",
+   "2026-07-23",
+   "2026-07-27",
+   "2026-07-28",
+   "2026-07-29",
+   "2026-07-30",
+   "2026-07-31",
+   "2026-08-03",
+   "2026-08-04",
+   "2026-08-05",
+   "2026-08-07",
+   "2026-08-10",
+   "2026-08-11",
+   "2026-08-12",
+   "2026-08-13",
+   "2026-08-14",
+   "2026-08-17",
+   "2026-08-18",
+   "2026-08-20",
+   "2026-08-21",
+   "2026-08-24",
+   "2026-08-26",
+   "2026-08-27",
+   "2026-08-28",
+   "2026-08-31",
+   "2026-09-01",
+   "2026-09-03",
+   "2026-09-04"
+  ]
+ },
+ "settings": {
+  "costs": {
+   "delivery_brokerage_per_order": 0.0,
+   "intraday_brokerage_per_order": 20.0,
+   "intraday_brokerage_pct": 0.0003,
+   "stt_delivery_pct": 0.001,
+   "stt_intraday_sell_pct": 0.00025,
+   "exchange_txn_pct": 2.97e-05,
+   "sebi_fee_pct": 1e-06,
+   "stamp_delivery_buy_pct": 0.00015,
+   "stamp_intraday_buy_pct": 3e-05,
+   "gst_pct": 0.18,
+   "dp_charge_per_sell": 15.93,
+   "slippage_pct": 0.001
+  },
+  "risk": {
+   "capital": 50000.0,
+   "max_positions": 3,
+   "risk_per_trade": 0.01,
+   "max_alloc_per_position": 0.3333333333333333,
+   "daily_loss_limit": 0.03,
+   "max_drawdown_limit": 0.15,
+   "max_orders_per_second": 5.0,
+   "max_orders_per_day": 20
+  },
+  "data": {
+   "download_start": "2009-01-01",
+   "backtest_start": "2011-01-01",
+   "backtest_end": null,
+   "in_sample_frac": 0.6,
+   "liquidity_lookback": 60,
+   "universe_top_n": 60,
+   "min_history": 252,
+   "min_price": 0.0
+  },
+  "cache_dir": "/home/user/meridiancapital2/data/cache",
+  "reports_dir": "/home/user/meridiancapital2/reports",
+  "state_dir": "/home/user/meridiancapital2/execution/state"
+ },
+ "window": {
+  "start": "2022-10-21",
+  "end": "2026-11-13",
+  "years": 4.06,
+  "sessions": 1008,
+  "data_start": "2022-01-03"
+ },
+ "base": {
+  "start": "2022-10-21",
+  "end": "2026-11-13",
+  "years": 4.06,
+  "trades": 80,
+  "trades_per_year": 19.7,
+  "profit_factor": 1.853,
+  "pf_ex_top3": 1.087,
+  "win_rate": 0.362,
+  "avg_win": 575.9,
+  "avg_loss": -176.7,
+  "avg_r": 0.187,
+  "net_pnl": 7690.0,
+  "charges": 2698.0,
+  "post_tax_net": 6219.0,
+  "final_equity": 57690.0,
+  "cagr": 0.0358,
+  "max_dd": 0.0541,
+  "sharpe": 0.79,
+  "avg_bars": 32.7,
+  "exposure": 0.351,
+  "cagr_idle_cash_5pct": 0.0673
+ },
+ "base_curve": {
+  "total_return": 0.15380240251033528,
+  "cagr": 0.03583867297136045,
+  "ann_vol": 0.046675727724367976,
+  "sharpe": 0.7904155633090234,
+  "sortino": 1.0133760347585719,
+  "max_dd": 0.05406997707343908,
+  "calmar": 0.6628201991408937,
+  "best_day": 0.013818757314159491,
+  "worst_day": -0.018202431358003812,
+  "best_month": 0.02406750531221391,
+  "worst_month": -0.030064857957711966,
+  "pct_positive_months": 0.5714285714285714,
+  "skew": -0.6235302200996344,
+  "kurtosis": 4.345403155396154,
+  "var95_daily": 0.004417911085202141,
+  "cvar95_daily": 0.007097176000486083,
+  "beta": 0.21937923436269913,
+  "correlation": 0.5416198336729399,
+  "up_capture": 0.23621488946388342,
+  "down_capture": 0.14857296900703632
+ },
+ "significance": {
+  "t_stat_mean_daily_return": 1.5800467896178334,
+  "note": "t > 2 would mean the mean daily return is distinguishable from zero at ~5%",
+  "t_stat_vs_equal_weight": -3.0598858344613613
+ },
+ "drawdown": {
+  "max_dd": 0.05406997707343908,
+  "peak": "2026-01-29",
+  "trough": "2026-10-09",
+  "recovered": "not recovered",
+  "longest_underwater_sessions": 196,
+  "share_time_underwater": 0.9097222222222222
+ },
+ "top_drawdowns": [
+  {
+   "start": "2026-01-29",
+   "trough": "2026-10-09",
+   "end": "open",
+   "depth": 0.05406997707343908,
+   "sessions": 197
+  },
+  {
+   "start": "2022-11-15",
+   "trough": "2023-03-09",
+   "end": "2023-05-22",
+   "depth": 0.04166559888429355,
+   "sessions": 127
+  },
+  {
+   "start": "2024-09-26",
+   "trough": "2024-11-18",
+   "end": "2025-01-22",
+   "depth": 0.03596234116780117,
+   "sessions": 80
+  },
+  {
+   "start": "2024-07-15",
+   "trough": "2024-08-06",
+   "end": "2024-09-20",
+   "depth": 0.0315114214666411,
+   "sessions": 47
+  },
+  {
+   "start": "2025-02-10",
+   "trough": "2025-04-07",
+   "end": "2025-04-21",
+   "depth": 0.025418012805592416,
+   "sessions": 44
+  }
+ ],
+ "trade_stats": {
+  "trades": 80,
+  "wins": 29,
+  "losses": 51,
+  "win_rate": 0.3625,
+  "avg_win_rs": 575.9105966356493,
+  "avg_loss_rs": -176.69190542974692,
+  "payoff_ratio": 3.25940566000989,
+  "expectancy_rs": 96.12650156895923,
+  "expectancy_r": 0.18696378144632408,
+  "median_r": -0.08156584081439809,
+  "largest_win_rs": 2740.2865658733895,
+  "largest_loss_rs": -650.3165270943231,
+  "avg_trade_return": 0.023452457072488424,
+  "avg_win_return": 0.0994289954429162,
+  "avg_loss_return": -0.01974988827540187,
+  "max_consec_wins": 5,
+  "max_consec_losses": 12,
+  "avg_hold_sessions": 32.675,
+  "avg_hold_win": 66.62068965517241,
+  "avg_hold_loss": 13.372549019607844,
+  "median_hold": 8.5,
+  "avg_mae": -0.02983444442238397,
+  "worst_mae": -0.1324304672754577,
+  "avg_mfe": 0.06862102140676932,
+  "gross_profit": 16701.40730243383,
+  "gross_loss": 9011.287176917092,
+  "charges_rs": 2698.4249843801053,
+  "avg_position_rs": 7948.766181649016
+ },
+ "exit_reasons": {
+  "rule": 73,
+  "stop": 5,
+  "end": 2
+ },
+ "exposure": {
+  "avg_invested": 0.3804737205608025,
+  "max_invested": 0.6375805045385278,
+  "share_days_all_cash": 0.0248015873015873,
+  "avg_positions": 2.5932539682539684,
+  "by_etf_avg": {
+   "NIFTYBEES": 0.04903137766799124,
+   "JUNIORBEES": 0.051736587846213024,
+   "BANKBEES": 0.1018425967473706,
+   "GOLDBEES": 0.09981406942230363,
+   "MON100": 0.07804908887692398
+  }
+ },
+ "turnover_x_per_year": 2.8704740329547693,
+ "bootstrap_pf_5_50_95": [
+  0.957,
+  1.838,
+  3.27
+ ],
+ "post_tax_net": 6219.305898049876,
+ "cash_yield": {
+  "cagr_5pct": 0.06721702452313805,
+  "cagr_6_5pct": 0.07722788843698569,
+  "max_dd_5pct": 0.04029335005653534,
+  "sharpe_5pct": 1.528153244229302
+ },
+ "by_etf": [
+  {
+   "etf": "NIFTYBEES",
+   "trades": 15,
+   "net": -1945.1246623898144,
+   "win_rate": 0.3333333333333333,
+   "pf": 0.19491389694585176,
+   "avg_hold": 22.866666666666667,
+   "best": 334.93891163660976,
+   "worst": -650.3165270943231,
+   "avg_exposure": 0.04903137766799124
+  },
+  {
+   "etf": "JUNIORBEES",
+   "trades": 18,
+   "net": 244.33860414486247,
+   "win_rate": 0.2777777777777778,
+   "pf": 1.1259931146931221,
+   "avg_hold": 28.22222222222222,
+   "best": 1672.1262422605114,
+   "worst": -551.2549578853219,
+   "avg_exposure": 0.051736587846213024
+  },
+  {
+   "etf": "BANKBEES",
+   "trades": 21,
+   "net": 805.9781196153369,
+   "win_rate": 0.2857142857142857,
+   "pf": 1.4260788459338276,
+   "avg_hold": 25.80952380952381,
+   "best": 947.7033820697446,
+   "worst": -338.1107601611898,
+   "avg_exposure": 0.1018425967473706
+  },
+  {
+   "etf": "GOLDBEES",
+   "trades": 13,
+   "net": 4798.311928926088,
+   "win_rate": 0.46153846153846156,
+   "pf": 4.096275117286073,
+   "avg_hold": 47.0,
+   "best": 2740.2865658733895,
+   "worst": -501.04893697414286,
+   "avg_exposure": 0.09981406942230363
+  },
+  {
+   "etf": "MON100",
+   "trades": 13,
+   "net": 3786.6161352202657,
+   "win_rate": 0.5384615384615384,
+   "pf": 4.117535441076935,
+   "avg_hold": 46.92307692307692,
+   "best": 1656.0734957149814,
+   "worst": -570.0471838355824,
+   "avg_exposure": 0.07804908887692398
+  }
+ ],
+ "benchmarks": [
+  {
+   "name": "Shubh Labh (E3)",
+   "total_return": 0.15380240251033528,
+   "cagr": 0.03583867297136045,
+   "ann_vol": 0.046675727724367976,
+   "sharpe": 0.7904155633090234,
+   "sortino": 1.0133760347585719,
+   "max_dd": 0.05406997707343908,
+   "calmar": 0.6628201991408937
+  },
+  {
+   "name": "E3 + idle cash at 5%",
+   "total_return": 0.30253700312584453,
+   "cagr": 0.06721702452313805,
+   "ann_vol": 0.043920490777153966,
+   "sharpe": 1.528153244229302,
+   "sortino": 1.9521428044483662,
+   "max_dd": 0.04029335005653534,
+   "calmar": 1.668191511225209,
+   "beta": null
+  },
+  {
+   "name": "NIFTYBEES buy & hold",
+   "total_return": 0.49646586913784607,
+   "cagr": 0.10430332316878599,
+   "ann_vol": 0.1152365216337633,
+   "sharpe": 0.9330854251671594,
+   "sortino": 1.3951420446051326,
+   "max_dd": 0.1522612095762358,
+   "calmar": 0.6850288623023336,
+   "beta": null
+  },
+  {
+   "name": "5-ETF equal weight (monthly)",
+   "total_return": 0.8766420030363835,
+   "cagr": 0.1675785214191543,
+   "ann_vol": 0.11109636919508976,
+   "sharpe": 1.473911663312762,
+   "sortino": 1.9115869875475906,
+   "max_dd": 0.12116015211053477,
+   "calmar": 1.3831158058160238,
+   "beta": null
+  },
+  {
+   "name": "JUNIORBEES buy & hold",
+   "total_return": 0.7841760361649088,
+   "cagr": 0.15314836907367124,
+   "ann_vol": 0.15845778992367593,
+   "sharpe": 0.9939626957072951,
+   "sortino": 1.2683280913631605,
+   "max_dd": 0.2587694316566812,
+   "calmar": 0.5918333092637416,
+   "beta": null
+  },
+  {
+   "name": "BANKBEES buy & hold",
+   "total_return": 0.5307836295089619,
+   "cagr": 0.11048315113808749,
+   "ann_vol": 0.14076452009448534,
+   "sharpe": 0.8273550083655039,
+   "sortino": 1.1799645254696234,
+   "max_dd": 0.18077256089149207,
+   "calmar": 0.6111721302903073,
+   "beta": null
+  },
+  {
+   "name": "GOLDBEES buy & hold",
+   "total_return": 1.6185047983560894,
+   "cagr": 0.2673411240333683,
+   "ann_vol": 0.19543331213095558,
+   "sharpe": 1.3313960698003258,
+   "sortino": 1.6226014803837299,
+   "max_dd": 0.24433481851157057,
+   "calmar": 1.0941589318376588,
+   "beta": null
+  },
+  {
+   "name": "MON100 buy & hold",
+   "total_return": 2.368265931233337,
+   "cagr": 0.34836686375154247,
+   "ann_vol": 0.2081243889207394,
+   "sharpe": 1.5648916225704022,
+   "sortino": 2.3510026790197256,
+   "max_dd": 0.2600725712132861,
+   "calmar": 1.3394986719527837,
+   "beta": null
+  }
+ ],
+ "yearly": [
+  {
+   "year": 2022,
+   "trades": 2,
+   "net": -1135.0,
+   "pf": 0.0,
+   "return": -0.017
+  },
+  {
+   "year": 2023,
+   "trades": 16,
+   "net": 2479.0,
+   "pf": 3.79,
+   "return": 0.062
+  },
+  {
+   "year": 2024,
+   "trades": 9,
+   "net": 2098.0,
+   "pf": 2.72,
+   "return": 0.055
+  },
+  {
+   "year": 2025,
+   "trades": 22,
+   "net": 1986.0,
+   "pf": 2.07,
+   "return": 0.063
+  },
+  {
+   "year": 2026,
+   "trades": 31,
+   "net": 2262.0,
+   "pf": 1.58,
+   "return": -0.014
+  }
+ ],
+ "yearly_vs_bench": [
+  {
+   "label": "2022*",
+   "e3": -0.017096287762730755,
+   "nifty": 0.03391332622670773,
+   "e3_dd": 0.033236561198196624
+  },
+  {
+   "label": "2023",
+   "e3": 0.06212861144431003,
+   "nifty": 0.21041540439485495,
+   "e3_dd": 0.023615968110223484
+  },
+  {
+   "label": "2024",
+   "e3": 0.05501920800673754,
+   "nifty": 0.10339968853036052,
+   "e3_dd": 0.03596234116780117
+  },
+  {
+   "label": "2025",
+   "e3": 0.06262394017414841,
+   "nifty": 0.11653096808637975,
+   "e3_dd": 0.025418012805592416
+  },
+  {
+   "label": "2026*",
+   "e3": -0.01416690626771877,
+   "nifty": -0.02939033687354553,
+   "e3_dd": 0.05406997707343908
+  }
+ ],
+ "monthly": {
+  "2022": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null,
+   "10": 0.0010673439539023999,
+   "11": -0.00036245008653668087,
+   "12": -0.017788262815366274,
+   "Year": -0.017096287762730755
+  },
+  "2023": {
+   "1": -0.005217846051293384,
+   "2": -0.00902988982162578,
+   "3": 0.02406750531221391,
+   "4": 0.003161586264435856,
+   "5": 0.01878649805418431,
+   "6": 0.00625345799832866,
+   "7": 0.01820925865698131,
+   "8": -0.011990708248253545,
+   "9": 0.0005114890716921838,
+   "10": -0.0009669218199497287,
+   "11": 0.009225114978134608,
+   "12": 0.0081158728357702,
+   "Year": 0.06212861144431003
+  },
+  "2024": {
+   "1": 0.006013128603599149,
+   "2": 0.00893124938449108,
+   "3": 0.008410637953577771,
+   "4": -0.0010591572941314187,
+   "5": 0.004257085974504138,
+   "6": 0.016288112725896475,
+   "7": -0.0032281265704715567,
+   "8": -0.0009850240494930773,
+   "9": 0.013960227631535593,
+   "10": -0.017232845631411697,
+   "11": -0.003723267488020654,
+   "12": 0.022673237637209187,
+   "Year": 0.05501920800673754
+  },
+  "2025": {
+   "1": 0.008101760610997433,
+   "2": -0.009020712108271822,
+   "3": 0.00181253060555564,
+   "4": 0.01192325335866573,
+   "5": 0.0022727498390602285,
+   "6": 0.010666806705869503,
+   "7": 6.0436744213854254e-05,
+   "8": -0.009502394135014969,
+   "9": 0.0226683545293922,
+   "10": 0.01917577460138542,
+   "11": -0.002427878505635417,
+   "12": 0.0057146927766313915,
+   "Year": 0.06262394017414841
+  },
+  "2026": {
+   "1": 0.013377205812658,
+   "2": -0.0011421105902059692,
+   "3": -0.018963083996236807,
+   "4": 0.023399571913069073,
+   "5": 0.008915615507929964,
+   "6": -0.0025141885558764843,
+   "7": -0.007012040312390111,
+   "8": -0.004405812165156564,
+   "9": -0.030064857957711966,
+   "10": -0.0033322098728665317,
+   "11": 0.008595329566258414,
+   "12": null,
+   "Year": -0.01416690626771877
+  }
+ },
+ "halves": [
+  {
+   "label": "First half",
+   "start": "2022-10-21",
+   "end": "2024-11-01",
+   "trades": 28,
+   "profit_factor": 2.238,
+   "win_rate": 0.5,
+   "max_dd": 0.0417,
+   "cagr": 0.0377,
+   "net_pnl": 3907.0,
+   "nifty_cagr": 0.18928150069311034
+  },
+  {
+   "label": "Second half",
+   "start": "2024-11-01",
+   "end": "2026-11-13",
+   "trades": 56,
+   "profit_factor": 1.462,
+   "win_rate": 0.286,
+   "max_dd": 0.0533,
+   "cagr": 0.0277,
+   "net_pnl": 2858.0,
+   "nifty_cagr": 0.025397123263845467
+  }
+ ],
+ "regimes": {
+  "nifty_up_months": 30,
+  "nifty_down_months": 19,
+  "e3_avg_in_up": 0.007526150710573339,
+  "e3_avg_in_down": -0.004221355986256807,
+  "nifty_avg_in_up": 0.031861457707661,
+  "nifty_avg_in_down": -0.02841267839277605,
+  "e3_hit_in_down": 0.3157894736842105
+ },
+ "sizing": [
+  {
+   "label": "1.0% risk (live default)",
+   "trades": 80,
+   "profit_factor": 1.853,
+   "max_dd": 0.0541,
+   "cagr": 0.0358,
+   "net_pnl": 7690.0,
+   "exposure": 0.351,
+   "sharpe": 0.7904155633090234,
+   "calmar": 0.6628201991408937
+  },
+  {
+   "label": "1.5% risk",
+   "trades": 80,
+   "profit_factor": 1.914,
+   "max_dd": 0.0739,
+   "cagr": 0.057,
+   "net_pnl": 12622.0,
+   "exposure": 0.52,
+   "sharpe": 0.8511664006031291,
+   "calmar": 0.7711368546406254
+  },
+  {
+   "label": "2.0% risk",
+   "trades": 80,
+   "profit_factor": 1.982,
+   "max_dd": 0.0917,
+   "cagr": 0.0774,
+   "net_pnl": 17684.0,
+   "exposure": 0.657,
+   "sharpe": 0.904673250748953,
+   "calmar": 0.8435954302222076
+  },
+  {
+   "label": "Full allocation (1/3 per slot)",
+   "trades": 80,
+   "profit_factor": 2.259,
+   "max_dd": 0.1224,
+   "cagr": 0.1253,
+   "net_pnl": 30775.0,
+   "exposure": 0.781,
+   "sharpe": 1.0653554039272155,
+   "calmar": 1.023702206425531
+  }
+ ],
+ "grid_summary": {
+  "runs": 84,
+  "share_pf_gt_1": 0.9761904761904762,
+  "share_pf_gt_1_3": 0.8809523809523809,
+  "share_net_positive": 0.9761904761904762,
+  "median_pf": 2.3535000000000004,
+  "median_cagr": 0.04135,
+  "chosen_pf_rank": 60,
+  "best": [
+   {
+    "lookback": 126,
+    "top_k": 1,
+    "stop_atr": 4.0,
+    "trades": 12,
+    "profit_factor": 18.704,
+    "max_dd": 0.0672,
+    "cagr": 0.0422,
+    "net_pnl": 9136.0,
+    "sharpe": 0.96
+   },
+   {
+    "lookback": 126,
+    "top_k": 1,
+    "stop_atr": 6.0,
+    "trades": 12,
+    "profit_factor": 16.971,
+    "max_dd": 0.0468,
+    "cagr": 0.0271,
+    "net_pnl": 5739.0,
+    "sharpe": 0.91
+   },
+   {
+    "lookback": 126,
+    "top_k": 1,
+    "stop_atr": 3.0,
+    "trades": 14,
+    "profit_factor": 7.45,
+    "max_dd": 0.0859,
+    "cagr": 0.0516,
+    "net_pnl": 11352.0,
+    "sharpe": 0.91
+   },
+   {
+    "lookback": 189,
+    "top_k": 1,
+    "stop_atr": 6.0,
+    "trades": 15,
+    "profit_factor": 6.58,
+    "max_dd": 0.0494,
+    "cagr": 0.029,
+    "net_pnl": 6168.0,
+    "sharpe": 0.92
+   },
+   {
+    "lookback": 189,
+    "top_k": 1,
+    "stop_atr": 4.0,
+    "trades": 16,
+    "profit_factor": 5.083,
+    "max_dd": 0.0713,
+    "cagr": 0.0414,
+    "net_pnl": 8949.0,
+    "sharpe": 0.89
+   }
+  ],
+  "worst": [
+   {
+    "lookback": 21,
+    "top_k": 2,
+    "stop_atr": 2.0,
+    "trades": 176,
+    "profit_factor": 0.958,
+    "max_dd": 0.1341,
+    "cagr": -0.0077,
+    "net_pnl": -1549.0,
+    "sharpe": -0.06
+   },
+   {
+    "lookback": 21,
+    "top_k": 3,
+    "stop_atr": 2.0,
+    "trades": 186,
+    "profit_factor": 0.974,
+    "max_dd": 0.1527,
+    "cagr": -0.0052,
+    "net_pnl": -1047.0,
+    "sharpe": -0.02
+   },
+   {
+    "lookback": 21,
+    "top_k": 3,
+    "stop_atr": 3.0,
+    "trades": 166,
+    "profit_factor": 1.018,
+    "max_dd": 0.1055,
+    "cagr": 0.0022,
+    "net_pnl": 440.0,
+    "sharpe": 0.07
+   },
+   {
+    "lookback": 21,
+    "top_k": 3,
+    "stop_atr": 4.0,
+    "trades": 162,
+    "profit_factor": 1.056,
+    "max_dd": 0.0759,
+    "cagr": 0.0049,
+    "net_pnl": 995.0,
+    "sharpe": 0.13
+   },
+   {
+    "lookback": 21,
+    "top_k": 1,
+    "stop_atr": 2.0,
+    "trades": 106,
+    "profit_factor": 1.142,
+    "max_dd": 0.1018,
+    "cagr": 0.0156,
+    "net_pnl": 3240.0,
+    "sharpe": 0.28
+   }
+  ]
+ },
+ "neighbourhood": {
+  "runs": 18,
+  "pf_min": 1.641,
+  "pf_median": 2.076,
+  "pf_max": 3.067,
+  "cagr_min": 0.0241,
+  "cagr_max": 0.0651
+ },
+ "cost_stress_slippage": [
+  {
+   "slippage": 0.0,
+   "profit_factor": 2.118,
+   "cagr": 0.0424,
+   "max_dd": 0.0479,
+   "net_pnl": 9191.0,
+   "charges": 2717.0
+  },
+  {
+   "slippage": 0.0005,
+   "profit_factor": 1.957,
+   "cagr": 0.0384,
+   "max_dd": 0.0505,
+   "net_pnl": 8283.0,
+   "charges": 2702.0
+  },
+  {
+   "slippage": 0.001,
+   "profit_factor": 1.853,
+   "cagr": 0.0358,
+   "max_dd": 0.0541,
+   "net_pnl": 7690.0,
+   "charges": 2698.0
+  },
+  {
+   "slippage": 0.002,
+   "profit_factor": 1.663,
+   "cagr": 0.0303,
+   "max_dd": 0.0602,
+   "net_pnl": 6441.0,
+   "charges": 2680.0
+  },
+  {
+   "slippage": 0.003,
+   "profit_factor": 1.495,
+   "cagr": 0.0246,
+   "max_dd": 0.0668,
+   "net_pnl": 5194.0,
+   "charges": 2668.0
+  },
+  {
+   "slippage": 0.005,
+   "profit_factor": 1.183,
+   "cagr": 0.0111,
+   "max_dd": 0.0889,
+   "net_pnl": 2284.0,
+   "charges": 2666.0
+  }
+ ],
+ "cost_stress_other": [
+  {
+   "label": "Rs 20 brokerage per order",
+   "profit_factor": 1.329,
+   "cagr": 0.0179,
+   "max_dd": 0.0756,
+   "net_pnl": 3741.0
+  },
+  {
+   "label": "Actual ETF STT (~0.001% on sells)",
+   "profit_factor": 2.094,
+   "cagr": 0.0419,
+   "max_dd": 0.0474,
+   "net_pnl": 9064.0
+  },
+  {
+   "label": "Frictionless (no charges, no slippage)",
+   "profit_factor": 2.754,
+   "cagr": 0.0543,
+   "max_dd": 0.0453,
+   "net_pnl": 11984.0
+  }
+ ],
+ "breakeven_slippage": 0.006994915008544921,
+ "execution_variants": [
+  {
+   "label": "Official open / auction (base)",
+   "trades": 80,
+   "profit_factor": 1.853,
+   "cagr": 0.0358,
+   "max_dd": 0.0541,
+   "net_pnl": 7690.0
+  },
+  {
+   "label": "09:16-09:30 VWAP fill",
+   "trades": 81,
+   "profit_factor": 1.735,
+   "cagr": 0.0323,
+   "max_dd": 0.0627,
+   "net_pnl": 6898.0
+  },
+  {
+   "label": "09:16-10:15 VWAP fill",
+   "trades": 81,
+   "profit_factor": 1.711,
+   "cagr": 0.0316,
+   "max_dd": 0.0654,
+   "net_pnl": 6729.0
+  },
+  {
+   "label": "Signal on 15:29 last trade",
+   "trades": 81,
+   "profit_factor": 1.911,
+   "cagr": 0.0377,
+   "max_dd": 0.0574,
+   "net_pnl": 8117.0
+  },
+  {
+   "label": "ATR & stops without auction print*",
+   "trades": 80,
+   "profit_factor": 1.989,
+   "cagr": 0.046,
+   "max_dd": 0.065,
+   "net_pnl": 10024.0,
+   "exposure": 0.396
+  },
+  {
+   "label": "Same day: 15:15 signal, 15:20-15:29 VWAP",
+   "trades": 76,
+   "profit_factor": 2.421,
+   "cagr": 0.0457,
+   "max_dd": 0.0542,
+   "net_pnl": 9947.0
+  }
+ ],
+ "auction": [
+  {
+   "etf": "NIFTYBEES",
+   "sessions": 1008,
+   "median_abs_gap": 0.004223029892560071,
+   "mean_abs_gap": 0.006578825227082859,
+   "p95_abs_gap": 0.025150939536119382,
+   "share_gt_0_5pct": 0.4226190476190476,
+   "share_gt_1pct": 0.17261904761904762,
+   "max_abs_gap": 0.12977746233728693,
+   "median_daily_value_cr": 104.58432254955596
+  },
+  {
+   "etf": "JUNIORBEES",
+   "sessions": 1008,
+   "median_abs_gap": 0.00944617997420688,
+   "mean_abs_gap": 0.014386620464205814,
+   "p95_abs_gap": 0.034105905457522435,
+   "share_gt_0_5pct": 0.691468253968254,
+   "share_gt_1pct": 0.47619047619047616,
+   "max_abs_gap": 0.1307035491066626,
+   "median_daily_value_cr": 16.614008543997194
+  },
+  {
+   "etf": "BANKBEES",
+   "sessions": 1008,
+   "median_abs_gap": 0.003208591467591837,
+   "mean_abs_gap": 0.004307956362572568,
+   "p95_abs_gap": 0.011502330251125665,
+   "share_gt_0_5pct": 0.28869047619047616,
+   "share_gt_1pct": 0.07142857142857142,
+   "max_abs_gap": 0.060215214236741366,
+   "median_daily_value_cr": 33.558479040213015
+  },
+  {
+   "etf": "GOLDBEES",
+   "sessions": 1008,
+   "median_abs_gap": 0.004082746030111939,
+   "mean_abs_gap": 0.007757488082331484,
+   "p95_abs_gap": 0.02996567070538326,
+   "share_gt_0_5pct": 0.4126984126984127,
+   "share_gt_1pct": 0.20833333333333334,
+   "max_abs_gap": 0.1337191130966746,
+   "median_daily_value_cr": 67.51343140373268
+  },
+  {
+   "etf": "MON100",
+   "sessions": 1008,
+   "median_abs_gap": 0.0077195331243078424,
+   "mean_abs_gap": 0.011273571564683501,
+   "p95_abs_gap": 0.032829725654065105,
+   "share_gt_0_5pct": 0.6329365079365079,
+   "share_gt_1pct": 0.4037698412698413,
+   "max_abs_gap": 0.13825439917475557,
+   "median_daily_value_cr": 10.862338175241089
+  }
+ ],
+ "auction_cost_on_trades": {
+  "entry_cost_rs": 1997.2716626498188,
+  "exit_cost_rs": -2545.004170584191,
+  "total_rs": -547.732507934372,
+  "fills": 153,
+  "mean_signed_pct": -0.00032937406063262084,
+  "std_pct": 0.01069699016681767,
+  "share_adverse": 0.45098039215686275,
+  "share_adverse_gt_1pct": 0.09803921568627451,
+  "worst_pct": 0.03551422404718507
+ },
+ "dropout": [
+  {
+   "label": "without NIFTYBEES",
+   "trades": 77,
+   "profit_factor": 2.391,
+   "cagr": 0.0506,
+   "max_dd": 0.0535,
+   "net_pnl": 11099.0
+  },
+  {
+   "label": "without JUNIORBEES",
+   "trades": 64,
+   "profit_factor": 2.71,
+   "cagr": 0.0545,
+   "max_dd": 0.0567,
+   "net_pnl": 12023.0
+  },
+  {
+   "label": "without BANKBEES",
+   "trades": 75,
+   "profit_factor": 2.26,
+   "cagr": 0.0456,
+   "max_dd": 0.0487,
+   "net_pnl": 9940.0
+  },
+  {
+   "label": "without GOLDBEES",
+   "trades": 79,
+   "profit_factor": 1.459,
+   "cagr": 0.0169,
+   "max_dd": 0.0643,
+   "net_pnl": 3523.0
+  },
+  {
+   "label": "without MON100",
+   "trades": 71,
+   "profit_factor": 1.899,
+   "cagr": 0.0309,
+   "max_dd": 0.0688,
+   "net_pnl": 6581.0
+  }
+ ],
+ "monte_carlo": {
+  "sims": 10000,
+  "block": 21,
+  "cagr_p5": -0.0031316410656760585,
+  "cagr_p50": 0.03475686293622182,
+  "cagr_p95": 0.07353343197219446,
+  "prob_loss": 0.0647,
+  "mdd_p50": 0.06555198460771333,
+  "mdd_p95": 0.11830196359103667,
+  "prob_mdd_gt_15": 0.0099,
+  "prob_cagr_below_nifty": 0.9987
+ },
+ "cross_check_yahoo": {
+  "minute_trades": 80,
+  "yahoo_trades": 76,
+  "same_entry_day": 64,
+  "within_3_days": 75
+ },
+ "current": {
+  "date": "2026-11-13",
+  "rows": [
+   {
+    "etf": "NIFTYBEES",
+    "close": 286.6428550727221,
+    "ret_63d": 0.03050541888233571,
+    "sma200": 272.55670911718914,
+    "above_sma": true,
+    "rank": 2,
+    "held_at_end": true
+   },
+   {
+    "etf": "JUNIORBEES",
+    "close": 789.2619743241663,
+    "ret_63d": -0.022847293728085916,
+    "sma200": 757.0925729933256,
+    "above_sma": true,
+    "rank": null,
+    "held_at_end": false
+   },
+   {
+    "etf": "BANKBEES",
+    "close": 630.7647595103043,
+    "ret_63d": 0.054856405374613004,
+    "sma200": 585.7589417731084,
+    "above_sma": true,
+    "rank": 1,
+    "held_at_end": true
+   },
+   {
+    "etf": "GOLDBEES",
+    "close": 111.92046543660068,
+    "ret_63d": -0.10808238475254628,
+    "sma200": 123.6325316899888,
+    "above_sma": false,
+    "rank": null,
+    "held_at_end": false
+   },
+   {
+    "etf": "MON100",
+    "close": 302.4196849488943,
+    "ret_63d": -0.08510150925097937,
+    "sma200": 296.33775217755783,
+    "above_sma": true,
+    "rank": null,
+    "held_at_end": false
+   }
+  ]
+ },
+ "runtime_s": 12.1
+}
