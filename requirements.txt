@@ -1,0 +1,13 @@
+# Core (tested with Python 3.13)
+numpy>=2.0
+pandas>=2.2
+pyarrow>=15
+yfinance>=0.2.54
+requests>=2.31
+matplotlib>=3.8
+pytest>=8
+
+# Live trading: install only the adapter you use
+# kiteconnect>=5.0          # Zerodha Kite Connect (execution/adapters/kite.py)
+# dhanhq>=2.0               # DhanHQ (execution/adapters/dhan.py, stub)
+# upstox-python-sdk>=2.0    # Upstox (execution/adapters/upstox.py, stub)

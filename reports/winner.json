@@ -1,0 +1,16 @@
+{
+ "strategy": "E3_etf_trend_rotation",
+ "params": {
+  "lookback": 63,
+  "top_k": 3,
+  "stop_atr": 4.0
+ },
+ "nbhd_pf": 1.79,
+ "split": {
+  "is_start": "2011-01-03",
+  "is_end": "2020-07-30",
+  "oos_start": "2020-07-31",
+  "oos_end": "2026-12-04"
+ },
+ "rule": "PASS on IS and OOS gates; highest IS neighbourhood PF"
+}
