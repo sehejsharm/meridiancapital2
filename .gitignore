@@ -4,3 +4,11 @@ __pycache__/
 *.parquet
 *.csv
 .env
+.pytest_cache/
+# MCX system runtime files
+state/*.json
+state/KILL
+logs/*.jsonl
+logs/*.log
+data/cache/*
+!data/cache/.gitkeep

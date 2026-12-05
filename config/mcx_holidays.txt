@@ -1,0 +1,3 @@
+# MCX trading holidays, one ISO date per line (YYYY-MM-DD). Lines starting with # are ignored.
+# Keep this file updated from the official MCX holiday circular each year. Days on which MCX runs
+# only an evening session (common on Indian holidays) should NOT be listed here.

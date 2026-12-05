@@ -1,0 +1,82 @@
+Data: GOLD 4762 bars, SILVER 4761 bars, CRUDE 4760 bars, NATGAS 4763 bars
+Split: IS 2010-01-04 -> 2020-02-28 | OOS 2020-03-02 -> 2026-12-04 (60/40 by bars)
+IS trade floor for parameter selection: 91 (pro-rated from the 60-trade OOS gate)
+  A_donchian_adx: chosen {'n_entry': 20, 'adx_min': 15, 'stop_atr': 2.0} | IS PF 0.48 n=103 | OOS PF 1.01 n=54 DD 15.2% -> fail
+  B_squeeze_breakout: chosen {'length': 20, 'bb_k': 2.0, 'kc_k': 2.0, 'stop_atr': 2.0} | IS PF 0.49 n=96 | OOS PF 1.19 n=59 DD 13.4% -> fail
+  C_rsi_pullback: chosen {'rsi_entry': 30, 'stop_atr': 2.0, 'max_hold': 15} | IS PF 0.99 n=140 | OOS PF 0.82 n=77 DD 14.0% -> fail
+  D_rsi_pullback_long: chosen {'rsi_entry': 30, 'stop_atr': 2.0, 'max_hold': 10} | IS PF 1.61 n=92 | OOS PF 1.05 n=63 DD 7.7% -> fail
+  E_bollinger_dip_long: chosen {'length': 10, 'bb_k': 2.0, 'stop_atr': 3.0, 'max_hold': 20} | IS PF 5.24 n=27 | OOS PF 1.40 n=15 DD 3.3% -> fail
+  F_bollinger_dip_long_v2: chosen {'length': 10, 'bb_k': 1.0, 'stop_atr': 2.0, 'max_hold': 20} | IS PF 1.95 n=96 | OOS PF 1.13 n=68 DD 4.9% -> fail
+  G_ibs_reversion_long: chosen {'ibs_entry': 0.2, 'stop_atr': 2.0, 'max_hold': 5} | IS PF 1.00 n=211 | OOS PF 0.73 n=100 DD 7.6% -> fail
+  H_dip_union_long: chosen {'length': 10, 'bb_k': 1.5, 'rsi_entry': 30, 'stop_atr': 2.0} | IS PF 2.10 n=108 | OOS PF 1.03 n=72 DD 6.1% -> fail
+  J_nday_low_long: chosen {'n_low': 7, 'stop_atr': 2.0, 'max_hold': 10} | IS PF 1.64 n=123 | OOS PF 0.97 n=79 DD 9.2% -> fail
+  K_dip_swing_long: chosen {'n_low': 7, 'n_exit': 3, 'stop_atr': 2.0} | IS PF 1.61 n=117 | OOS PF 1.19 n=82 DD 7.0% -> fail
+  L_deep_dip_swing_long: chosen {'n_low': 7, 'bb_k': 1.5, 'n_exit': 3, 'stop_atr': 2.0} | IS PF 1.61 n=117 | OOS PF 1.19 n=82 DD 7.0% -> fail
+  M_dip_swing_ls: chosen {'n_low': 5, 'n_exit': 3, 'stop_atr': 2.0} | IS PF 1.04 n=244 | OOS PF 0.79 n=145 DD 11.1% -> fail
+
+| Strategy | Params (chosen IS) | Seg | Trades | Win% | PF | Net P&L (INR) | Max DD | CAGR | Gate |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| A_donchian_adx | n_entry=20, adx_min=15, stop_atr=2.0 | IS | 103 | 27.2% | 0.48 | -13,152 | 28.9% | -2.96% |  |
+| A_donchian_adx | n_entry=20, adx_min=15, stop_atr=2.0 | OOS | 54 | 37.0% | 1.01 | 63 | 15.2% | 0.02% | fail |
+| B_squeeze_breakout | length=20, bb_k=2.0, kc_k=2.0, stop_atr=2.0 | IS | 96 | 25.0% | 0.49 | -13,631 | 33.3% | -3.09% |  |
+| B_squeeze_breakout | length=20, bb_k=2.0, kc_k=2.0, stop_atr=2.0 | OOS | 59 | 35.6% | 1.19 | 1,940 | 13.4% | 0.56% | fail |
+| C_rsi_pullback | rsi_entry=30, stop_atr=2.0, max_hold=15 | IS | 140 | 61.4% | 0.99 | -167 | 20.2% | -0.03% |  |
+| C_rsi_pullback | rsi_entry=30, stop_atr=2.0, max_hold=15 | OOS | 77 | 50.6% | 0.82 | -2,393 | 14.0% | -0.72% | fail |
+| D_rsi_pullback_long | rsi_entry=30, stop_atr=2.0, max_hold=10 | IS | 92 | 62.0% | 1.61 | 7,953 | 4.8% | 1.46% |  |
+| D_rsi_pullback_long | rsi_entry=30, stop_atr=2.0, max_hold=10 | OOS | 63 | 58.7% | 1.05 | 425 | 7.7% | 0.13% | fail |
+| E_bollinger_dip_long | length=10, bb_k=2.0, stop_atr=3.0, max_hold=20 | IS | 27 | 85.2% | 5.24 | 2,445 | 1.1% | 0.47% |  |
+| E_bollinger_dip_long | length=10, bb_k=2.0, stop_atr=3.0, max_hold=20 | OOS | 15 | 53.3% | 1.40 | 747 | 3.3% | 0.22% | fail |
+| F_bollinger_dip_long_v2 | length=10, bb_k=1.0, stop_atr=2.0, max_hold=20 | IS | 96 | 71.9% | 1.95 | 9,372 | 6.0% | 1.71% |  |
+| F_bollinger_dip_long_v2 | length=10, bb_k=1.0, stop_atr=2.0, max_hold=20 | OOS | 68 | 64.7% | 1.13 | 802 | 4.9% | 0.24% | fail |
+| G_ibs_reversion_long | ibs_entry=0.2, stop_atr=2.0, max_hold=5 | IS | 211 | 52.6% | 1.00 | 73 | 15.5% | 0.01% |  |
+| G_ibs_reversion_long | ibs_entry=0.2, stop_atr=2.0, max_hold=5 | OOS | 100 | 55.0% | 0.73 | -3,420 | 7.6% | -1.04% | fail |
+| H_dip_union_long | length=10, bb_k=1.5, rsi_entry=30, stop_atr=2.0 | IS | 108 | 72.2% | 2.10 | 10,681 | 4.9% | 1.93% |  |
+| H_dip_union_long | length=10, bb_k=1.5, rsi_entry=30, stop_atr=2.0 | OOS | 72 | 68.1% | 1.03 | 226 | 6.1% | 0.07% | fail |
+| J_nday_low_long | n_low=7, stop_atr=2.0, max_hold=10 | IS | 123 | 62.6% | 1.64 | 7,180 | 4.8% | 1.33% |  |
+| J_nday_low_long | n_low=7, stop_atr=2.0, max_hold=10 | OOS | 79 | 60.8% | 0.97 | -246 | 9.2% | -0.07% | fail |
+| K_dip_swing_long | n_low=7, n_exit=3, stop_atr=2.0 | IS | 117 | 64.1% | 1.61 | 7,240 | 5.1% | 1.34% |  |
+| K_dip_swing_long | n_low=7, n_exit=3, stop_atr=2.0 | OOS | 82 | 62.2% | 1.19 | 1,507 | 7.0% | 0.44% | fail |
+| L_deep_dip_swing_long | n_low=7, bb_k=1.5, n_exit=3, stop_atr=2.0 | IS | 117 | 64.1% | 1.61 | 7,240 | 5.1% | 1.34% |  |
+| L_deep_dip_swing_long | n_low=7, bb_k=1.5, n_exit=3, stop_atr=2.0 | OOS | 82 | 62.2% | 1.19 | 1,507 | 7.0% | 0.44% | fail |
+| M_dip_swing_ls | n_low=5, n_exit=3, stop_atr=2.0 | IS | 244 | 58.6% | 1.04 | 1,306 | 19.3% | 0.25% |  |
+| M_dip_swing_ls | n_low=5, n_exit=3, stop_atr=2.0 | OOS | 145 | 58.6% | 0.79 | -3,626 | 11.1% | -1.11% | fail |
+
+No strategy passed all out-of-sample gates under the protocol above.
+
+Candidate deep-dive (recommended for PAPER trading): K_dip_swing_long(n_low=10, n_exit=5, stop_atr=2.0)
+  IS : PF 1.96, trades 70, win 72.9%, max DD 4.8%, net INR 7,817, CAGR 1.44%
+  OOS: PF 1.92, trades 54, win 66.7%, max DD 4.4%, net INR 4,463, CAGR 1.27%
+  Gates: PF>1.30 PASS | trades>=60 FAIL | maxDD<20% PASS
+
+Parameter sensitivity (one at a time):
+| Param | Change | Value | IS PF | IS n | OOS PF | OOS n | OOS MaxDD |
+|---|---|---:|---:|---:|---:|---:|---:|
+| n_low | -20% | 8 | 1.66 | 93 | 1.57 | 65 | 4.5% |
+| n_low | -10% | 9 | 1.96 | 77 | 1.88 | 57 | 4.3% |
+| n_low | +10% | 11 | 1.94 | 68 | 2.04 | 48 | 4.1% |
+| n_low | +20% | 12 | 2.13 | 66 | 2.19 | 44 | 3.4% |
+| n_exit | -20% | 4 | 1.84 | 74 | 1.87 | 58 | 4.2% |
+| n_exit | +10% | 6 | 2.26 | 69 | 1.79 | 51 | 5.1% |
+| stop_atr | -20% | 1.6 | 1.67 | 79 | 1.32 | 58 | 5.6% |
+| stop_atr | -10% | 1.8 | 2.02 | 74 | 2.24 | 55 | 4.1% |
+| stop_atr | +10% | 2.2 | 1.65 | 67 | 2.19 | 52 | 4.5% |
+| stop_atr | +20% | 2.4 | 1.54 | 67 | 2.01 | 50 | 4.7% |
+
+Cost stress:
+| Slippage/side | Brokerage/order | IS PF | OOS PF | OOS net INR | OOS MaxDD |
+|---:|---:|---:|---:|---:|---:|
+| 0.05% | 20 | 1.96 | 1.92 | 4,463 | 4.4% |
+| 0.10% | 20 | 1.46 | 1.74 | 3,782 | 4.8% |
+| 0.15% | 20 | 1.31 | 1.60 | 3,197 | 5.2% |
+| 0.10% | 30 | 1.21 | 1.45 | 2,509 | 5.8% |
+
+Random-entry test (same exits, same number of entries, 300 runs):
+  IS : strategy PF 1.96 vs random median 0.68 (p95 0.98) -> beats 100% of random runs
+  OOS: strategy PF 1.92 vs random median 0.76 (p95 1.15) -> beats 100% of random runs
+  Buy-and-hold gold futures (GOLDPETAL x2, rolled): OOS net INR 2,390, max DD 20.5%; strategy OOS net INR 4,463, max DD 4.4%
+
+Reports written to reports/ (RESEARCH_REPORT.md, research_results.json) in 47.1s
+
+real	0m47.398s
+user	0m47.445s
+sys	0m0.084s
