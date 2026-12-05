@@ -1,4 +1,4 @@
-# Executive Summary: E3 ETF Trend Rotation (NSE, Rs 50,000)
+# Executive Summary: Shubh Labh, E3 ETF Trend Rotation (NSE, Rs 50,000)
 
 ## 1. Strategy Overview & Edge
 At each close, the strategy ranks NIFTYBEES, JUNIORBEES, BANKBEES, GOLDBEES and

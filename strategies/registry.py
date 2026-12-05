@@ -13,6 +13,9 @@ from strategies.trend_breakout import TrendBreakout
 _ALL = (TrendBreakout, RSIPullback, MomentumRotation, RiskAdjMomentum, MomentumPullback, ETFDualMomentum, DailyMomentum, ETFTrendRotation)
 REGISTRY = {cls.name: cls for cls in _ALL}
 ALIASES = {cls.name.split("_")[0]: cls.name for cls in _ALL}
+# the selected strategy's own name
+ALIASES.update({"shubh_labh": ETFTrendRotation.name, "shubh-labh": ETFTrendRotation.name,
+                "shubhlabh": ETFTrendRotation.name, "SHUBH_LABH": ETFTrendRotation.name})
 
 
 def register(cls) -> None:

@@ -285,7 +285,8 @@ def main() -> None:
         print("kill switch reset")
         return
     if a.status:
-        print(json.dumps({"mode": a.mode, "broker": r.broker.name, "strategy": r.strategy.name, "params": r.strategy.p,
+        print(json.dumps({"algo": getattr(r.strategy, "display_name", r.strategy.name), "mode": a.mode,
+                          "broker": r.broker.name, "strategy": r.strategy.name, "params": r.strategy.p,
                           "cash": r.broker.cash(), "holdings": {k: v.__dict__ for k, v in r.broker.holdings().items()},
                           "kill_switch": r.kill.to_dict(), "last_equity": (r.run_state.get("equity") or [None])[-1]},
                          indent=1, default=str))

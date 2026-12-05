@@ -58,7 +58,8 @@ def main() -> None:
     st = cls(**params)
     P = for_strategy(cls, s)
     sig = st.signals(P)
-    print(f"{cls.name}  params={st.p}  risk/trade={s.risk.risk_per_trade:.1%}  capital=Rs {s.risk.capital:,.0f}")
+    label = f"{cls.display_name} ({cls.name})" if getattr(cls, "display_name", None) else cls.name
+    print(f"{label}  params={st.p}  risk/trade={s.risk.risk_per_trade:.1%}  capital=Rs {s.risk.capital:,.0f}")
     print(f"rules: {st.rules()}")
 
     if a.start or a.end:

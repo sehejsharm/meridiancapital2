@@ -23,7 +23,8 @@ from strategies.ranking import cross_rank
 
 class ETFTrendRotation(Strategy):
     name = "E3_etf_trend_rotation"
-    title = "ETF dual momentum checked daily (5 ETFs, top-k, 1-rank buffer, cash filter)"
+    title = "Shubh Labh: ETF dual momentum checked daily (5 ETFs, top-k, 1-rank buffer, cash filter)"
+    display_name = "Shubh Labh"   # शुभ लाभ: auspicious profit, the sons of Ganesha on every trader's ledger
     PARAMS = {"lookback": 63, "top_k": 2, "stop_atr": 3.0}
     GRID = {"lookback": [42, 63, 126, 252], "top_k": [1, 2, 3], "stop_atr": [2.0, 3.0, 4.0]}
     INT_PARAMS = ("lookback", "top_k")

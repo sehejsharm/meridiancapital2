@@ -16,7 +16,7 @@ class Order:
     price: float | None = None
     trigger_price: float | None = None
     variety: str = "amo"             # after-market order: executes in the next pre-open / open
-    tag: str = "meridian-e3"         # order tag (<= 20 chars on Kite); carries the algo identifier
+    tag: str = "shubh-labh"         # order tag (<= 20 chars on Kite); carries the algo identifier
     reason: str = ""                 # entry | rule | stop | rotate | ...
     stop_dist: float | None = None   # for entries: stop distance fixed at the signal close
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])

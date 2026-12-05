@@ -1,11 +1,13 @@
 # Meridian: NSE swing-trading system for a Rs 50,000 account
 
+The live strategy is **Shubh Labh** (शुभ लाभ), the ETF trend rotation listed as `E3` in the research.
+
 A complete research → backtest → paper → live pipeline for NSE cash equity
 (delivery only, no F&O), sized for Rs 50,000.
 
 - 8 candidate strategies are tested with a fixed in-sample / out-of-sample
   protocol and the full Indian cost model.
-- The selected strategy, **E3 ETF trend rotation**, passes every gate on both
+- The selected strategy, **Shubh Labh** (E3 ETF trend rotation), passes every gate on both
   in-sample and out-of-sample data.
 - The same decision code drives the backtester, the paper trader and the live
   broker adapters.
@@ -80,7 +82,8 @@ The round-by-round diagnosis is in `reports/research_log.md`.
 
 Strategy aliases: `A` breakout, `B` RSI(2) pullback, `C` stock momentum
 rotation, `C2` volatility-adjusted momentum, `C3` daily-checked stock momentum,
-`D` momentum pullback, `E` ETF dual momentum, `E3` ETF trend rotation (selected).
+`D` momentum pullback, `E` ETF dual momentum, `E3` ETF trend rotation (selected; also
+`--strategy shubh-labh`).
 
 ## 3. Paper trading (default mode)
 
