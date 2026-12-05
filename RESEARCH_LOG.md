@@ -121,6 +121,42 @@ These parameters were chosen in-sample under the **round-4 protocol (floor 60)**
 
 2025 alone produced about half of the OOS profit.
 
+## Round 8: intraday (user request: "go with intraday research", target 75–100% a year)
+
+### Pre-registration (written and committed before any out-of-sample intraday run)
+
+* **Data.** OANDA 5-minute mid-price bars for gold, silver, WTI and natural gas (Hugging Face datasets `bunqi/OANDA_*`, no license stated, so personal research only), 2009 → 2026-12-04.
+  * Converted like the daily series: IST timestamps, MCX hours only (09:00 to 23:30/23:55), × the previous day's USD/INR close, × the bullion import duty.
+  * Check against real MCX gold futures (GOLD26DECFUT, Aug–Nov 2026, 12,243 matched bars): return correlation 0.82 at 5 minutes, 0.91 at 60 minutes, 0.94 per session. Real MCX prices sat about 9% above the converted spot level (futures basis plus duty and tax differences); returns, not levels, drive the results.
+  * The crude and gas CFD series show no roll jumps: overnight gaps inside NYMEX roll windows match gaps outside them.
+* **Split.** The daily research's dates: IS 2010-01-04 → 2020-02-28, OOS 2020-03-02 → 2026-12-04.
+* **Execution model** (`backtest/intraday.py`).
+  * Market entries fill at the next bar's open; stop entries at max(open, trigger) for longs, min(open, trigger) for shorts.
+  * Protective stops fill at the stop, or at the open on a gap through it, and are checked from the entry bar on.
+  * Targets fill exactly at the target, never on a stop-entry's own bar. When stop and target fall in one bar, the stop comes first.
+  * Every position is squared off at the close of the bar ending 15 minutes before the MCX close; no entries in the 30 minutes before that.
+  * Each order pays 0.05% slippage (at least one tick) and the full MCX charge set.
+* **Sizing.** The round-7 growth research mandate: compounding, 10% risk per trade on current equity, 60% margin cap, up to 4 positions, lots limited by margin.
+* **Families and grids** (`strategies/intraday.py`, at most 4 parameters each):
+
+  | Family | Idea | Grid |
+  |---|---|---|
+  | I1 | Opening-range breakout from the 09:00 IST MCX open | or_min 15/30/60, stop_frac 0.5/1.0, target_r 1.5/3/none |
+  | I2 | Opening-range breakout from 08:30 New York (18:00/19:00 IST) | same as I1 |
+  | I3 | Break of the previous session's high/low | buf 0/0.1/0.25 × ATR, stop_atr 0.25/0.5/1.0 |
+  | I4 | Intraday momentum: follow the move from 09:00 to a decision time | t_dec_h 4/7/10, thr_atr 0/0.25/0.5, stop_atr 0.5/1.0 |
+  | I5 | Fade a stretch away from the session VWAP | k_dev 0.5/0.75/1.0, stop_atr 0.25/0.5, start_h 1/5/9.5 |
+  | I6 | Session drift: hold one time window, long or short | window Asia/Europe/US, side −1/+1, stop_atr 0.5/1/2 |
+
+* **Selection.** Neighbourhood-median IS profit factor among grid points with at least 91 IS trades; one OOS run per family. Gates: OOS PF > 1.30, ≥ 60 trades, max DD < 20%; target check: OOS CAGR ≥ 75%.
+* **Pre-registered pick.** The family with the highest IS Sharpe among those with IS PF ≥ 1.30 and ≥ 91 IS trades. If none qualifies, the highest IS Sharpe among those with IS PF > 1.0, flagged as missing the PF bar.
+* **Deep-dive on the pick only:** cost stress, one-step grid neighbours (IS and OOS), a random-direction test (same entry bars and stop distances), a risk frontier (2–30% risk × 60/90/100% margin) and a per-commodity breakdown. A Sharpe/Kelly check uses every family.
+
+**Disclosures made before the OOS run.**
+
+* An engine smoke test ran each family once at its default parameters on **IS only**.
+* It showed that I6's "no stop" grid value sized trades at a 50 × ATR notional stop. That forced 1-lot GOLDPETAL trades, which the INR 20 per order brokerage swamps. The value was replaced by a 2 × ATR stop before the grid run. No OOS data had been touched.
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.

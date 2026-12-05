@@ -120,6 +120,11 @@ def cmd_frontier(args, settings):
     print(frontier_table(risk_frontier(st, bars, settings, split, risks, margins)))
 
 
+def cmd_intraday(args, settings):
+    from backtest.intraday_research import run_intraday
+    run_intraday(settings, out_dir=args.out, refresh=args.refresh, random_runs=args.random_runs)
+
+
 def cmd_status(args, settings):
     from execution.trader import print_status
     print_status(args.state)
@@ -175,6 +180,11 @@ def main(argv=None):
     f.add_argument("--risks", default="0.05,0.1,0.15,0.2,0.3,0.5,1.0")
     f.add_argument("--margins", default="0.6,0.9,1.0")
 
+    i = sub.add_parser("intraday", help="round 8: intraday (5-minute) research on OANDA data")
+    i.add_argument("--out", default="reports")
+    i.add_argument("--refresh", action="store_true", help="re-download the intraday data from Hugging Face")
+    i.add_argument("--random-runs", type=int, default=200)
+
     s = sub.add_parser("status")
     s.add_argument("--state", default="state/paper_state.json")
     k = sub.add_parser("reset-kill-switch")
@@ -202,6 +212,8 @@ def main(argv=None):
         cmd_growth(args, settings)
     elif args.cmd == "frontier":
         cmd_frontier(args, settings)
+    elif args.cmd == "intraday":
+        cmd_intraday(args, settings)
     elif args.cmd == "status":
         cmd_status(args, settings)
     elif args.cmd == "reset-kill-switch":
