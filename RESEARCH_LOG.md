@@ -189,6 +189,26 @@ Every family lost money in-sample and out-of-sample. At the 10% research risk ea
 
 **Conclusion.** Simple intraday price patterns on these contracts move the account away from 75–100% a year. On a INR 50k account, costs per trade are larger than any edge measured here. The daily growth profile (round 7) stays the best realistic option.
 
+## Round 9: trend following, seasonality, drawdown-capped leverage (user target: 75–100% a year, PF > 1.3, max DD ≤ 40%)
+
+### Pre-registration (written and committed before any out-of-sample round-9 run)
+
+* **Families** (`strategies/trend_family.py`, daily synthetic MCX bars, at most 4 parameters each). Each sizes on a `stop_atr` × ATR(20) initial stop and chandelier trail, so risk sizing also targets volatility.
+
+  | Family | Idea | Grid |
+  |---|---|---|
+  | N1 | Time-series momentum (Moskowitz, Ooi & Pedersen 2012): hold the sign of the trailing return | lookback 63/126/252, stop_atr 3/5, long_only 1/0 |
+  | N2 | EMA crossover | fast 20/50, slow 100/200, stop_atr 3/5, long_only 1/0 |
+  | N3 | Turtle-style channel breakout, exit on the half-length opposite channel | n_entry 20/55/100, stop_atr 3/5, long_only 1/0 |
+  | N4 | Seasonal longs from general trading lore, windows fixed in advance: gold/silver 1 Jan–28 Feb and 1 Aug–30 Sep, crude 15 Feb–31 May, natural gas 15 Aug–15 Nov | stop_atr 2/3/5, trend_filter 0/1 |
+
+* **Step 1.** Same as round 7: in-sample grid at the growth research sizing (10% risk, 60% margin, 4 positions, compounding), neighbourhood-median IS PF with the 91-trade floor, one OOS run per family.
+* **Step 2, leverage.** Chosen in-sample only. Over risk per trade 5/10/15/20/30/50% and margin caps 60/90/100%, keep the cell with the highest IS CAGR whose IS max drawdown is ≤ 40%. Run that one cell out of sample. The same rule is applied to the round-7 growth strategy K(10,3,3) for comparison.
+* **Pre-registered pick.** The family with the highest IS CAGR at its chosen leverage, among those with IS PF ≥ 1.30 and ≥ 91 IS trades at research sizing.
+* **Step 3, combination.** A 50/50 capital split between K(10,3,3) and the pick: separate sub-accounts, rebalanced monthly, both at the same risk per trade and a 90% margin cap. The risk level is chosen in-sample under the same 40% drawdown cap, then run once out of sample. If no family qualifies as the pick, the partner is the family with the highest IS PF, flagged as not pre-registered.
+* **Target check.** OOS CAGR ≥ 75%, OOS PF > 1.30, OOS max DD ≤ 40%.
+* **Disclosure.** Before this was written, a smoke test ran each family once at its default parameters on IS only (to check the code runs).
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.

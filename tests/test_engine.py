@@ -98,3 +98,17 @@ def test_metrics():
     assert profit_factor(pd.Series([100, -50, 50])) == pytest.approx(3.0)
     eq = pd.Series([100, 120, 90, 130], index=pd.bdate_range("2020-01-01", periods=4))
     assert max_drawdown(eq) == pytest.approx(0.25)
+
+
+def test_round9_signals_are_causal():
+    from strategies.trend_family import ROUND9_REGISTRY, get_round9
+    b = make_bars(n=600, seed=9)
+    b.attrs["underlying"] = "GOLD"
+    for name in ROUND9_REGISTRY:
+        for vals in __import__("itertools").product(*get_round9(name).grid.values()):
+            st = get_round9(name, **dict(zip(get_round9(name).grid, vals)))
+            part_bars = b.iloc[:400].copy()
+            part_bars.attrs["underlying"] = "GOLD"
+            full, part = st.signals(b), st.signals(part_bars)
+            cols = ["entry", "exit_long", "exit_short", "stop_dist"]
+            pd.testing.assert_frame_equal(full[cols].iloc[:400], part[cols], check_dtype=False)
