@@ -234,6 +234,19 @@ No strategy or combination met the target. Trend following lost money in-sample 
 
 **Disclosure.** This round made 8 protocol OOS runs (4 step-1 runs, 3 step-2 cells and 1 combination) and 18 information-only frontier OOS runs, plus the 54 hindsight runs above.
 
+## Round 10: combination search (user request: "do some permutations and combinations")
+
+### Pre-registration (committed before any out-of-sample round-10 run)
+
+* **Components.** The 16 daily families (A–M, N1–N4) at their in-sample-chosen parameters from rounds 7 and 9, each on two universes (all four commodities, or bullion only): 32 components.
+* **Search.** Every portfolio of 1, 2 or 3 components (5,488 portfolios), equal capital, scored on **in-sample** daily returns at research sizing (10% risk, 60% margin).
+* **Pick.** The highest IS Sharpe among portfolios with IS CAGR > 0 and PF ≥ 1.30 over all their IS trades.
+* **Leverage.** One common risk per trade (5–50%) and margin cap (60/90/100%), chosen in-sample as the highest IS CAGR with IS max DD ≤ 40%. Sub-accounts are rebalanced monthly. That one setting is run out of sample.
+* **Information only.** The 10 best IS portfolios are run out of sample at research sizing, to show whether the ranking carries over. These runs are used for no decision.
+* **Caveats.**
+  * With 5,488 portfolios tried, the best IS Sharpe is inflated by selection.
+  * Sub-accounts are simulated at INR 50k each and combined by percentage returns; real 2–3-way splits of INR 50k fit fewer lots.
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.

@@ -130,6 +130,11 @@ def cmd_round9(args, settings):
     run_round9(settings, out_dir=args.out)
 
 
+def cmd_round10(args, settings):
+    from backtest.round10 import run_round10
+    run_round10(settings, out_dir=args.out)
+
+
 def cmd_status(args, settings):
     from execution.trader import print_status
     print_status(args.state)
@@ -193,6 +198,9 @@ def main(argv=None):
     n9 = sub.add_parser("round9", help="round 9: trend following, seasonality, drawdown-capped leverage")
     n9.add_argument("--out", default="reports")
 
+    n10 = sub.add_parser("round10", help="round 10: combination search across every daily family")
+    n10.add_argument("--out", default="reports")
+
     s = sub.add_parser("status")
     s.add_argument("--state", default="state/paper_state.json")
     k = sub.add_parser("reset-kill-switch")
@@ -224,6 +232,8 @@ def main(argv=None):
         cmd_intraday(args, settings)
     elif args.cmd == "round9":
         cmd_round9(args, settings)
+    elif args.cmd == "round10":
+        cmd_round10(args, settings)
     elif args.cmd == "status":
         cmd_status(args, settings)
     elif args.cmd == "reset-kill-switch":
