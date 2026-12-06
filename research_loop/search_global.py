@@ -176,7 +176,8 @@ def fam_trend_rot(A, lev, ma, look):
     W[lev] = on.astype(float)
     W["BIL"] = 1 - W[[lev, "TMF", "UGL"]].sum(axis=1)
     # weekly decisions
-    W = W.where(W.index.dayofweek == 4).ffill().fillna(0.0)
+    fri = pd.Series(W.index.dayofweek == 4, index=W.index)
+    W = W.where(fri, axis=0).ffill().fillna(0.0)
     return W
 
 
