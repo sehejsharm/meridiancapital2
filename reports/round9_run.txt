@@ -1,0 +1,53 @@
+ROUND 9: commodity trend following, seasonality, drawdown-capped leverage, combinations
+Target: OOS CAGR >= 75%, PF > 1.3, max DD <= 40%
+Split: IS 2010-01-04 -> 2020-02-28 | OOS 2020-03-02 -> 2026-12-04 | IS trade floor 91
+
+Step 1 - parameters chosen in-sample at research sizing (risk 10%, margin 60%, 4 positions):
+  N1_ts_momentum: chosen {'lookback': 252, 'stop_atr': 3.0, 'long_only': 1} | IS PF 0.85 n=200 | OOS PF 1.27 n=215 DD 58.1% -> fail
+  N2_ma_cross: chosen {'fast': 50, 'slow': 200, 'stop_atr': 3.0, 'long_only': 1} | IS PF 0.93 n=173 | OOS PF 1.32 n=170 DD 52.2% -> fail
+  N3_channel_breakout: chosen {'n_entry': 20, 'stop_atr': 5.0, 'long_only': 1} | IS PF 0.71 n=94 | OOS PF 0.55 n=43 DD 46.4% -> fail
+  N4_seasonal_long: chosen {'stop_atr': 3.0, 'trend_filter': 0} | IS PF 1.03 n=167 | OOS PF 0.85 n=39 DD 54.6% -> fail
+
+| Strategy | Params (chosen IS) | Seg | Trades | Win% | PF | Net P&L (INR) | Max DD | CAGR | Gate |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| N1_ts_momentum | lookback=252, stop_atr=3.0, long_only=1 | IS | 200 | 31.5% | 0.85 | -34,770 | 91.8% | -11.05% |  |
+| N1_ts_momentum | lookback=252, stop_atr=3.0, long_only=1 | OOS | 215 | 41.4% | 1.27 | 250,003 | 58.1% | 30.37% | fail |
+| N2_ma_cross | fast=50, slow=200, stop_atr=3.0, long_only=1 | IS | 173 | 37.0% | 0.93 | -16,191 | 85.0% | -3.78% |  |
+| N2_ma_cross | fast=50, slow=200, stop_atr=3.0, long_only=1 | OOS | 170 | 41.2% | 1.32 | 251,268 | 52.2% | 30.45% | fail |
+| N3_channel_breakout | n_entry=20, stop_atr=5.0, long_only=1 | IS | 94 | 33.0% | 0.71 | -23,843 | 70.6% | -6.18% |  |
+| N3_channel_breakout | n_entry=20, stop_atr=5.0, long_only=1 | OOS | 43 | 27.9% | 0.55 | -17,341 | 46.4% | -6.11% | fail |
+| N4_seasonal_long | stop_atr=3.0, trend_filter=0 | IS | 167 | 40.7% | 1.03 | 8,463 | 65.6% | 1.55% |  |
+| N4_seasonal_long | stop_atr=3.0, trend_filter=0 | OOS | 39 | 41.0% | 0.85 | -6,652 | 54.6% | -2.09% | fail |
+
+Step 2 - leverage chosen in-sample: highest IS CAGR with IS max DD <= 40%; one OOS run each
+  N1_ts_momentum: no leverage cell kept IS max DD <= 40%
+  N2_ma_cross: no leverage cell kept IS max DD <= 40%
+  N3_channel_breakout {'n_entry': 20, 'stop_atr': 5.0, 'long_only': 1}: risk 5%, margin 60%
+      IS : CAGR -1.8% | max DD 36% | PF 0.72 | trades 64 | Sharpe -0.20
+      OOS: CAGR -3.0% | max DD 26% | PF 0.55 | trades 42 | Sharpe -0.46  -> below target
+  N4_seasonal_long {'stop_atr': 3.0, 'trend_filter': 0}: risk 5%, margin 60%
+      IS : CAGR 5.9% | max DD 29% | PF 1.33 | trades 117 | Sharpe 0.40
+      OOS: CAGR 0.0% | max DD 32% | PF 1.00 | trades 37 | Sharpe 0.04  -> below target
+  K_dip_swing_long (round 7) {'n_low': 10, 'n_exit': 3, 'stop_atr': 3.0}: risk 10%, margin 60%
+      IS : CAGR 8.4% | max DD 38% | PF 1.26 | trades 200 | Sharpe 0.48
+      OOS: CAGR 10.4% | max DD 26% | PF 1.51 | trades 132 | Sharpe 0.60  -> below target
+
+Pre-registered pick (highest IS CAGR at its chosen leverage, IS PF >= 1.30, IS trades >= 91): None
+
+Step 3 - 50/50 combination of K(10,3,3) and N4_seasonal_long (no pick qualified; partner = highest IS PF family, not pre-registered): risk chosen in-sample with IS max DD <= 40%, margin 90%
+  risk 5%: IS CAGR 5.9% | max DD 18% | PF 1.41 | trades 248 | Sharpe 0.57
+             OOS CAGR 1.8% | max DD 21% | PF 1.31 | trades 103 | Sharpe 0.37  -> below target
+
+Full risk frontier for N4_seasonal_long (information only - leverage above was chosen in-sample):
+| Margin cap | Seg | risk 5% | risk 10% | risk 15% | risk 20% | risk 30% | risk 50% |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 60% | IS | 5.9% / 29% | 1.6% / 66% | 12.7% / 62% | 11.0% / 70% | 19.3% / 75% | 24.7% / 66% |
+| 60% | OOS | 0.0% / 32% | -2.1% / 55% | -6.8% / 82% | -11.3% / 89% | -13.7% / 93% | -19.3% / 95% |
+| 90% | IS | 5.9% / 29% | 0.4% / 65% | -2.8% / 78% | -2.7% / 87% | 8.6% / 84% | 7.3% / 92% |
+| 90% | OOS | 0.0% / 32% | -2.1% / 55% | -7.1% / 83% | -23.7% / 94% | -29.0% / 97% | -48.1% / 99% |
+| 100% | IS | 5.9% / 29% | 1.2% / 62% | -4.5% / 79% | -2.8% / 82% | -3.7% / 89% | 12.4% / 94% |
+| 100% | OOS | 0.0% / 32% | -2.1% / 55% | -7.1% / 83% | -23.7% / 94% | -44.6% / 99% | -49.1% / 99% |
+
+Target met out of sample by: none. Best OOS: K_dip_swing_long (round 7) CAGR 10.4% | max DD 26% | PF 1.51 | trades 132 | Sharpe 0.60
+
+Reports written to reports/ (ROUND9_REPORT.md, round9_results.json) in 17s

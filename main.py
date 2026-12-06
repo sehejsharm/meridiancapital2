@@ -125,6 +125,11 @@ def cmd_intraday(args, settings):
     run_intraday(settings, out_dir=args.out, refresh=args.refresh, random_runs=args.random_runs)
 
 
+def cmd_round9(args, settings):
+    from backtest.round9 import run_round9
+    run_round9(settings, out_dir=args.out)
+
+
 def cmd_status(args, settings):
     from execution.trader import print_status
     print_status(args.state)
@@ -185,6 +190,9 @@ def main(argv=None):
     i.add_argument("--refresh", action="store_true", help="re-download the intraday data from Hugging Face")
     i.add_argument("--random-runs", type=int, default=200)
 
+    n9 = sub.add_parser("round9", help="round 9: trend following, seasonality, drawdown-capped leverage")
+    n9.add_argument("--out", default="reports")
+
     s = sub.add_parser("status")
     s.add_argument("--state", default="state/paper_state.json")
     k = sub.add_parser("reset-kill-switch")
@@ -214,6 +222,8 @@ def main(argv=None):
         cmd_frontier(args, settings)
     elif args.cmd == "intraday":
         cmd_intraday(args, settings)
+    elif args.cmd == "round9":
+        cmd_round9(args, settings)
     elif args.cmd == "status":
         cmd_status(args, settings)
     elif args.cmd == "reset-kill-switch":

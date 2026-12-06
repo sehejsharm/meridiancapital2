@@ -209,6 +209,31 @@ Every family lost money in-sample and out-of-sample. At the 10% research risk ea
 * **Target check.** OOS CAGR ≥ 75%, OOS PF > 1.30, OOS max DD ≤ 40%.
 * **Disclosure.** Before this was written, a smoke test ran each family once at its default parameters on IS only (to check the code runs).
 
+### Results (`reports/ROUND9_REPORT.md`, raw output in `reports/round9_run.txt`)
+
+No strategy or combination met the target. Trend following lost money in-sample (2010–2020, a choppy and partly falling gold market). It made about 30% a year out-of-sample (the 2020–2026 bullion bull market), but with 52–58% drawdowns.
+
+| Family (IS-chosen params, 10% risk) | IS PF / CAGR / DD | OOS PF / CAGR / DD |
+|---|---|---|
+| N1 TSMOM (252 days, stop 3 ATR, long only) | 0.85 / −11.1% / 92% | 1.27 / 30.4% / 58% |
+| N2 EMA 50/200 (stop 3 ATR, long only) | 0.93 / −3.8% / 85% | 1.32 / 30.5% / 52% |
+| N3 channel breakout (20 days, stop 5 ATR, long only) | 0.71 / −6.2% / 71% | 0.55 / −6.1% / 46% |
+| N4 seasonal longs (stop 3 ATR, no filter) | 1.03 / 1.6% / 66% | 0.85 / −2.1% / 55% |
+
+* **Step 2 (leverage under an IS drawdown cap of 40%).**
+  * N1 and N2: no leverage cell kept the IS drawdown within 40%.
+  * N3: 5% risk gave −3.0% a year OOS.
+  * N4: 5% risk gave 0.0% a year OOS.
+  * K(10,3,3) under the same rule: 10% risk / 60% margin, 10.4% a year OOS with a 26% drawdown (PF 1.51).
+* **Pre-registered pick: none.** No family had IS PF ≥ 1.30 at research sizing.
+* **Step 3 (combination, not pre-registered).** K + N4, the highest-IS-PF family, at 5% risk: 1.8% a year OOS with a 21% drawdown.
+* **Hindsight upper bound.** This is a diagnostic, used for no decision, with 54 extra OOS runs: every risk/margin cell (5–50% risk × 60/90/100% margin) on OOS for N1, N2 and K.
+  * The best OOS CAGR with max drawdown ≤ 40% is **21.6% (K at 15% risk / 90% margin)**, the round-7 growth profile.
+  * Ignoring the drawdown limit, the best is 46.5% a year with a 68% drawdown (N2 at 15% risk).
+  * Even choosing leverage with full knowledge of 2020–2026, nothing reaches 75% a year within a 40% drawdown.
+
+**Disclosure.** This round made 8 protocol OOS runs (4 step-1 runs, 3 step-2 cells and 1 combination) and 18 information-only frontier OOS runs, plus the 54 hindsight runs above.
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.

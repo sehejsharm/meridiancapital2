@@ -1,0 +1,5605 @@
+{
+ "split": {
+  "is_start": "2010-01-04",
+  "is_end": "2020-02-28",
+  "oos_start": "2020-03-02",
+  "oos_end": "2026-12-04"
+ },
+ "floor": 91,
+ "target": {
+  "cagr": 0.75,
+  "pf": 1.3,
+  "max_dd": 0.4
+ },
+ "table": "| Strategy | Params (chosen IS) | Seg | Trades | Win% | PF | Net P&L (INR) | Max DD | CAGR | Gate |\n|---|---|---|---:|---:|---:|---:|---:|---:|---|\n| N1_ts_momentum | lookback=252, stop_atr=3.0, long_only=1 | IS | 200 | 31.5% | 0.85 | -34,770 | 91.8% | -11.05% |  |\n| N1_ts_momentum | lookback=252, stop_atr=3.0, long_only=1 | OOS | 215 | 41.4% | 1.27 | 250,003 | 58.1% | 30.37% | fail |\n| N2_ma_cross | fast=50, slow=200, stop_atr=3.0, long_only=1 | IS | 173 | 37.0% | 0.93 | -16,191 | 85.0% | -3.78% |  |\n| N2_ma_cross | fast=50, slow=200, stop_atr=3.0, long_only=1 | OOS | 170 | 41.2% | 1.32 | 251,268 | 52.2% | 30.45% | fail |\n| N3_channel_breakout | n_entry=20, stop_atr=5.0, long_only=1 | IS | 94 | 33.0% | 0.71 | -23,843 | 70.6% | -6.18% |  |\n| N3_channel_breakout | n_entry=20, stop_atr=5.0, long_only=1 | OOS | 43 | 27.9% | 0.55 | -17,341 | 46.4% | -6.11% | fail |\n| N4_seasonal_long | stop_atr=3.0, trend_filter=0 | IS | 167 | 40.7% | 1.03 | 8,463 | 65.6% | 1.55% |  |\n| N4_seasonal_long | stop_atr=3.0, trend_filter=0 | OOS | 39 | 41.0% | 0.85 | -6,652 | 54.6% | -2.09% | fail |",
+ "leverage": {
+  "N1_ts_momentum": {
+   "rows": [
+    {
+     "risk": 0.05,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 161,
+      "legs": 232,
+      "win_rate": 0.32919254658385094,
+      "profit_factor": 0.9054549301249387,
+      "net_pnl": -11744.433132588998,
+      "gross_pnl": 1304.2003541749245,
+      "costs": 13048.633486763927,
+      "avg_trade": -72.94678964340993,
+      "avg_win": 2122.1893981113726,
+      "avg_loss": -1150.1895484489974,
+      "max_drawdown": 0.6994384305065181,
+      "cagr": -0.026034864871531838,
+      "sharpe": -0.04229491355707127,
+      "final_equity": 38255.56686741101,
+      "avg_bars_held": 13.608695652173912,
+      "long_trades": 161,
+      "long_pf": 0.9054549301249387,
+      "short_pf": null,
+      "pf_ex_top3": 0.6594913721874294,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 52,
+       "CRUDE": 9
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 572
+       },
+       "CRUDE": {
+        "risk": 1182
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 200,
+      "legs": 287,
+      "win_rate": 0.315,
+      "profit_factor": 0.8529028737466327,
+      "net_pnl": -34770.08569323433,
+      "gross_pnl": -18142.1670504292,
+      "costs": 16627.918642805114,
+      "avg_trade": -173.85042846617165,
+      "avg_win": 3200.078271952801,
+      "avg_loss": -1725.3650863230714,
+      "max_drawdown": 0.9181403926044954,
+      "cagr": -0.11052905735692287,
+      "sharpe": -0.08174717118644945,
+      "final_equity": 15229.914306765713,
+      "avg_bars_held": 14.085,
+      "long_trades": 200,
+      "long_pf": 0.8529028737466327,
+      "short_pf": null,
+      "pf_ex_top3": 0.6114245395911234,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 61,
+       "CRUDE": 39
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 340
+       },
+       "CRUDE": {
+        "risk": 752,
+        "risk+margin": 10
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 256,
+      "legs": 357,
+      "win_rate": 0.34375,
+      "profit_factor": 0.9453382929888098,
+      "net_pnl": -27921.94852355924,
+      "gross_pnl": -4393.328932060958,
+      "costs": 23528.61959149829,
+      "avg_trade": -109.07011142015328,
+      "avg_win": 5487.406207915123,
+      "avg_loss": -3040.557707262441,
+      "max_drawdown": 0.9374582488918367,
+      "cagr": -0.07738395014551525,
+      "sharpe": 0.17167213515310537,
+      "final_equity": 22078.05147644078,
+      "avg_bars_held": 13.7734375,
+      "long_trades": 256,
+      "long_pf": 0.9453382929888098,
+      "short_pf": null,
+      "pf_ex_top3": 0.7239250598885582,
+      "by_underlying": {
+       "GOLD": 102,
+       "SILVER": 86,
+       "CRUDE": 59,
+       "NATGAS": 9
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2
+       },
+       "SILVER": {
+        "risk+margin": 48
+       },
+       "CRUDE": {
+        "risk+margin": 186,
+        "roll_margin": 5,
+        "risk": 237
+       },
+       "NATGAS": {
+        "risk+margin": 182,
+        "risk": 481
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 219,
+      "legs": 308,
+      "win_rate": 0.3515981735159817,
+      "profit_factor": 0.9220907037818404,
+      "net_pnl": -35358.161486834484,
+      "gross_pnl": -14617.916933060264,
+      "costs": 20740.244553774224,
+      "avg_trade": -161.45279217732642,
+      "avg_win": 5434.79681483925,
+      "avg_loss": -3196.038846686316,
+      "max_drawdown": 0.9640970530301293,
+      "cagr": -0.11397347545515202,
+      "sharpe": 0.15976415756087528,
+      "final_equity": 14641.83851316553,
+      "avg_bars_held": 14.278538812785389,
+      "long_trades": 219,
+      "long_pf": 0.9220907037818404,
+      "short_pf": null,
+      "pf_ex_top3": 0.6828183826680032,
+      "by_underlying": {
+       "GOLD": 102,
+       "SILVER": 67,
+       "CRUDE": 43,
+       "NATGAS": 7
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3
+       },
+       "SILVER": {
+        "risk+margin": 206,
+        "risk": 37
+       },
+       "CRUDE": {
+        "risk+margin": 359,
+        "roll_margin": 5,
+        "risk": 277
+       },
+       "NATGAS": {
+        "risk+margin": 236,
+        "risk": 437
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 207,
+      "legs": 287,
+      "win_rate": 0.357487922705314,
+      "profit_factor": 0.9266502379762486,
+      "net_pnl": -34966.46748596075,
+      "gross_pnl": -14354.236389593274,
+      "costs": 20612.231096367457,
+      "avg_trade": -168.92013278241907,
+      "avg_win": 5969.489220731129,
+      "avg_loss": -3584.2757129328147,
+      "max_drawdown": 0.9701839905295461,
+      "cagr": -0.11166574379252014,
+      "sharpe": 0.23673305093019242,
+      "final_equity": 15033.53251403929,
+      "avg_bars_held": 14.285024154589372,
+      "long_trades": 207,
+      "long_pf": 0.9266502379762486,
+      "short_pf": null,
+      "pf_ex_top3": 0.6196572728697045,
+      "by_underlying": {
+       "GOLD": 106,
+       "SILVER": 51,
+       "CRUDE": 40,
+       "NATGAS": 10
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 10,
+        "risk+margin": 4
+       },
+       "SILVER": {
+        "risk+margin": 401,
+        "roll_margin": 1
+       },
+       "CRUDE": {
+        "risk+margin": 475,
+        "roll_margin": 4,
+        "risk": 191
+       },
+       "NATGAS": {
+        "risk+margin": 304,
+        "risk": 349
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 184,
+      "legs": 264,
+      "win_rate": 0.358695652173913,
+      "profit_factor": 0.9027694418957934,
+      "net_pnl": -35820.690109444564,
+      "gross_pnl": -17316.343322881883,
+      "costs": 18504.34678656265,
+      "avg_trade": -194.67766363828568,
+      "avg_win": 5039.22888231998,
+      "avg_loss": -3122.116918157315,
+      "max_drawdown": 0.9533833836115172,
+      "cagr": -0.11677131226494186,
+      "sharpe": 0.24763317799965498,
+      "final_equity": 14179.309890555423,
+      "avg_bars_held": 14.342391304347826,
+      "long_trades": 184,
+      "long_pf": 0.9027694418957934,
+      "short_pf": null,
+      "pf_ex_top3": 0.5964691096123192,
+      "by_underlying": {
+       "GOLD": 101,
+       "SILVER": 45,
+       "CRUDE": 28,
+       "NATGAS": 10
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 5,
+        "risk+margin": 10
+       },
+       "SILVER": {
+        "risk+margin": 505
+       },
+       "CRUDE": {
+        "risk+margin": 856,
+        "roll_margin": 3,
+        "risk": 24
+       },
+       "NATGAS": {
+        "risk+margin": 504,
+        "risk": 159
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 161,
+      "legs": 232,
+      "win_rate": 0.32919254658385094,
+      "profit_factor": 0.9054549301249387,
+      "net_pnl": -11744.433132588998,
+      "gross_pnl": 1304.2003541749245,
+      "costs": 13048.633486763927,
+      "avg_trade": -72.94678964340993,
+      "avg_win": 2122.1893981113726,
+      "avg_loss": -1150.1895484489974,
+      "max_drawdown": 0.6994384305065181,
+      "cagr": -0.026034864871531838,
+      "sharpe": -0.04229491355707127,
+      "final_equity": 38255.56686741101,
+      "avg_bars_held": 13.608695652173912,
+      "long_trades": 161,
+      "long_pf": 0.9054549301249387,
+      "short_pf": null,
+      "pf_ex_top3": 0.6594913721874294,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 52,
+       "CRUDE": 9
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 572
+       },
+       "CRUDE": {
+        "risk": 1182
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 207,
+      "legs": 296,
+      "win_rate": 0.3333333333333333,
+      "profit_factor": 0.8597428491326596,
+      "net_pnl": -35296.02651484258,
+      "gross_pnl": -18025.62898162713,
+      "costs": 17270.39753321546,
+      "avg_trade": -170.51220538571295,
+      "avg_win": 3135.597330267926,
+      "avg_loss": -1823.5669732125323,
+      "max_drawdown": 0.9225350536146396,
+      "cagr": -0.11360371063569208,
+      "sharpe": -0.07631774797733168,
+      "final_equity": 14703.973485157396,
+      "avg_bars_held": 14.08695652173913,
+      "long_trades": 207,
+      "long_pf": 0.8597428491326596,
+      "short_pf": null,
+      "pf_ex_top3": 0.6312103721841003,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 67,
+       "CRUDE": 40
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 294
+       },
+       "CRUDE": {
+        "risk": 705
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 194,
+      "legs": 277,
+      "win_rate": 0.3402061855670103,
+      "profit_factor": 0.9009265812205535,
+      "net_pnl": -42610.02365863355,
+      "gross_pnl": -24507.854969074157,
+      "costs": 18102.168689559403,
+      "avg_trade": -219.6392972094513,
+      "avg_win": 5870.837921136003,
+      "avg_loss": -3360.0416129188256,
+      "max_drawdown": 0.9774712165818131,
+      "cagr": -0.17169927016346342,
+      "sharpe": -0.00386110560512929,
+      "final_equity": 7389.976341366536,
+      "avg_bars_held": 14.268041237113403,
+      "long_trades": 194,
+      "long_pf": 0.9009265812205535,
+      "short_pf": null,
+      "pf_ex_top3": 0.6349451595398037,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 51,
+       "CRUDE": 42,
+       "NATGAS": 1
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 3,
+        "risk": 428
+       },
+       "CRUDE": {
+        "roll_margin": 2,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk": 775,
+        "risk+margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 187,
+      "legs": 266,
+      "win_rate": 0.3422459893048128,
+      "profit_factor": 0.9148296326107844,
+      "net_pnl": -49224.04109659277,
+      "gross_pnl": -30244.11839120694,
+      "costs": 18979.92270538587,
+      "avg_trade": -263.23016629193995,
+      "avg_win": 8261.311418439605,
+      "avg_loss": -4698.763998997786,
+      "max_drawdown": 0.9971716802752252,
+      "cagr": -0.33664403136205623,
+      "sharpe": -0.20486988856621638,
+      "final_equity": 775.9589034072635,
+      "avg_bars_held": 14.267379679144385,
+      "long_trades": 187,
+      "long_pf": 0.9148296326107844,
+      "short_pf": null,
+      "pf_ex_top3": 0.6088112131103129,
+      "by_underlying": {
+       "GOLD": 96,
+       "SILVER": 47,
+       "CRUDE": 44
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1,
+        "risk": 71
+       },
+       "SILVER": {
+        "risk+margin": 4,
+        "risk": 446
+       },
+       "CRUDE": {
+        "risk+margin": 12,
+        "roll_margin": 4,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk+margin": 4,
+        "risk": 774
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 218,
+      "legs": 307,
+      "win_rate": 0.3577981651376147,
+      "profit_factor": 0.9342498935042484,
+      "net_pnl": -48525.55486602934,
+      "gross_pnl": -24244.467394085994,
+      "costs": 24281.08747194337,
+      "avg_trade": -222.59428837628138,
+      "avg_win": 8839.801313546313,
+      "avg_loss": -5271.6432665902985,
+      "max_drawdown": 0.9974613533484454,
+      "cagr": -0.29333146216939143,
+      "sharpe": 0.11685830829146376,
+      "final_equity": 1474.4451339706725,
+      "avg_bars_held": 14.31651376146789,
+      "long_trades": 218,
+      "long_pf": 0.9342498935042484,
+      "short_pf": null,
+      "pf_ex_top3": 0.6349048585600243,
+      "by_underlying": {
+       "GOLD": 101,
+       "SILVER": 62,
+       "CRUDE": 46,
+       "NATGAS": 9
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 5,
+        "risk+margin": 3
+       },
+       "SILVER": {
+        "risk+margin": 94,
+        "risk": 239
+       },
+       "CRUDE": {
+        "risk+margin": 99,
+        "roll_margin": 4,
+        "risk": 454
+       },
+       "NATGAS": {
+        "risk+margin": 236,
+        "risk": 436
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 152,
+      "legs": 202,
+      "win_rate": 0.32894736842105265,
+      "profit_factor": 0.906282368152994,
+      "net_pnl": -49724.33706049758,
+      "gross_pnl": -33680.71867474209,
+      "costs": 16043.61838575549,
+      "avg_trade": -327.13379645064197,
+      "avg_win": 9617.03556905769,
+      "avg_loss": -5201.7266226802185,
+      "max_drawdown": 0.9992604356888699,
+      "cagr": -0.4009523068104991,
+      "sharpe": -0.03082895977386734,
+      "final_equity": 275.6629395024012,
+      "avg_bars_held": 13.848684210526315,
+      "long_trades": 152,
+      "long_pf": 0.906282368152994,
+      "short_pf": null,
+      "pf_ex_top3": 0.5220160110470203,
+      "by_underlying": {
+       "GOLD": 82,
+       "SILVER": 35,
+       "CRUDE": 35
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 11,
+        "risk": 368,
+        "risk+margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 145,
+        "risk": 440
+       },
+       "CRUDE": {
+        "risk+margin": 325,
+        "roll_margin": 4,
+        "risk": 563
+       },
+       "NATGAS": {
+        "risk+margin": 34,
+        "risk": 744
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 161,
+      "legs": 232,
+      "win_rate": 0.32919254658385094,
+      "profit_factor": 0.9054549301249387,
+      "net_pnl": -11744.433132588998,
+      "gross_pnl": 1304.2003541749245,
+      "costs": 13048.633486763927,
+      "avg_trade": -72.94678964340993,
+      "avg_win": 2122.1893981113726,
+      "avg_loss": -1150.1895484489974,
+      "max_drawdown": 0.6994384305065181,
+      "cagr": -0.026034864871531838,
+      "sharpe": -0.04229491355707127,
+      "final_equity": 38255.56686741101,
+      "avg_bars_held": 13.608695652173912,
+      "long_trades": 161,
+      "long_pf": 0.9054549301249387,
+      "short_pf": null,
+      "pf_ex_top3": 0.6594913721874294,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 52,
+       "CRUDE": 9
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 572
+       },
+       "CRUDE": {
+        "risk": 1182
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 205,
+      "legs": 293,
+      "win_rate": 0.32682926829268294,
+      "profit_factor": 0.8611334562195812,
+      "net_pnl": -34779.351697976395,
+      "gross_pnl": -17678.379666273548,
+      "costs": 17100.97203170285,
+      "avg_trade": -169.65537413647021,
+      "avg_win": 3218.9891698875026,
+      "avg_loss": -1814.8668556553555,
+      "max_drawdown": 0.9191688173352499,
+      "cagr": -0.11058239251524771,
+      "sharpe": -0.06990176270767025,
+      "final_equity": 15220.648302023608,
+      "avg_bars_held": 14.04390243902439,
+      "long_trades": 205,
+      "long_pf": 0.8611334562195812,
+      "short_pf": null,
+      "pf_ex_top3": 0.6315054391718186,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 65,
+       "CRUDE": 40
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 333
+       },
+       "CRUDE": {
+        "risk": 705
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 190,
+      "legs": 273,
+      "win_rate": 0.3368421052631579,
+      "profit_factor": 0.8879482973074989,
+      "net_pnl": -44891.53017905209,
+      "gross_pnl": -27305.311435439886,
+      "costs": 17586.218743612193,
+      "avg_trade": -236.2712114686952,
+      "avg_win": 5558.449362574529,
+      "avg_loss": -3179.6213443160473,
+      "max_drawdown": 0.9832643841485538,
+      "cagr": -0.20129101336975985,
+      "sharpe": -0.0687422937938689,
+      "final_equity": 5108.469820948085,
+      "avg_bars_held": 14.494736842105263,
+      "long_trades": 190,
+      "long_pf": 0.8879482973074989,
+      "short_pf": null,
+      "pf_ex_top3": 0.6067187266924193,
+      "by_underlying": {
+       "GOLD": 100,
+       "SILVER": 48,
+       "CRUDE": 42
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 1,
+        "risk": 444
+       },
+       "CRUDE": {
+        "roll_margin": 2,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk": 778
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 181,
+      "legs": 254,
+      "win_rate": 0.3314917127071823,
+      "profit_factor": 0.9175894745206982,
+      "net_pnl": -49303.038655905155,
+      "gross_pnl": -30695.65408309907,
+      "costs": 18607.384572806146,
+      "avg_trade": -272.39247876190694,
+      "avg_win": 9149.306489154738,
+      "avg_loss": -4944.3093223569385,
+      "max_drawdown": 0.9977512090828727,
+      "cagr": -0.3436247552162143,
+      "sharpe": -0.20128136112345452,
+      "final_equity": 696.9613440950437,
+      "avg_bars_held": 14.143646408839778,
+      "long_trades": 181,
+      "long_pf": 0.9175894745206982,
+      "short_pf": null,
+      "pf_ex_top3": 0.6125904207653466,
+      "by_underlying": {
+       "GOLD": 91,
+       "SILVER": 46,
+       "CRUDE": 44
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1,
+        "risk": 187
+       },
+       "SILVER": {
+        "risk+margin": 7,
+        "risk": 450
+       },
+       "CRUDE": {
+        "roll_margin": 4,
+        "risk+margin": 2,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk+margin": 3,
+        "risk": 775
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 160,
+      "legs": 221,
+      "win_rate": 0.3625,
+      "profit_factor": 0.9263563600013531,
+      "net_pnl": -49602.23417361907,
+      "gross_pnl": -30828.704791175318,
+      "costs": 18773.52938244377,
+      "avg_trade": -310.0139635851192,
+      "avg_win": 10757.617194017228,
+      "avg_loss": -6603.372857123711,
+      "max_drawdown": 0.9989579133652066,
+      "cagr": -0.3789133676483679,
+      "sharpe": -0.08876319266746868,
+      "final_equity": 397.76582638072364,
+      "avg_bars_held": 14.2875,
+      "long_trades": 160,
+      "long_pf": 0.9263563600013531,
+      "short_pf": null,
+      "pf_ex_top3": 0.5913319189632417,
+      "by_underlying": {
+       "GOLD": 78,
+       "SILVER": 44,
+       "CRUDE": 38
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2,
+        "risk": 369
+       },
+       "SILVER": {
+        "risk+margin": 30,
+        "risk": 450
+       },
+       "CRUDE": {
+        "risk+margin": 80,
+        "roll_margin": 3,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk+margin": 5,
+        "risk": 773
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 133,
+      "legs": 172,
+      "win_rate": 0.3157894736842105,
+      "profit_factor": 0.8974570503035275,
+      "net_pnl": -49779.97010992313,
+      "gross_pnl": -36159.07510899965,
+      "costs": 13620.895000923469,
+      "avg_trade": -374.2854895482942,
+      "avg_win": 10373.210925923186,
+      "avg_loss": -5334.6684505351295,
+      "max_drawdown": 0.9992636586344619,
+      "cagr": -0.41411057819898156,
+      "sharpe": -0.04607977124814055,
+      "final_equity": 220.02989007693995,
+      "avg_bars_held": 13.421052631578947,
+      "long_trades": 133,
+      "long_pf": 0.8974570503035275,
+      "short_pf": null,
+      "pf_ex_top3": 0.5489891780286252,
+      "by_underlying": {
+       "GOLD": 64,
+       "CRUDE": 35,
+       "SILVER": 34
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 11,
+        "risk": 693
+       },
+       "SILVER": {
+        "risk+margin": 135,
+        "risk": 474
+       },
+       "CRUDE": {
+        "risk+margin": 144,
+        "roll_margin": 4,
+        "risk": 728
+       },
+       "NATGAS": {
+        "risk+margin": 11,
+        "risk": 767
+       }
+      }
+     }
+    }
+   ],
+   "chosen": null
+  },
+  "N2_ma_cross": {
+   "rows": [
+    {
+     "risk": 0.05,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 120,
+      "legs": 192,
+      "win_rate": 0.35833333333333334,
+      "profit_factor": 1.0718496159520503,
+      "net_pnl": 8361.973984429645,
+      "gross_pnl": 19301.669942823126,
+      "costs": 10939.695958393477,
+      "avg_trade": 69.68311653691372,
+      "avg_win": 2901.0135816962497,
+      "avg_loss": -1511.4494808897284,
+      "max_drawdown": 0.5911601934328585,
+      "cagr": 0.015353473383101557,
+      "sharpe": 0.17626381546939512,
+      "final_equity": 58361.97398442959,
+      "avg_bars_held": 17.825,
+      "long_trades": 120,
+      "long_pf": 1.0718496159520503,
+      "short_pf": null,
+      "pf_ex_top3": 0.8064713957158943,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 41,
+       "CRUDE": 7
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 385
+       },
+       "CRUDE": {
+        "risk": 955
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 173,
+      "legs": 271,
+      "win_rate": 0.3699421965317919,
+      "profit_factor": 0.9334326617162907,
+      "net_pnl": -16190.593277642867,
+      "gross_pnl": -139.203458235188,
+      "costs": 16051.389819407697,
+      "avg_trade": -93.58724437943854,
+      "avg_win": 3547.354492732171,
+      "avg_loss": -2231.387897362402,
+      "max_drawdown": 0.8495967288255796,
+      "cagr": -0.03781941852114723,
+      "sharpe": 0.1172403485638643,
+      "final_equity": 33809.406722357075,
+      "avg_bars_held": 17.572254335260116,
+      "long_trades": 173,
+      "long_pf": 0.9334326617162907,
+      "short_pf": null,
+      "pf_ex_top3": 0.7040709454196324,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 63,
+       "CRUDE": 38
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 41
+       },
+       "CRUDE": {
+        "risk": 347,
+        "risk+margin": 7
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 162,
+      "legs": 245,
+      "win_rate": 0.37037037037037035,
+      "profit_factor": 0.9057177180294613,
+      "net_pnl": -36377.40128412495,
+      "gross_pnl": -19987.9237904975,
+      "costs": 16389.477493627448,
+      "avg_trade": -224.55185977854907,
+      "avg_win": 5824.292785148315,
+      "avg_loss": -3782.695768559057,
+      "max_drawdown": 0.9639823253442488,
+      "cagr": -0.1202500965308334,
+      "sharpe": 0.04841345542179853,
+      "final_equity": 13622.598715875009,
+      "avg_bars_held": 17.17283950617284,
+      "long_trades": 162,
+      "long_pf": 0.9057177180294613,
+      "short_pf": null,
+      "pf_ex_top3": 0.6059407308225937,
+      "by_underlying": {
+       "GOLD": 73,
+       "SILVER": 53,
+       "CRUDE": 35,
+       "NATGAS": 1
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2
+       },
+       "SILVER": {
+        "risk+margin": 49,
+        "risk": 127
+       },
+       "CRUDE": {
+        "risk+margin": 122,
+        "roll_margin": 4,
+        "risk": 375
+       },
+       "NATGAS": {
+        "risk+margin": 89,
+        "risk": 542
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 180,
+      "legs": 271,
+      "win_rate": 0.37222222222222223,
+      "profit_factor": 0.9814212655848623,
+      "net_pnl": -11180.62403632627,
+      "gross_pnl": 9843.731567356564,
+      "costs": 21024.355603682867,
+      "avg_trade": -62.114577979590386,
+      "avg_win": 8815.167702976756,
+      "avg_loss": -5325.635930405035,
+      "max_drawdown": 0.9435750717086634,
+      "cagr": -0.024629850647540197,
+      "sharpe": 0.30267306338252,
+      "final_equity": 38819.37596367372,
+      "avg_bars_held": 17.205555555555556,
+      "long_trades": 180,
+      "long_pf": 0.9814212655848623,
+      "short_pf": null,
+      "pf_ex_top3": 0.6828091978835761,
+      "by_underlying": {
+       "GOLD": 73,
+       "SILVER": 58,
+       "CRUDE": 45,
+       "NATGAS": 4
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 4
+       },
+       "SILVER": {
+        "risk+margin": 102
+       },
+       "CRUDE": {
+        "risk+margin": 276,
+        "roll_margin": 4,
+        "risk": 13
+       },
+       "NATGAS": {
+        "risk+margin": 370,
+        "risk": 213
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 143,
+      "legs": 211,
+      "win_rate": 0.38461538461538464,
+      "profit_factor": 0.9002820399656725,
+      "net_pnl": -39540.37832640961,
+      "gross_pnl": -24070.193618564183,
+      "costs": 15470.18470784546,
+      "avg_trade": -276.50614214272457,
+      "avg_win": 6490.5773787044,
+      "avg_loss": -4505.933342672178,
+      "max_drawdown": 0.9777850756428217,
+      "cagr": -0.14285652237418833,
+      "sharpe": 0.16221534440165752,
+      "final_equity": 10459.62167359046,
+      "avg_bars_held": 16.587412587412587,
+      "long_trades": 143,
+      "long_pf": 0.9002820399656725,
+      "short_pf": null,
+      "pf_ex_top3": 0.6498123051818092,
+      "by_underlying": {
+       "GOLD": 76,
+       "SILVER": 41,
+       "CRUDE": 24,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 6
+       },
+       "SILVER": {
+        "risk+margin": 339,
+        "risk": 28
+       },
+       "CRUDE": {
+        "risk+margin": 577,
+        "roll_margin": 5,
+        "risk": 181
+       },
+       "NATGAS": {
+        "risk+margin": 241,
+        "risk": 366
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 141,
+      "legs": 205,
+      "win_rate": 0.3617021276595745,
+      "profit_factor": 0.9024770592507622,
+      "net_pnl": -38335.12926181886,
+      "gross_pnl": -23158.333420960393,
+      "costs": 15176.795840858495,
+      "avg_trade": -271.88034937460185,
+      "avg_win": 6955.944981023325,
+      "avg_loss": -4367.648036600094,
+      "max_drawdown": 0.968960483580312,
+      "cagr": -0.13359632431332746,
+      "sharpe": 0.2128549127563987,
+      "final_equity": 11664.870738181166,
+      "avg_bars_held": 15.546099290780141,
+      "long_trades": 141,
+      "long_pf": 0.9024770592507622,
+      "short_pf": null,
+      "pf_ex_top3": 0.5323767894093556,
+      "by_underlying": {
+       "GOLD": 76,
+       "SILVER": 40,
+       "CRUDE": 23,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 9,
+        "risk+margin": 12
+       },
+       "SILVER": {
+        "risk+margin": 504,
+        "roll_margin": 1
+       },
+       "CRUDE": {
+        "risk+margin": 739,
+        "roll_margin": 2,
+        "risk": 55
+       },
+       "NATGAS": {
+        "risk+margin": 434,
+        "risk": 173
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 120,
+      "legs": 192,
+      "win_rate": 0.35833333333333334,
+      "profit_factor": 1.0718496159520503,
+      "net_pnl": 8361.973984429645,
+      "gross_pnl": 19301.669942823126,
+      "costs": 10939.695958393477,
+      "avg_trade": 69.68311653691372,
+      "avg_win": 2901.0135816962497,
+      "avg_loss": -1511.4494808897284,
+      "max_drawdown": 0.5911601934328585,
+      "cagr": 0.015353473383101557,
+      "sharpe": 0.17626381546939512,
+      "final_equity": 58361.97398442959,
+      "avg_bars_held": 17.825,
+      "long_trades": 120,
+      "long_pf": 1.0718496159520503,
+      "short_pf": null,
+      "pf_ex_top3": 0.8064713957158943,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 41,
+       "CRUDE": 7
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 385
+       },
+       "CRUDE": {
+        "risk": 955
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 173,
+      "legs": 271,
+      "win_rate": 0.36416184971098264,
+      "profit_factor": 0.9352254460477033,
+      "net_pnl": -17049.79783452799,
+      "gross_pnl": -745.2939419708746,
+      "costs": 16304.503892557115,
+      "avg_trade": -98.55374470825429,
+      "avg_win": 3907.4242554800453,
+      "avg_loss": -2392.886599361553,
+      "max_drawdown": 0.8771410647456622,
+      "cagr": -0.0402567261716551,
+      "sharpe": 0.11786430313663025,
+      "final_equity": 32950.20216547194,
+      "avg_bars_held": 17.68208092485549,
+      "long_trades": 173,
+      "long_pf": 0.9352254460477033,
+      "short_pf": null,
+      "pf_ex_top3": 0.710180514445179,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 62,
+       "CRUDE": 39
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 40
+       },
+       "CRUDE": {
+        "risk": 336
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 163,
+      "legs": 247,
+      "win_rate": 0.36809815950920244,
+      "profit_factor": 0.9027394276111573,
+      "net_pnl": -39344.08881960924,
+      "gross_pnl": -22887.500840167035,
+      "costs": 16456.58797944222,
+      "avg_trade": -241.37477803441251,
+      "avg_win": 6086.306668869477,
+      "avg_loss": -3927.402805357066,
+      "max_drawdown": 0.9669729440182816,
+      "cagr": -0.14128486974409926,
+      "sharpe": 0.06393754101709893,
+      "final_equity": 10655.911180390856,
+      "avg_bars_held": 16.98159509202454,
+      "long_trades": 163,
+      "long_pf": 0.9027394276111573,
+      "short_pf": null,
+      "pf_ex_top3": 0.6281672636147937,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 56,
+       "CRUDE": 34,
+       "NATGAS": 1
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1,
+        "risk+margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 8,
+        "risk": 159
+       },
+       "CRUDE": {
+        "roll_margin": 2,
+        "risk+margin": 5,
+        "risk": 511
+       },
+       "NATGAS": {
+        "risk": 615,
+        "risk+margin": 19
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 160,
+      "legs": 244,
+      "win_rate": 0.38125,
+      "profit_factor": 0.9172742560231032,
+      "net_pnl": -43085.67669648018,
+      "gross_pnl": -25425.730720106076,
+      "costs": 17659.94597637411,
+      "avg_trade": -269.2854793530011,
+      "avg_win": 7831.800327894007,
+      "avg_loss": -5260.863603010247,
+      "max_drawdown": 0.986323344926661,
+      "cagr": -0.17711113385583266,
+      "sharpe": 0.11744083010724765,
+      "final_equity": 6914.323303519922,
+      "avg_bars_held": 17.43125,
+      "long_trades": 160,
+      "long_pf": 0.9172742560231032,
+      "short_pf": null,
+      "pf_ex_top3": 0.614716914659422,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 52,
+       "CRUDE": 36
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 4,
+        "risk": 181
+       },
+       "CRUDE": {
+        "roll_margin": 4,
+        "risk+margin": 35,
+        "risk": 436
+       },
+       "NATGAS": {
+        "risk+margin": 47,
+        "risk": 596
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 151,
+      "legs": 224,
+      "win_rate": 0.36423841059602646,
+      "profit_factor": 0.9139889629173307,
+      "net_pnl": -46619.646346215464,
+      "gross_pnl": -29100.973110537743,
+      "costs": 17518.673235677757,
+      "avg_trade": -308.73937977626133,
+      "avg_win": 9007.267325174416,
+      "avg_loss": -5646.034887820919,
+      "max_drawdown": 0.9948747632249832,
+      "cagr": -0.23313423678517076,
+      "sharpe": 0.18453069610820003,
+      "final_equity": 3380.353653784534,
+      "avg_bars_held": 16.85430463576159,
+      "long_trades": 151,
+      "long_pf": 0.9139889629173307,
+      "short_pf": null,
+      "pf_ex_top3": 0.5794563629688045,
+      "by_underlying": {
+       "GOLD": 73,
+       "SILVER": 51,
+       "CRUDE": 27
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 5,
+        "risk+margin": 2
+       },
+       "SILVER": {
+        "risk+margin": 74,
+        "risk": 170
+       },
+       "CRUDE": {
+        "risk+margin": 261,
+        "roll_margin": 4,
+        "risk": 401
+       },
+       "NATGAS": {
+        "risk+margin": 144,
+        "risk": 499
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 111,
+      "legs": 161,
+      "win_rate": 0.34234234234234234,
+      "profit_factor": 0.8758695375176522,
+      "net_pnl": -49770.50640745603,
+      "gross_pnl": -36980.740383777185,
+      "costs": 12789.766023678902,
+      "avg_trade": -448.382940607712,
+      "avg_win": 9241.649886010915,
+      "avg_loss": -5492.509617477684,
+      "max_drawdown": 0.9990469712392606,
+      "cagr": -0.4116745210548387,
+      "sharpe": -0.01922050622813018,
+      "final_equity": 229.4935925438779,
+      "avg_bars_held": 17.036036036036037,
+      "long_trades": 111,
+      "long_pf": 0.8758695375176522,
+      "short_pf": null,
+      "pf_ex_top3": 0.5210123183888379,
+      "by_underlying": {
+       "GOLD": 56,
+       "SILVER": 34,
+       "CRUDE": 21
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 5,
+        "risk": 324
+       },
+       "SILVER": {
+        "risk+margin": 145,
+        "risk": 329
+       },
+       "CRUDE": {
+        "risk+margin": 177,
+        "roll_margin": 5,
+        "risk": 623
+       },
+       "NATGAS": {
+        "risk+margin": 108,
+        "risk": 535
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 120,
+      "legs": 192,
+      "win_rate": 0.35833333333333334,
+      "profit_factor": 1.0718496159520503,
+      "net_pnl": 8361.973984429645,
+      "gross_pnl": 19301.669942823126,
+      "costs": 10939.695958393477,
+      "avg_trade": 69.68311653691372,
+      "avg_win": 2901.0135816962497,
+      "avg_loss": -1511.4494808897284,
+      "max_drawdown": 0.5911601934328585,
+      "cagr": 0.015353473383101557,
+      "sharpe": 0.17626381546939512,
+      "final_equity": 58361.97398442959,
+      "avg_bars_held": 17.825,
+      "long_trades": 120,
+      "long_pf": 1.0718496159520503,
+      "short_pf": null,
+      "pf_ex_top3": 0.8064713957158943,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 41,
+       "CRUDE": 7
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 385
+       },
+       "CRUDE": {
+        "risk": 955
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 173,
+      "legs": 271,
+      "win_rate": 0.36416184971098264,
+      "profit_factor": 0.9352254460477033,
+      "net_pnl": -17049.79783452799,
+      "gross_pnl": -745.2939419708746,
+      "costs": 16304.503892557115,
+      "avg_trade": -98.55374470825429,
+      "avg_win": 3907.4242554800453,
+      "avg_loss": -2392.886599361553,
+      "max_drawdown": 0.8771410647456622,
+      "cagr": -0.0402567261716551,
+      "sharpe": 0.11786430313663025,
+      "final_equity": 32950.20216547194,
+      "avg_bars_held": 17.68208092485549,
+      "long_trades": 173,
+      "long_pf": 0.9352254460477033,
+      "short_pf": null,
+      "pf_ex_top3": 0.710180514445179,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 62,
+       "CRUDE": 39
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 40
+       },
+       "CRUDE": {
+        "risk": 336
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 165,
+      "legs": 255,
+      "win_rate": 0.3696969696969697,
+      "profit_factor": 0.8977456464692979,
+      "net_pnl": -39384.374157441845,
+      "gross_pnl": -22630.464433640238,
+      "costs": 16753.909723801604,
+      "avg_trade": -238.69317671176876,
+      "avg_win": 5668.466886887517,
+      "avg_loss": -3703.4697524767344,
+      "max_drawdown": 0.9657842069342324,
+      "cagr": -0.1416052858727611,
+      "sharpe": 0.07416647640673893,
+      "final_equity": 10615.625842558216,
+      "avg_bars_held": 17.254545454545454,
+      "long_trades": 165,
+      "long_pf": 0.8977456464692979,
+      "short_pf": null,
+      "pf_ex_top3": 0.6331865050350562,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 55,
+       "CRUDE": 37,
+       "NATGAS": 1
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 1,
+        "risk": 155
+       },
+       "CRUDE": {
+        "roll_margin": 1,
+        "risk+margin": 5,
+        "risk": 443
+       },
+       "NATGAS": {
+        "risk": 627,
+        "risk+margin": 7
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 140,
+      "legs": 214,
+      "win_rate": 0.35,
+      "profit_factor": 0.9008755618260781,
+      "net_pnl": -47936.57614350467,
+      "gross_pnl": -32595.2162175751,
+      "costs": 15341.359925929553,
+      "avg_trade": -342.40411531074767,
+      "avg_win": 8891.089838610074,
+      "avg_loss": -5314.285475114267,
+      "max_drawdown": 0.9944374203489547,
+      "cagr": -0.26953880347363113,
+      "sharpe": -0.08961439184144801,
+      "final_equity": 2063.4238564953703,
+      "avg_bars_held": 17.314285714285713,
+      "long_trades": 140,
+      "long_pf": 0.9008755618260781,
+      "short_pf": null,
+      "pf_ex_top3": 0.5636998424111243,
+      "by_underlying": {
+       "GOLD": 72,
+       "SILVER": 42,
+       "CRUDE": 26
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 10,
+        "risk": 329
+       },
+       "CRUDE": {
+        "roll_margin": 4,
+        "risk": 699
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 127,
+      "legs": 188,
+      "win_rate": 0.36220472440944884,
+      "profit_factor": 0.9384519942347982,
+      "net_pnl": -49565.15515312847,
+      "gross_pnl": -32100.876803900093,
+      "costs": 17464.27834922837,
+      "avg_trade": -390.27681222935803,
+      "avg_win": 16429.211255759263,
+      "avg_loss": -9942.08485084018,
+      "max_drawdown": 0.9990596385473759,
+      "cagr": -0.3734352452791243,
+      "sharpe": -0.06811055905512196,
+      "final_equity": 434.84484687152025,
+      "avg_bars_held": 17.015748031496063,
+      "long_trades": 127,
+      "long_pf": 0.9384519942347982,
+      "short_pf": null,
+      "pf_ex_top3": 0.5862978427495473,
+      "by_underlying": {
+       "GOLD": 60,
+       "SILVER": 42,
+       "CRUDE": 25
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2,
+        "risk": 222
+       },
+       "SILVER": {
+        "risk+margin": 35,
+        "risk": 325
+       },
+       "CRUDE": {
+        "risk+margin": 55,
+        "roll_margin": 4,
+        "risk": 677
+       },
+       "NATGAS": {
+        "risk+margin": 1,
+        "risk": 642
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 98,
+      "legs": 144,
+      "win_rate": 0.3673469387755102,
+      "profit_factor": 0.8451023607691949,
+      "net_pnl": -49806.02176050371,
+      "gross_pnl": -39640.15223796736,
+      "costs": 10165.869522536332,
+      "avg_trade": -508.2247118418746,
+      "avg_win": 7548.208176441403,
+      "avg_loss": -5186.153485683779,
+      "max_drawdown": 0.9990914304575075,
+      "cagr": -0.4213402811283934,
+      "sharpe": 0.003640313542669261,
+      "final_equity": 193.97823949631328,
+      "avg_bars_held": 17.591836734693878,
+      "long_trades": 98,
+      "long_pf": 0.8451023607691949,
+      "short_pf": null,
+      "pf_ex_top3": 0.5062433401529649,
+      "by_underlying": {
+       "GOLD": 46,
+       "SILVER": 33,
+       "CRUDE": 19
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 4,
+        "risk": 486
+       },
+       "SILVER": {
+        "risk+margin": 126,
+        "risk": 334
+       },
+       "CRUDE": {
+        "risk+margin": 118,
+        "roll_margin": 5,
+        "risk": 710
+       },
+       "NATGAS": {
+        "risk": 643
+       }
+      }
+     }
+    }
+   ],
+   "chosen": null
+  },
+  "N3_channel_breakout": {
+   "rows": [
+    {
+     "risk": 0.05,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 64,
+      "legs": 97,
+      "win_rate": 0.359375,
+      "profit_factor": 0.7229170941574807,
+      "net_pnl": -8494.481854962463,
+      "gross_pnl": -3404.3702197530465,
+      "costs": 5090.111635209415,
+      "avg_trade": -132.7262789837885,
+      "avg_win": 963.5800896754065,
+      "avg_loss": -747.7274126218734,
+      "max_drawdown": 0.360386537374894,
+      "cagr": -0.018178655354286644,
+      "sharpe": -0.19921732229872186,
+      "final_equity": 41505.51814503756,
+      "avg_bars_held": 15.375,
+      "long_trades": 64,
+      "long_pf": 0.7229170941574807,
+      "short_pf": null,
+      "pf_ex_top3": 0.3476779430793328,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 1
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 337
+       },
+       "CRUDE": {
+        "risk": 334
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 94,
+      "legs": 136,
+      "win_rate": 0.32978723404255317,
+      "profit_factor": 0.7080967490131436,
+      "net_pnl": -23843.093667465342,
+      "gross_pnl": -16249.076472145765,
+      "costs": 7594.017195319584,
+      "avg_trade": -253.64993263261002,
+      "avg_win": 1865.7548520227379,
+      "avg_loss": -1296.531652066194,
+      "max_drawdown": 0.7060159912068104,
+      "cagr": -0.06184342829347478,
+      "sharpe": -0.20574387376636136,
+      "final_equity": 26156.90633253472,
+      "avg_bars_held": 14.882978723404255,
+      "long_trades": 94,
+      "long_pf": 0.7080967490131436,
+      "short_pf": null,
+      "pf_ex_top3": 0.45480652448048753,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 29,
+       "CRUDE": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 185
+       },
+       "CRUDE": {
+        "risk": 326
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 106,
+      "legs": 152,
+      "win_rate": 0.330188679245283,
+      "profit_factor": 0.7175978652345784,
+      "net_pnl": -34855.48839213001,
+      "gross_pnl": -26311.422758683188,
+      "costs": 8544.06563344683,
+      "avg_trade": -328.8253621899058,
+      "avg_win": 2530.5579711385312,
+      "avg_loss": -1738.3805265067413,
+      "max_drawdown": 0.8685215995701485,
+      "cagr": -0.1110217473621995,
+      "sharpe": -0.19348171023606092,
+      "final_equity": 15144.51160786998,
+      "avg_bars_held": 14.745283018867925,
+      "long_trades": 106,
+      "long_pf": 0.7175978652345784,
+      "short_pf": null,
+      "pf_ex_top3": 0.4327528887987587,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 24,
+       "CRUDE": 19
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 185,
+        "risk+margin": 13
+       },
+       "CRUDE": {
+        "risk": 252,
+        "risk+margin": 3
+       },
+       "NATGAS": {
+        "risk": 244,
+        "risk+margin": 5
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 126,
+      "legs": 181,
+      "win_rate": 0.3492063492063492,
+      "profit_factor": 0.7839197986960429,
+      "net_pnl": -34396.20359346234,
+      "gross_pnl": -24052.241515072103,
+      "costs": 10343.962078390232,
+      "avg_trade": -272.9857428052567,
+      "avg_win": 2836.0539737917,
+      "avg_loss": -1941.2509565889898,
+      "max_drawdown": 0.8779135202433659,
+      "cagr": -0.10840102333433266,
+      "sharpe": -0.04447645447407004,
+      "final_equity": 15603.79640653765,
+      "avg_bars_held": 15.333333333333334,
+      "long_trades": 126,
+      "long_pf": 0.7839197986960429,
+      "short_pf": null,
+      "pf_ex_top3": 0.543620571811363,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 35,
+       "CRUDE": 25,
+       "NATGAS": 3
+      },
+      "skipped": {
+       "SILVER": {
+        "risk+margin": 46,
+        "risk": 76
+       },
+       "CRUDE": {
+        "risk": 196,
+        "risk+margin": 29
+       },
+       "NATGAS": {
+        "risk": 218,
+        "risk+margin": 11,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 123,
+      "legs": 173,
+      "win_rate": 0.3089430894308943,
+      "profit_factor": 0.7586420606531841,
+      "net_pnl": -43922.966957261284,
+      "gross_pnl": -33881.175680258166,
+      "costs": 10041.791277003142,
+      "avg_trade": -357.0972923354576,
+      "avg_win": 3633.1505957104296,
+      "avg_loss": -2140.9728187559717,
+      "max_drawdown": 0.9629177506626901,
+      "cagr": -0.18751043132530631,
+      "sharpe": -0.09764328198315156,
+      "final_equity": 6077.033042738673,
+      "avg_bars_held": 14.934959349593496,
+      "long_trades": 123,
+      "long_pf": 0.7586420606531841,
+      "short_pf": null,
+      "pf_ex_top3": 0.515945088000252,
+      "by_underlying": {
+       "GOLD": 64,
+       "SILVER": 33,
+       "CRUDE": 22,
+       "NATGAS": 4
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2
+       },
+       "SILVER": {
+        "risk+margin": 34,
+        "risk": 120
+       },
+       "CRUDE": {
+        "risk+margin": 58,
+        "risk": 186
+       },
+       "NATGAS": {
+        "risk": 171,
+        "risk+margin": 46,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 123,
+      "legs": 168,
+      "win_rate": 0.3333333333333333,
+      "profit_factor": 0.8017132360613497,
+      "net_pnl": -42923.10122173939,
+      "gross_pnl": -32690.524481294902,
+      "costs": 10232.576740444503,
+      "avg_trade": -348.96830261576736,
+      "avg_win": 4232.84693767282,
+      "avg_loss": -2639.875922760061,
+      "max_drawdown": 0.9632773106143674,
+      "cagr": -0.17522464132979876,
+      "sharpe": 0.004973738617676935,
+      "final_equity": 7076.8987782606,
+      "avg_bars_held": 15.121951219512194,
+      "long_trades": 123,
+      "long_pf": 0.8017132360613497,
+      "short_pf": null,
+      "pf_ex_top3": 0.536442615198263,
+      "by_underlying": {
+       "GOLD": 64,
+       "SILVER": 29,
+       "CRUDE": 23,
+       "NATGAS": 7
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 7,
+        "risk+margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 120,
+        "risk": 32
+       },
+       "CRUDE": {
+        "risk+margin": 117,
+        "risk": 122
+       },
+       "NATGAS": {
+        "risk+margin": 68,
+        "roll_margin": 1,
+        "risk": 131
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 64,
+      "legs": 97,
+      "win_rate": 0.359375,
+      "profit_factor": 0.7229170941574807,
+      "net_pnl": -8494.481854962463,
+      "gross_pnl": -3404.3702197530465,
+      "costs": 5090.111635209415,
+      "avg_trade": -132.7262789837885,
+      "avg_win": 963.5800896754065,
+      "avg_loss": -747.7274126218734,
+      "max_drawdown": 0.360386537374894,
+      "cagr": -0.018178655354286644,
+      "sharpe": -0.19921732229872186,
+      "final_equity": 41505.51814503756,
+      "avg_bars_held": 15.375,
+      "long_trades": 64,
+      "long_pf": 0.7229170941574807,
+      "short_pf": null,
+      "pf_ex_top3": 0.3476779430793328,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 1
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 337
+       },
+       "CRUDE": {
+        "risk": 334
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 94,
+      "legs": 136,
+      "win_rate": 0.32978723404255317,
+      "profit_factor": 0.7080967490131436,
+      "net_pnl": -23843.093667465342,
+      "gross_pnl": -16249.076472145765,
+      "costs": 7594.017195319584,
+      "avg_trade": -253.64993263261002,
+      "avg_win": 1865.7548520227379,
+      "avg_loss": -1296.531652066194,
+      "max_drawdown": 0.7060159912068104,
+      "cagr": -0.06184342829347478,
+      "sharpe": -0.20574387376636136,
+      "final_equity": 26156.90633253472,
+      "avg_bars_held": 14.882978723404255,
+      "long_trades": 94,
+      "long_pf": 0.7080967490131436,
+      "short_pf": null,
+      "pf_ex_top3": 0.45480652448048753,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 29,
+       "CRUDE": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 185
+       },
+       "CRUDE": {
+        "risk": 326
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 104,
+      "legs": 148,
+      "win_rate": 0.3076923076923077,
+      "profit_factor": 0.7005574698407243,
+      "net_pnl": -34759.192678077605,
+      "gross_pnl": -26461.12417660076,
+      "costs": 8298.068501476857,
+      "avg_trade": -334.223006519977,
+      "avg_win": 2541.2651869404517,
+      "avg_loss": -1612.2177591690563,
+      "max_drawdown": 0.8725764521432955,
+      "cagr": -0.1104663945155463,
+      "sharpe": -0.19336274378143914,
+      "final_equity": 15240.807321922366,
+      "avg_bars_held": 14.240384615384615,
+      "long_trades": 104,
+      "long_pf": 0.7005574698407243,
+      "short_pf": null,
+      "pf_ex_top3": 0.406475719275295,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 24,
+       "CRUDE": 14,
+       "NATGAS": 3
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 203,
+        "roll_margin": 1
+       },
+       "CRUDE": {
+        "risk": 285
+       },
+       "NATGAS": {
+        "risk": 244
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 111,
+      "legs": 158,
+      "win_rate": 0.3063063063063063,
+      "profit_factor": 0.6847431819712743,
+      "net_pnl": -41473.800116667524,
+      "gross_pnl": -32594.323526207194,
+      "costs": 8879.476590460337,
+      "avg_trade": -373.6378388888966,
+      "avg_win": 2649.4647273426763,
+      "avg_loss": -1708.514296705435,
+      "max_drawdown": 0.9317835860893949,
+      "cagr": -0.15994451273460808,
+      "sharpe": -0.2195935408563671,
+      "final_equity": 8526.199883332465,
+      "avg_bars_held": 14.36036036036036,
+      "long_trades": 111,
+      "long_pf": 0.6847431819712743,
+      "short_pf": null,
+      "pf_ex_top3": 0.4088268320057907,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 23,
+       "CRUDE": 20,
+       "NATGAS": 5
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 194,
+        "risk+margin": 3
+       },
+       "CRUDE": {
+        "risk": 253,
+        "risk+margin": 4
+       },
+       "NATGAS": {
+        "risk": 240
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 114,
+      "legs": 163,
+      "win_rate": 0.34210526315789475,
+      "profit_factor": 0.6983785170413841,
+      "net_pnl": -44986.849172309885,
+      "gross_pnl": -35746.39745843405,
+      "costs": 9240.451713875831,
+      "avg_trade": -394.6214839676306,
+      "avg_win": 2670.8504453434966,
+      "avg_loss": -1988.666887209417,
+      "max_drawdown": 0.9605741872327518,
+      "cagr": -0.20277191259973804,
+      "sharpe": -0.11125035821469262,
+      "final_equity": 5013.1508276900795,
+      "avg_bars_held": 15.052631578947368,
+      "long_trades": 114,
+      "long_pf": 0.6983785170413841,
+      "short_pf": null,
+      "pf_ex_top3": 0.431730638017814,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 24,
+       "CRUDE": 21,
+       "NATGAS": 6
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 189,
+        "risk+margin": 3
+       },
+       "CRUDE": {
+        "risk+margin": 23,
+        "risk": 222
+       },
+       "NATGAS": {
+        "risk": 218,
+        "risk+margin": 5
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 103,
+      "legs": 145,
+      "win_rate": 0.30097087378640774,
+      "profit_factor": 0.7485309744616089,
+      "net_pnl": -49614.73992866407,
+      "gross_pnl": -40992.06941693169,
+      "costs": 8622.670511732389,
+      "avg_trade": -481.6965041617871,
+      "avg_win": 4764.027972258021,
+      "avg_loss": -2740.2723203980936,
+      "max_drawdown": 0.9962072591615669,
+      "cagr": -0.3808651763148875,
+      "sharpe": -0.27232390285765434,
+      "final_equity": 385.2600713358911,
+      "avg_bars_held": 14.854368932038835,
+      "long_trades": 103,
+      "long_pf": 0.7485309744616089,
+      "short_pf": null,
+      "pf_ex_top3": 0.42465432330259195,
+      "by_underlying": {
+       "GOLD": 54,
+       "SILVER": 22,
+       "CRUDE": 20,
+       "NATGAS": 7
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1,
+        "risk": 63
+       },
+       "SILVER": {
+        "risk+margin": 27,
+        "risk": 179
+       },
+       "CRUDE": {
+        "risk+margin": 33,
+        "risk": 214
+       },
+       "NATGAS": {
+        "risk+margin": 33,
+        "risk": 172,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 64,
+      "legs": 97,
+      "win_rate": 0.359375,
+      "profit_factor": 0.7229170941574807,
+      "net_pnl": -8494.481854962463,
+      "gross_pnl": -3404.3702197530465,
+      "costs": 5090.111635209415,
+      "avg_trade": -132.7262789837885,
+      "avg_win": 963.5800896754065,
+      "avg_loss": -747.7274126218734,
+      "max_drawdown": 0.360386537374894,
+      "cagr": -0.018178655354286644,
+      "sharpe": -0.19921732229872186,
+      "final_equity": 41505.51814503756,
+      "avg_bars_held": 15.375,
+      "long_trades": 64,
+      "long_pf": 0.7229170941574807,
+      "short_pf": null,
+      "pf_ex_top3": 0.3476779430793328,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 1
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 337
+       },
+       "CRUDE": {
+        "risk": 334
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 94,
+      "legs": 136,
+      "win_rate": 0.32978723404255317,
+      "profit_factor": 0.7080967490131436,
+      "net_pnl": -23843.093667465342,
+      "gross_pnl": -16249.076472145765,
+      "costs": 7594.017195319584,
+      "avg_trade": -253.64993263261002,
+      "avg_win": 1865.7548520227379,
+      "avg_loss": -1296.531652066194,
+      "max_drawdown": 0.7060159912068104,
+      "cagr": -0.06184342829347478,
+      "sharpe": -0.20574387376636136,
+      "final_equity": 26156.90633253472,
+      "avg_bars_held": 14.882978723404255,
+      "long_trades": 94,
+      "long_pf": 0.7080967490131436,
+      "short_pf": null,
+      "pf_ex_top3": 0.45480652448048753,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 29,
+       "CRUDE": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 185
+       },
+       "CRUDE": {
+        "risk": 326
+       },
+       "NATGAS": {
+        "risk": 249
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 103,
+      "legs": 148,
+      "win_rate": 0.3106796116504854,
+      "profit_factor": 0.6992456320398603,
+      "net_pnl": -34717.40463349108,
+      "gross_pnl": -26419.788951130995,
+      "costs": 8297.615682360087,
+      "avg_trade": -337.0621809076804,
+      "avg_win": 2522.4065853120937,
+      "avg_loss": -1625.8368361053251,
+      "max_drawdown": 0.8720383751230517,
+      "cagr": -0.11022637975397986,
+      "sharpe": -0.1925328182496335,
+      "final_equity": 15282.595366508896,
+      "avg_bars_held": 14.427184466019417,
+      "long_trades": 103,
+      "long_pf": 0.6992456320398603,
+      "short_pf": null,
+      "pf_ex_top3": 0.40352000291993007,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 23,
+       "CRUDE": 14,
+       "NATGAS": 3
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 203
+       },
+       "CRUDE": {
+        "risk": 285
+       },
+       "NATGAS": {
+        "risk": 244
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 101,
+      "legs": 144,
+      "win_rate": 0.297029702970297,
+      "profit_factor": 0.6567003183920674,
+      "net_pnl": -41069.88685738422,
+      "gross_pnl": -32981.176597816455,
+      "costs": 8088.710259567774,
+      "avg_trade": -406.632543142418,
+      "avg_win": 2618.762286568069,
+      "avg_loss": -1684.9683866820603,
+      "max_drawdown": 0.926274701050819,
+      "cagr": -0.1561047057663577,
+      "sharpe": -0.23821006030926764,
+      "final_equity": 8930.113142615775,
+      "avg_bars_held": 14.514851485148515,
+      "long_trades": 101,
+      "long_pf": 0.6567003183920674,
+      "short_pf": null,
+      "pf_ex_top3": 0.3532855799690272,
+      "by_underlying": {
+       "GOLD": 63,
+       "SILVER": 18,
+       "CRUDE": 15,
+       "NATGAS": 5
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 219
+       },
+       "CRUDE": {
+        "risk": 278,
+        "risk+margin": 3
+       },
+       "NATGAS": {
+        "risk": 240
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 113,
+      "legs": 160,
+      "win_rate": 0.336283185840708,
+      "profit_factor": 0.6945167737115491,
+      "net_pnl": -44972.4753742165,
+      "gross_pnl": -35853.5628238188,
+      "costs": 9118.912550397701,
+      "avg_trade": -397.9865077364292,
+      "avg_win": 2690.6584142640554,
+      "avg_loss": -1962.8999348833413,
+      "max_drawdown": 0.9603054781276426,
+      "cagr": -0.20254698104158797,
+      "sharpe": -0.10760615806940733,
+      "final_equity": 5027.524625783489,
+      "avg_bars_held": 14.849557522123893,
+      "long_trades": 113,
+      "long_pf": 0.6945167737115491,
+      "short_pf": null,
+      "pf_ex_top3": 0.4228945206425381,
+      "by_underlying": {
+       "GOLD": 63,
+       "CRUDE": 23,
+       "SILVER": 22,
+       "NATGAS": 5
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 188,
+        "risk+margin": 3
+       },
+       "CRUDE": {
+        "risk+margin": 14,
+        "risk": 226
+       },
+       "NATGAS": {
+        "risk": 226,
+        "risk+margin": 6
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 111,
+      "legs": 159,
+      "win_rate": 0.2972972972972973,
+      "profit_factor": 0.7404015249623006,
+      "net_pnl": -49697.965964227966,
+      "gross_pnl": -40298.87980941851,
+      "costs": 9399.086154809473,
+      "avg_trade": -447.72942310115286,
+      "avg_win": 4295.263802265268,
+      "avg_loss": -2454.38040306387,
+      "max_drawdown": 0.9965002620916786,
+      "cagr": -0.3955354764696769,
+      "sharpe": -0.20903507572301264,
+      "final_equity": 302.03403577203915,
+      "avg_bars_held": 14.837837837837839,
+      "long_trades": 111,
+      "long_pf": 0.7404015249623006,
+      "short_pf": null,
+      "pf_ex_top3": 0.40415904330083663,
+      "by_underlying": {
+       "GOLD": 60,
+       "CRUDE": 22,
+       "SILVER": 21,
+       "NATGAS": 8
+      },
+      "skipped": {
+       "GOLD": {
+        "risk": 37
+       },
+       "SILVER": {
+        "risk+margin": 24,
+        "risk": 183
+       },
+       "CRUDE": {
+        "risk+margin": 35,
+        "risk": 210
+       },
+       "NATGAS": {
+        "risk+margin": 27,
+        "risk": 175,
+        "roll_margin": 1
+       }
+      }
+     }
+    }
+   ],
+   "chosen": {
+    "risk": 0.05,
+    "margin": 0.6,
+    "is": {
+     "start": "2010-01-04",
+     "end": "2020-02-28",
+     "trades": 64,
+     "legs": 97,
+     "win_rate": 0.359375,
+     "profit_factor": 0.7229170941574807,
+     "net_pnl": -8494.481854962463,
+     "gross_pnl": -3404.3702197530465,
+     "costs": 5090.111635209415,
+     "avg_trade": -132.7262789837885,
+     "avg_win": 963.5800896754065,
+     "avg_loss": -747.7274126218734,
+     "max_drawdown": 0.360386537374894,
+     "cagr": -0.018178655354286644,
+     "sharpe": -0.19921732229872186,
+     "final_equity": 41505.51814503756,
+     "avg_bars_held": 15.375,
+     "long_trades": 64,
+     "long_pf": 0.7229170941574807,
+     "short_pf": null,
+     "pf_ex_top3": 0.3476779430793328,
+     "by_underlying": {
+      "GOLD": 63,
+      "SILVER": 1
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 337
+      },
+      "CRUDE": {
+       "risk": 334
+      },
+      "NATGAS": {
+       "risk": 249
+      }
+     }
+    },
+    "oos": {
+     "start": "2020-03-02",
+     "end": "2026-12-04",
+     "trades": 42,
+     "legs": 65,
+     "win_rate": 0.2857142857142857,
+     "profit_factor": 0.5500396048192883,
+     "net_pnl": -9421.809438390042,
+     "gross_pnl": -6122.269885723086,
+     "costs": 3299.539552666955,
+     "avg_trade": -224.32879615214387,
+     "avg_win": 959.7823118953561,
+     "avg_loss": -697.9732393711438,
+     "max_drawdown": 0.2647094479432329,
+     "cagr": -0.030427542676059516,
+     "sharpe": -0.46331350043128056,
+     "final_equity": 40578.19056160993,
+     "avg_bars_held": 15.285714285714286,
+     "long_trades": 42,
+     "long_pf": 0.5500396048192883,
+     "short_pf": null,
+     "pf_ex_top3": 0.2332443478538735,
+     "by_underlying": {
+      "GOLD": 42
+     },
+     "skipped": {
+      "GOLD": {
+       "risk": 1
+      },
+      "SILVER": {
+       "risk": 225
+      },
+      "CRUDE": {
+       "risk": 266
+      },
+      "NATGAS": {
+       "risk": 193
+      }
+     }
+    }
+   }
+  },
+  "N4_seasonal_long": {
+   "rows": [
+    {
+     "risk": 0.05,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 117,
+      "legs": 173,
+      "win_rate": 0.41025641025641024,
+      "profit_factor": 1.3296192456532108,
+      "net_pnl": 39066.368327624965,
+      "gross_pnl": 49118.70314617985,
+      "costs": 10052.33481855489,
+      "avg_trade": 333.9005839967946,
+      "avg_win": 3283.0427247486127,
+      "avg_loss": -1717.6765573957746,
+      "max_drawdown": 0.29342834375247834,
+      "cagr": 0.058536243859002246,
+      "sharpe": 0.40271815439063674,
+      "final_equity": 89066.36832762508,
+      "avg_bars_held": 14.837606837606838,
+      "long_trades": 117,
+      "long_pf": 1.3296192456532108,
+      "short_pf": null,
+      "pf_ex_top3": 1.0655060292416885,
+      "by_underlying": {
+       "GOLD": 52,
+       "SILVER": 46,
+       "CRUDE": 17,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 224
+       },
+       "CRUDE": {
+        "risk": 478
+       },
+       "NATGAS": {
+        "risk": 581
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 167,
+      "legs": 248,
+      "win_rate": 0.40718562874251496,
+      "profit_factor": 1.0303772977673553,
+      "net_pnl": 8463.075245216725,
+      "gross_pnl": 23617.944960880035,
+      "costs": 15154.86971566334,
+      "avg_trade": 50.677097276746856,
+      "avg_win": 4221.496490352991,
+      "avg_loss": -2814.1281424119857,
+      "max_drawdown": 0.6563789805384997,
+      "cagr": 0.01552664337332188,
+      "sharpe": 0.23137070482617295,
+      "final_equity": 58463.075245216685,
+      "avg_bars_held": 15.311377245508982,
+      "long_trades": 167,
+      "long_pf": 1.0303772977673553,
+      "short_pf": null,
+      "pf_ex_top3": 0.8536124660166989,
+      "by_underlying": {
+       "SILVER": 59,
+       "GOLD": 52,
+       "CRUDE": 35,
+       "NATGAS": 21
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 6,
+        "risk+margin": 18
+       },
+       "CRUDE": {
+        "risk+margin": 23,
+        "risk": 72
+       },
+       "NATGAS": {
+        "risk": 197,
+        "risk+margin": 103
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 185,
+      "legs": 262,
+      "win_rate": 0.43783783783783786,
+      "profit_factor": 1.2443714502567187,
+      "net_pnl": 117840.09012697532,
+      "gross_pnl": 136429.70478687808,
+      "costs": 18589.614659902752,
+      "avg_trade": 636.9734601458125,
+      "avg_win": 7408.113360418683,
+      "avg_loss": -4636.702808335944,
+      "max_drawdown": 0.6192160173082157,
+      "cagr": 0.12672870433034156,
+      "sharpe": 0.48899366520754106,
+      "final_equity": 167840.0901269753,
+      "avg_bars_held": 14.605405405405405,
+      "long_trades": 185,
+      "long_pf": 1.2443714502567187,
+      "short_pf": null,
+      "pf_ex_top3": 1.0015536818802964,
+      "by_underlying": {
+       "SILVER": 61,
+       "GOLD": 54,
+       "CRUDE": 38,
+       "NATGAS": 32
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3
+       },
+       "SILVER": {
+        "risk+margin": 28
+       },
+       "CRUDE": {
+        "risk+margin": 46
+       },
+       "NATGAS": {
+        "risk": 27,
+        "risk+margin": 166,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 171,
+      "legs": 245,
+      "win_rate": 0.4269005847953216,
+      "profit_factor": 1.1942416408598433,
+      "net_pnl": 93547.41665903619,
+      "gross_pnl": 111276.14238580446,
+      "costs": 17728.72572676823,
+      "avg_trade": 547.0609161347145,
+      "avg_win": 7878.777040926642,
+      "avg_loss": -4914.319462536822,
+      "max_drawdown": 0.7034052910928641,
+      "cagr": 0.10950471623522295,
+      "sharpe": 0.4685834705845529,
+      "final_equity": 143547.4166590362,
+      "avg_bars_held": 14.941520467836257,
+      "long_trades": 171,
+      "long_pf": 1.1942416408598433,
+      "short_pf": null,
+      "pf_ex_top3": 0.9762974245308349,
+      "by_underlying": {
+       "GOLD": 54,
+       "SILVER": 50,
+       "CRUDE": 37,
+       "NATGAS": 30
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3,
+        "risk+margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 137
+       },
+       "CRUDE": {
+        "risk+margin": 71
+       },
+       "NATGAS": {
+        "risk+margin": 213,
+        "risk": 2
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 157,
+      "legs": 224,
+      "win_rate": 0.4267515923566879,
+      "profit_factor": 1.4156202120346397,
+      "net_pnl": 250228.72838443628,
+      "gross_pnl": 269729.5375599273,
+      "costs": 19500.809175491017,
+      "avg_trade": 1593.8135565887662,
+      "avg_win": 12720.742498629435,
+      "avg_loss": -6689.56687804151,
+      "max_drawdown": 0.7489399629933834,
+      "cagr": 0.19317379394843281,
+      "sharpe": 0.5931861167139902,
+      "final_equity": 300228.72838443617,
+      "avg_bars_held": 14.872611464968152,
+      "long_trades": 157,
+      "long_pf": 1.4156202120346397,
+      "short_pf": null,
+      "pf_ex_top3": 1.0606864633643995,
+      "by_underlying": {
+       "GOLD": 56,
+       "SILVER": 37,
+       "CRUDE": 37,
+       "NATGAS": 27
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 6
+       },
+       "SILVER": {
+        "risk+margin": 317
+       },
+       "CRUDE": {
+        "risk+margin": 73
+       },
+       "NATGAS": {
+        "risk+margin": 264,
+        "roll_margin": 2
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 163,
+      "legs": 229,
+      "win_rate": 0.43558282208588955,
+      "profit_factor": 1.4846863666297716,
+      "net_pnl": 421408.64079778123,
+      "gross_pnl": 445213.1540280214,
+      "costs": 23804.513230240213,
+      "avg_trade": 2585.3290846489645,
+      "avg_win": 18181.051804141538,
+      "avg_loss": -9450.50040539422,
+      "max_drawdown": 0.6596542160915259,
+      "cagr": 0.2474126914240149,
+      "sharpe": 0.6624779492708303,
+      "final_equity": 471408.6407977813,
+      "avg_bars_held": 14.521472392638037,
+      "long_trades": 163,
+      "long_pf": 1.4846863666297716,
+      "short_pf": null,
+      "pf_ex_top3": 1.0845790955916832,
+      "by_underlying": {
+       "GOLD": 54,
+       "SILVER": 40,
+       "CRUDE": 37,
+       "NATGAS": 32
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 7,
+        "risk+margin": 6
+       },
+       "SILVER": {
+        "risk+margin": 321
+       },
+       "CRUDE": {
+        "risk+margin": 72
+       },
+       "NATGAS": {
+        "risk+margin": 220,
+        "roll_margin": 3
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 117,
+      "legs": 173,
+      "win_rate": 0.41025641025641024,
+      "profit_factor": 1.3296192456532108,
+      "net_pnl": 39066.368327624965,
+      "gross_pnl": 49118.70314617985,
+      "costs": 10052.33481855489,
+      "avg_trade": 333.9005839967946,
+      "avg_win": 3283.0427247486127,
+      "avg_loss": -1717.6765573957746,
+      "max_drawdown": 0.29342834375247834,
+      "cagr": 0.058536243859002246,
+      "sharpe": 0.40271815439063674,
+      "final_equity": 89066.36832762508,
+      "avg_bars_held": 14.837606837606838,
+      "long_trades": 117,
+      "long_pf": 1.3296192456532108,
+      "short_pf": null,
+      "pf_ex_top3": 1.0655060292416885,
+      "by_underlying": {
+       "GOLD": 52,
+       "SILVER": 46,
+       "CRUDE": 17,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 224
+       },
+       "CRUDE": {
+        "risk": 478
+       },
+       "NATGAS": {
+        "risk": 581
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 173,
+      "legs": 254,
+      "win_rate": 0.42196531791907516,
+      "profit_factor": 1.0062168485977012,
+      "net_pnl": 1822.1616715928685,
+      "gross_pnl": 17383.71572081909,
+      "costs": 15561.554049226208,
+      "avg_trade": 10.532726425392303,
+      "avg_win": 4040.036988285417,
+      "avg_loss": -2931.005384732426,
+      "max_drawdown": 0.6549930780672647,
+      "cagr": 0.0035330897486884894,
+      "sharpe": 0.20923464872512923,
+      "final_equity": 51822.16167159289,
+      "avg_bars_held": 15.38728323699422,
+      "long_trades": 173,
+      "long_pf": 1.0062168485977012,
+      "short_pf": null,
+      "pf_ex_top3": 0.8395553680581239,
+      "by_underlying": {
+       "SILVER": 62,
+       "GOLD": 53,
+       "CRUDE": 36,
+       "NATGAS": 22
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk": 6
+       },
+       "CRUDE": {
+        "risk": 72
+       },
+       "NATGAS": {
+        "risk": 221,
+        "risk+margin": 12,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 170,
+      "legs": 252,
+      "win_rate": 0.4176470588235294,
+      "profit_factor": 0.9601297102014805,
+      "net_pnl": -12383.319610747654,
+      "gross_pnl": 3214.0844486216956,
+      "costs": 15597.404059369359,
+      "avg_trade": -72.84305653380973,
+      "avg_win": 4200.096316302335,
+      "avg_loss": -3137.274323921348,
+      "max_drawdown": 0.7819975725756552,
+      "cagr": -0.027649713342520643,
+      "sharpe": 0.22976784513878623,
+      "final_equity": 37616.68038925226,
+      "avg_bars_held": 15.33529411764706,
+      "long_trades": 170,
+      "long_pf": 0.9601297102014805,
+      "short_pf": null,
+      "pf_ex_top3": 0.7930303818897416,
+      "by_underlying": {
+       "SILVER": 61,
+       "GOLD": 52,
+       "CRUDE": 35,
+       "NATGAS": 22
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 18
+       },
+       "CRUDE": {
+        "risk+margin": 20,
+        "risk": 73
+       },
+       "NATGAS": {
+        "risk": 174,
+        "risk+margin": 83
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 166,
+      "legs": 241,
+      "win_rate": 0.39759036144578314,
+      "profit_factor": 0.9617319116515317,
+      "net_pnl": -12237.93673425329,
+      "gross_pnl": 2751.9879634955323,
+      "costs": 14989.924697748807,
+      "avg_trade": -73.72251044730898,
+      "avg_win": 4659.952899140184,
+      "avg_loss": -3197.9482807750533,
+      "max_drawdown": 0.8681830932447775,
+      "cagr": -0.027280082829091112,
+      "sharpe": 0.2890595341609393,
+      "final_equity": 37762.06326574673,
+      "avg_bars_held": 15.216867469879517,
+      "long_trades": 166,
+      "long_pf": 0.9617319116515317,
+      "short_pf": null,
+      "pf_ex_top3": 0.7649609505555034,
+      "by_underlying": {
+       "SILVER": 58,
+       "GOLD": 53,
+       "CRUDE": 35,
+       "NATGAS": 20
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2,
+        "risk+margin": 5
+       },
+       "SILVER": {
+        "risk+margin": 30
+       },
+       "CRUDE": {
+        "risk+margin": 31,
+        "risk": 72
+       },
+       "NATGAS": {
+        "risk+margin": 121,
+        "roll_margin": 3,
+        "risk": 193
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 179,
+      "legs": 251,
+      "win_rate": 0.4134078212290503,
+      "profit_factor": 1.1104373533078054,
+      "net_pnl": 65353.32100374888,
+      "gross_pnl": 84135.2707562941,
+      "costs": 18781.949752545253,
+      "avg_trade": 365.10235197625076,
+      "avg_win": 8880.021438062511,
+      "avg_loss": -5635.8882420273985,
+      "max_drawdown": 0.8422830468019094,
+      "cagr": 0.08585601622747885,
+      "sharpe": 0.5145331705264291,
+      "final_equity": 115353.32100374885,
+      "avg_bars_held": 14.547486033519553,
+      "long_trades": 179,
+      "long_pf": 1.1104373533078054,
+      "short_pf": null,
+      "pf_ex_top3": 0.8879606294771009,
+      "by_underlying": {
+       "GOLD": 55,
+       "SILVER": 55,
+       "CRUDE": 37,
+       "NATGAS": 32
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 5
+       },
+       "SILVER": {
+        "roll_margin": 1,
+        "risk+margin": 130
+       },
+       "CRUDE": {
+        "risk+margin": 53
+       },
+       "NATGAS": {
+        "risk+margin": 181,
+        "risk": 4,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 144,
+      "legs": 202,
+      "win_rate": 0.4236111111111111,
+      "profit_factor": 1.1261753718559018,
+      "net_pnl": 52459.53139308111,
+      "gross_pnl": 67196.70932153615,
+      "costs": 14737.177928455056,
+      "avg_trade": 364.30230134084104,
+      "avg_win": 7675.841601894627,
+      "avg_loss": -5009.23863039146,
+      "max_drawdown": 0.9246597708690557,
+      "cagr": 0.07324815445652999,
+      "sharpe": 0.536757603580074,
+      "final_equity": 102459.53139308115,
+      "avg_bars_held": 14.291666666666666,
+      "long_trades": 144,
+      "long_pf": 1.1261753718559018,
+      "short_pf": null,
+      "pf_ex_top3": 0.8624865122909454,
+      "by_underlying": {
+       "GOLD": 55,
+       "SILVER": 35,
+       "CRUDE": 32,
+       "NATGAS": 22
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 6
+       },
+       "SILVER": {
+        "risk+margin": 413
+       },
+       "CRUDE": {
+        "risk+margin": 134,
+        "roll_margin": 2,
+        "risk": 53
+       },
+       "NATGAS": {
+        "risk+margin": 282,
+        "roll_margin": 3,
+        "risk": 56
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 117,
+      "legs": 173,
+      "win_rate": 0.41025641025641024,
+      "profit_factor": 1.3296192456532108,
+      "net_pnl": 39066.368327624965,
+      "gross_pnl": 49118.70314617985,
+      "costs": 10052.33481855489,
+      "avg_trade": 333.9005839967946,
+      "avg_win": 3283.0427247486127,
+      "avg_loss": -1717.6765573957746,
+      "max_drawdown": 0.29342834375247834,
+      "cagr": 0.058536243859002246,
+      "sharpe": 0.40271815439063674,
+      "final_equity": 89066.36832762508,
+      "avg_bars_held": 14.837606837606838,
+      "long_trades": 117,
+      "long_pf": 1.3296192456532108,
+      "short_pf": null,
+      "pf_ex_top3": 1.0655060292416885,
+      "by_underlying": {
+       "GOLD": 52,
+       "SILVER": 46,
+       "CRUDE": 17,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 224
+       },
+       "CRUDE": {
+        "risk": 478
+       },
+       "NATGAS": {
+        "risk": 581
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 176,
+      "legs": 261,
+      "win_rate": 0.4147727272727273,
+      "profit_factor": 1.0206847535921268,
+      "net_pnl": 6155.953503236784,
+      "gross_pnl": 22180.507762634537,
+      "costs": 16024.55425939773,
+      "avg_trade": 34.97700854111809,
+      "avg_win": 4161.153595166449,
+      "avg_loss": -2889.40057227101,
+      "max_drawdown": 0.622614956420711,
+      "cagr": 0.011505956485806657,
+      "sharpe": 0.23092529651549737,
+      "final_equity": 56155.95350323681,
+      "avg_bars_held": 15.534090909090908,
+      "long_trades": 176,
+      "long_pf": 1.0206847535921268,
+      "short_pf": null,
+      "pf_ex_top3": 0.8565476094744173,
+      "by_underlying": {
+       "SILVER": 62,
+       "GOLD": 52,
+       "CRUDE": 37,
+       "NATGAS": 25
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 6
+       },
+       "CRUDE": {
+        "risk": 63
+       },
+       "NATGAS": {
+        "risk": 167,
+        "roll_margin": 1,
+        "risk+margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 166,
+      "legs": 246,
+      "win_rate": 0.41566265060240964,
+      "profit_factor": 0.9359143134054924,
+      "net_pnl": -18586.193563654313,
+      "gross_pnl": -3609.340722297353,
+      "costs": 14976.85284135696,
+      "avg_trade": -111.96502146779707,
+      "avg_win": 3933.837469555554,
+      "avg_loss": -2989.9069996184285,
+      "max_drawdown": 0.7876410759030475,
+      "cagr": -0.04476151040095655,
+      "sharpe": 0.19187876002597215,
+      "final_equity": 31413.806436345654,
+      "avg_bars_held": 15.289156626506024,
+      "long_trades": 166,
+      "long_pf": 0.9359143134054924,
+      "short_pf": null,
+      "pf_ex_top3": 0.7569637872090458,
+      "by_underlying": {
+       "SILVER": 61,
+       "GOLD": 52,
+       "CRUDE": 33,
+       "NATGAS": 20
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 31
+       },
+       "CRUDE": {
+        "risk": 90,
+        "risk+margin": 20
+       },
+       "NATGAS": {
+        "risk": 251,
+        "risk+margin": 49
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 176,
+      "legs": 253,
+      "win_rate": 0.42045454545454547,
+      "profit_factor": 0.9669377345218361,
+      "net_pnl": -12656.300115724502,
+      "gross_pnl": 3510.935777910352,
+      "costs": 16167.235893634857,
+      "avg_trade": -71.91079611207103,
+      "avg_win": 5001.968413045543,
+      "avg_loss": -3752.960418442105,
+      "max_drawdown": 0.8198901946737576,
+      "cagr": -0.028347248867442998,
+      "sharpe": 0.30628790434526987,
+      "final_equity": 37343.69988427546,
+      "avg_bars_held": 15.039772727272727,
+      "long_trades": 176,
+      "long_pf": 0.9669377345218361,
+      "short_pf": null,
+      "pf_ex_top3": 0.7747666671015516,
+      "by_underlying": {
+       "SILVER": 61,
+       "GOLD": 53,
+       "CRUDE": 35,
+       "NATGAS": 27
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3
+       },
+       "SILVER": {
+        "risk+margin": 23
+       },
+       "CRUDE": {
+        "risk+margin": 14,
+        "risk": 72
+       },
+       "NATGAS": {
+        "risk+margin": 112,
+        "roll_margin": 2,
+        "risk": 102
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 169,
+      "legs": 241,
+      "win_rate": 0.38461538461538464,
+      "profit_factor": 0.9654294043692874,
+      "net_pnl": -15834.92732504003,
+      "gross_pnl": 426.14924326454275,
+      "costs": 16261.076568304574,
+      "avg_trade": -93.69779482272207,
+      "avg_win": 6803.249176063822,
+      "avg_loss": -4404.289651626812,
+      "max_drawdown": 0.8901864963855296,
+      "cagr": -0.036826808840584535,
+      "sharpe": 0.3909983157315422,
+      "final_equity": 34165.072674960014,
+      "avg_bars_held": 14.988165680473372,
+      "long_trades": 169,
+      "long_pf": 0.9654294043692874,
+      "short_pf": null,
+      "pf_ex_top3": 0.73529214003911,
+      "by_underlying": {
+       "SILVER": 54,
+       "GOLD": 53,
+       "CRUDE": 37,
+       "NATGAS": 25
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3,
+        "risk+margin": 6
+       },
+       "SILVER": {
+        "risk+margin": 118
+       },
+       "CRUDE": {
+        "risk+margin": 46
+       },
+       "NATGAS": {
+        "risk+margin": 237,
+        "risk": 39,
+        "roll_margin": 2
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 158,
+      "legs": 226,
+      "win_rate": 0.46835443037974683,
+      "profit_factor": 1.1677067357207784,
+      "net_pnl": 114414.66138824212,
+      "gross_pnl": 133880.97987969976,
+      "costs": 19466.318491457612,
+      "avg_trade": 724.1434265078616,
+      "avg_win": 10765.47605831239,
+      "avg_loss": -8121.792463415173,
+      "max_drawdown": 0.9399445075336159,
+      "cagr": 0.12444186835110749,
+      "sharpe": 0.6256666164578325,
+      "final_equity": 164414.66138824206,
+      "avg_bars_held": 15.056962025316455,
+      "long_trades": 158,
+      "long_pf": 1.1677067357207784,
+      "short_pf": null,
+      "pf_ex_top3": 0.8847632769519455,
+      "by_underlying": {
+       "GOLD": 54,
+       "SILVER": 42,
+       "CRUDE": 35,
+       "NATGAS": 27
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 6,
+        "risk+margin": 5
+       },
+       "SILVER": {
+        "risk+margin": 259
+       },
+       "CRUDE": {
+        "risk+margin": 70,
+        "risk": 12
+       },
+       "NATGAS": {
+        "risk+margin": 188,
+        "risk": 74,
+        "roll_margin": 1
+       }
+      }
+     }
+    }
+   ],
+   "chosen": {
+    "risk": 0.05,
+    "margin": 0.6,
+    "is": {
+     "start": "2010-01-04",
+     "end": "2020-02-28",
+     "trades": 117,
+     "legs": 173,
+     "win_rate": 0.41025641025641024,
+     "profit_factor": 1.3296192456532108,
+     "net_pnl": 39066.368327624965,
+     "gross_pnl": 49118.70314617985,
+     "costs": 10052.33481855489,
+     "avg_trade": 333.9005839967946,
+     "avg_win": 3283.0427247486127,
+     "avg_loss": -1717.6765573957746,
+     "max_drawdown": 0.29342834375247834,
+     "cagr": 0.058536243859002246,
+     "sharpe": 0.40271815439063674,
+     "final_equity": 89066.36832762508,
+     "avg_bars_held": 14.837606837606838,
+     "long_trades": 117,
+     "long_pf": 1.3296192456532108,
+     "short_pf": null,
+     "pf_ex_top3": 1.0655060292416885,
+     "by_underlying": {
+      "GOLD": 52,
+      "SILVER": 46,
+      "CRUDE": 17,
+      "NATGAS": 2
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 224
+      },
+      "CRUDE": {
+       "risk": 478
+      },
+      "NATGAS": {
+       "risk": 581
+      }
+     }
+    },
+    "oos": {
+     "start": "2020-03-02",
+     "end": "2026-12-04",
+     "trades": 37,
+     "legs": 60,
+     "win_rate": 0.3783783783783784,
+     "profit_factor": 1.0010620737840525,
+     "net_pnl": 25.958180323792874,
+     "gross_pnl": 3220.8658527462194,
+     "costs": 3194.9076724224274,
+     "avg_trade": 0.7015724411835912,
+     "avg_win": 1747.6422217405561,
+     "avg_loss": -1062.653605393217,
+     "max_drawdown": 0.3156520192052327,
+     "cagr": 7.68162813473694e-05,
+     "sharpe": 0.04002305013381626,
+     "final_equity": 50025.95818032381,
+     "avg_bars_held": 13.756756756756756,
+     "long_trades": 37,
+     "long_pf": 1.0010620737840525,
+     "short_pf": null,
+     "pf_ex_top3": 0.4702708857866604,
+     "by_underlying": {
+      "GOLD": 37
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 533
+      },
+      "CRUDE": {
+       "risk": 498
+      },
+      "NATGAS": {
+       "risk": 456
+      }
+     }
+    }
+   }
+  },
+  "K_dip_swing_long (round 7)": {
+   "rows": [
+    {
+     "risk": 0.05,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 131,
+      "legs": 134,
+      "win_rate": 0.7099236641221374,
+      "profit_factor": 1.6025179989252805,
+      "net_pnl": 31970.51719140788,
+      "gross_pnl": 39766.35254697027,
+      "costs": 7795.835355562392,
+      "avg_trade": 244.0497495527319,
+      "avg_win": 914.3229152546584,
+      "avg_loss": -1396.3556296651414,
+      "max_drawdown": 0.1584149578037459,
+      "cagr": 0.04991256948617173,
+      "sharpe": 0.5932144988941123,
+      "final_equity": 81970.51719140788,
+      "avg_bars_held": 4.0,
+      "long_trades": 131,
+      "long_pf": 1.6025179989252805,
+      "short_pf": null,
+      "pf_ex_top3": 1.4200954753261137,
+      "by_underlying": {
+       "GOLD": 76,
+       "SILVER": 35,
+       "CRUDE": 18,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 30
+       },
+       "CRUDE": {
+        "risk": 85
+       },
+       "NATGAS": {
+        "risk": 61
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 200,
+      "legs": 205,
+      "win_rate": 0.695,
+      "profit_factor": 1.2553513423836113,
+      "net_pnl": 63645.61039593109,
+      "gross_pnl": 78412.31524432931,
+      "costs": 14766.70484839821,
+      "avg_trade": 318.22805197965545,
+      "avg_win": 2251.0275056287064,
+      "avg_loss": -4086.0198833845757,
+      "max_drawdown": 0.3787094023105228,
+      "cagr": 0.08426146059461326,
+      "sharpe": 0.47688180139535985,
+      "final_equity": 113645.61039593113,
+      "avg_bars_held": 4.155,
+      "long_trades": 200,
+      "long_pf": 1.2553513423836113,
+      "short_pf": null,
+      "pf_ex_top3": 1.1376334125197498,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 52,
+       "SILVER": 47,
+       "NATGAS": 25
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 4,
+        "risk+margin": 1
+       },
+       "NATGAS": {
+        "risk+margin": 5,
+        "risk": 16
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 200,
+      "legs": 205,
+      "win_rate": 0.69,
+      "profit_factor": 1.1792525052229037,
+      "net_pnl": 97568.27312096179,
+      "gross_pnl": 117239.19236015329,
+      "costs": 19670.919239191513,
+      "avg_trade": 487.84136560480897,
+      "avg_win": 4651.265234338386,
+      "avg_loss": -8779.134342221541,
+      "max_drawdown": 0.5247293522567062,
+      "cagr": 0.11252883301764349,
+      "sharpe": 0.4985753389911521,
+      "final_equity": 147568.2731209619,
+      "avg_bars_held": 4.11,
+      "long_trades": 200,
+      "long_pf": 1.1792525052229037,
+      "short_pf": null,
+      "pf_ex_top3": 1.0613806858587882,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 47,
+       "SILVER": 46,
+       "NATGAS": 31
+      },
+      "skipped": {
+       "SILVER": {
+        "risk+margin": 10
+       },
+       "CRUDE": {
+        "risk+margin": 11,
+        "roll_margin": 1
+       },
+       "NATGAS": {
+        "risk+margin": 7
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 188,
+      "legs": 191,
+      "win_rate": 0.675531914893617,
+      "profit_factor": 1.1364443736161718,
+      "net_pnl": 107524.81944348713,
+      "gross_pnl": 130043.5454451383,
+      "costs": 22518.726001651215,
+      "avg_trade": 571.9405289547187,
+      "avg_win": 7051.76046842172,
+      "avg_loss": -12918.83213190281,
+      "max_drawdown": 0.6884864636110093,
+      "cagr": 0.11970904397418769,
+      "sharpe": 0.48447367901604027,
+      "final_equity": 157524.81944348736,
+      "avg_bars_held": 4.095744680851064,
+      "long_trades": 188,
+      "long_pf": 1.1364443736161718,
+      "short_pf": null,
+      "pf_ex_top3": 1.0061124164142092,
+      "by_underlying": {
+       "GOLD": 71,
+       "CRUDE": 44,
+       "SILVER": 44,
+       "NATGAS": 29
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2,
+        "risk+margin": 8
+       },
+       "SILVER": {
+        "risk+margin": 15
+       },
+       "CRUDE": {
+        "risk+margin": 17,
+        "roll_margin": 1
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 166,
+      "legs": 167,
+      "win_rate": 0.6807228915662651,
+      "profit_factor": 1.1166595027912336,
+      "net_pnl": 132564.00476481073,
+      "gross_pnl": 159489.2829857919,
+      "costs": 26925.278220981265,
+      "avg_trade": 798.5783419566911,
+      "avg_win": 11229.174149160533,
+      "avg_loss": -21440.239133779804,
+      "max_drawdown": 0.7633461129080945,
+      "cagr": 0.13610275468726707,
+      "sharpe": 0.5026036729485603,
+      "final_equity": 182564.0047648106,
+      "avg_bars_held": 4.030120481927711,
+      "long_trades": 166,
+      "long_pf": 1.1166595027912336,
+      "short_pf": null,
+      "pf_ex_top3": 0.9626806803320304,
+      "by_underlying": {
+       "GOLD": 71,
+       "CRUDE": 41,
+       "NATGAS": 29,
+       "SILVER": 25
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3,
+        "risk+margin": 11
+       },
+       "SILVER": {
+        "risk+margin": 59
+       },
+       "CRUDE": {
+        "risk+margin": 22,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.6,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 161,
+      "legs": 162,
+      "win_rate": 0.6770186335403726,
+      "profit_factor": 1.1016974575746226,
+      "net_pnl": 101051.10942541942,
+      "gross_pnl": 125117.74828099775,
+      "costs": 24066.63885557832,
+      "avg_trade": 627.6466423939095,
+      "avg_win": 10043.078087262315,
+      "avg_loss": -19108.546193964852,
+      "max_drawdown": 0.7586429967923476,
+      "cagr": 0.11508885012262704,
+      "sharpe": 0.4691845331354772,
+      "final_equity": 151051.10942541953,
+      "avg_bars_held": 4.049689440993789,
+      "long_trades": 161,
+      "long_pf": 1.1016974575746226,
+      "short_pf": null,
+      "pf_ex_top3": 0.9592633125102038,
+      "by_underlying": {
+       "GOLD": 73,
+       "CRUDE": 38,
+       "NATGAS": 29,
+       "SILVER": 21
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3,
+        "risk+margin": 8
+       },
+       "SILVER": {
+        "risk+margin": 65
+       },
+       "CRUDE": {
+        "risk+margin": 28,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 131,
+      "legs": 134,
+      "win_rate": 0.7099236641221374,
+      "profit_factor": 1.6025179989252805,
+      "net_pnl": 31970.51719140788,
+      "gross_pnl": 39766.35254697027,
+      "costs": 7795.835355562392,
+      "avg_trade": 244.0497495527319,
+      "avg_win": 914.3229152546584,
+      "avg_loss": -1396.3556296651414,
+      "max_drawdown": 0.1584149578037459,
+      "cagr": 0.04991256948617173,
+      "sharpe": 0.5932144988941123,
+      "final_equity": 81970.51719140788,
+      "avg_bars_held": 4.0,
+      "long_trades": 131,
+      "long_pf": 1.6025179989252805,
+      "short_pf": null,
+      "pf_ex_top3": 1.4200954753261137,
+      "by_underlying": {
+       "GOLD": 76,
+       "SILVER": 35,
+       "CRUDE": 18,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 30
+       },
+       "CRUDE": {
+        "risk": 85
+       },
+       "NATGAS": {
+        "risk": 61
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 206,
+      "legs": 211,
+      "win_rate": 0.6893203883495146,
+      "profit_factor": 1.2387472794660257,
+      "net_pnl": 62207.189856341975,
+      "gross_pnl": 77427.82299710921,
+      "costs": 15220.633140767255,
+      "avg_trade": 301.97664978806785,
+      "avg_win": 2272.984744126403,
+      "avg_loss": -4071.197559525112,
+      "max_drawdown": 0.39348717895907864,
+      "cagr": 0.08290150283311104,
+      "sharpe": 0.4679532147631782,
+      "final_equity": 112207.18985634207,
+      "avg_bars_held": 4.155339805825243,
+      "long_trades": 206,
+      "long_pf": 1.2387472794660257,
+      "short_pf": null,
+      "pf_ex_top3": 1.1237593852099863,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 52,
+       "SILVER": 48,
+       "NATGAS": 30
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 4
+       },
+       "NATGAS": {
+        "risk": 14
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 208,
+      "legs": 213,
+      "win_rate": 0.6875,
+      "profit_factor": 1.1644154916946385,
+      "net_pnl": 127020.63497007292,
+      "gross_pnl": 151118.20276741165,
+      "costs": 24097.567797338786,
+      "avg_trade": 610.6761296638122,
+      "avg_win": 6290.765279725907,
+      "avg_loss": -11885.5200004728,
+      "max_drawdown": 0.5906530711425662,
+      "cagr": 0.13265637738203662,
+      "sharpe": 0.5301735868938041,
+      "final_equity": 177020.63497007274,
+      "avg_bars_held": 4.1298076923076925,
+      "long_trades": 208,
+      "long_pf": 1.1644154916946385,
+      "short_pf": null,
+      "pf_ex_top3": 1.0544096450693836,
+      "by_underlying": {
+       "GOLD": 77,
+       "CRUDE": 52,
+       "SILVER": 47,
+       "NATGAS": 32
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 5
+       },
+       "NATGAS": {
+        "risk+margin": 5
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 203,
+      "legs": 207,
+      "win_rate": 0.6896551724137931,
+      "profit_factor": 1.1230756723111661,
+      "net_pnl": 170927.95068033348,
+      "gross_pnl": 204513.91641332157,
+      "costs": 33585.965732988,
+      "avg_trade": 842.0096092627265,
+      "avg_win": 11140.940454546988,
+      "avg_loss": -22044.50338025785,
+      "max_drawdown": 0.6905022597568514,
+      "cagr": 0.15765560763093922,
+      "sharpe": 0.5487957758869904,
+      "final_equity": 220927.95068033403,
+      "avg_bars_held": 4.098522167487685,
+      "long_trades": 203,
+      "long_pf": 1.1230756723111661,
+      "short_pf": null,
+      "pf_ex_top3": 1.0113695422121307,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 50,
+       "SILVER": 46,
+       "NATGAS": 31
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1,
+        "risk+margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 8
+       },
+       "CRUDE": {
+        "risk+margin": 5,
+        "roll_margin": 1
+       },
+       "NATGAS": {
+        "risk+margin": 7
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 184,
+      "legs": 186,
+      "win_rate": 0.6739130434782609,
+      "profit_factor": 1.0949642497068675,
+      "net_pnl": 219634.4221851445,
+      "gross_pnl": 267010.10313089483,
+      "costs": 47375.68094575033,
+      "avg_trade": 1193.665337962742,
+      "avg_win": 20422.95212112497,
+      "avg_loss": -38546.86068057255,
+      "max_drawdown": 0.8217717488289712,
+      "cagr": 0.1806050566548496,
+      "sharpe": 0.5616470883665431,
+      "final_equity": 269634.4221851448,
+      "avg_bars_held": 4.070652173913044,
+      "long_trades": 184,
+      "long_pf": 1.0949642497068675,
+      "short_pf": null,
+      "pf_ex_top3": 0.963108723942058,
+      "by_underlying": {
+       "GOLD": 68,
+       "CRUDE": 44,
+       "SILVER": 43,
+       "NATGAS": 29
+      },
+      "skipped": {
+       "GOLD": {
+        "risk+margin": 22,
+        "roll_margin": 2
+       },
+       "SILVER": {
+        "risk+margin": 16
+       },
+       "CRUDE": {
+        "risk+margin": 16,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 0.9,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 164,
+      "legs": 164,
+      "win_rate": 0.676829268292683,
+      "profit_factor": 1.0700323887831251,
+      "net_pnl": 193234.72761818208,
+      "gross_pnl": 246076.32213577285,
+      "costs": 52841.59451759061,
+      "avg_trade": 1178.2605342572078,
+      "avg_win": 26598.68607359774,
+      "avg_loss": -52060.74389719181,
+      "max_drawdown": 0.8829298351743642,
+      "cagr": 0.1686795761668476,
+      "sharpe": 0.5604210336450004,
+      "final_equity": 243234.7276181819,
+      "avg_bars_held": 4.0060975609756095,
+      "long_trades": 164,
+      "long_pf": 1.0700323887831251,
+      "short_pf": null,
+      "pf_ex_top3": 0.9135001353138517,
+      "by_underlying": {
+       "GOLD": 67,
+       "CRUDE": 42,
+       "NATGAS": 29,
+       "SILVER": 26
+      },
+      "skipped": {
+       "GOLD": {
+        "risk+margin": 25,
+        "roll_margin": 3
+       },
+       "SILVER": {
+        "risk+margin": 58
+       },
+       "CRUDE": {
+        "risk+margin": 20,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 11,
+        "roll_margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.05,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 131,
+      "legs": 134,
+      "win_rate": 0.7099236641221374,
+      "profit_factor": 1.6025179989252805,
+      "net_pnl": 31970.51719140788,
+      "gross_pnl": 39766.35254697027,
+      "costs": 7795.835355562392,
+      "avg_trade": 244.0497495527319,
+      "avg_win": 914.3229152546584,
+      "avg_loss": -1396.3556296651414,
+      "max_drawdown": 0.1584149578037459,
+      "cagr": 0.04991256948617173,
+      "sharpe": 0.5932144988941123,
+      "final_equity": 81970.51719140788,
+      "avg_bars_held": 4.0,
+      "long_trades": 131,
+      "long_pf": 1.6025179989252805,
+      "short_pf": null,
+      "pf_ex_top3": 1.4200954753261137,
+      "by_underlying": {
+       "GOLD": 76,
+       "SILVER": 35,
+       "CRUDE": 18,
+       "NATGAS": 2
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 30
+       },
+       "CRUDE": {
+        "risk": 85
+       },
+       "NATGAS": {
+        "risk": 61
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.1,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 206,
+      "legs": 211,
+      "win_rate": 0.6893203883495146,
+      "profit_factor": 1.2349347978134961,
+      "net_pnl": 62147.096793433,
+      "gross_pnl": 77433.74368592193,
+      "costs": 15286.646892488943,
+      "avg_trade": 301.6849358904514,
+      "avg_win": 2300.536782059212,
+      "avg_loss": -4133.267597796485,
+      "max_drawdown": 0.40677076655934585,
+      "cagr": 0.08284434640137395,
+      "sharpe": 0.4657753311662271,
+      "final_equity": 112147.09679343313,
+      "avg_bars_held": 4.155339805825243,
+      "long_trades": 206,
+      "long_pf": 1.2349347978134961,
+      "short_pf": null,
+      "pf_ex_top3": 1.121034541967348,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 52,
+       "SILVER": 48,
+       "NATGAS": 30
+      },
+      "skipped": {
+       "SILVER": {
+        "risk": 4
+       },
+       "NATGAS": {
+        "risk": 14
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.15,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 212,
+      "legs": 218,
+      "win_rate": 0.6792452830188679,
+      "profit_factor": 1.173085948311032,
+      "net_pnl": 128720.92528423225,
+      "gross_pnl": 152760.12540750665,
+      "costs": 24039.200123274393,
+      "avg_trade": 607.17417586902,
+      "avg_win": 6058.354493260109,
+      "avg_loss": -10936.50179037093,
+      "max_drawdown": 0.5850220408305277,
+      "cagr": 0.13372369119752503,
+      "sharpe": 0.5280492854057561,
+      "final_equity": 178720.92528423207,
+      "avg_bars_held": 4.160377358490566,
+      "long_trades": 212,
+      "long_pf": 1.173085948311032,
+      "short_pf": null,
+      "pf_ex_top3": 1.0641973359152228,
+      "by_underlying": {
+       "GOLD": 76,
+       "CRUDE": 52,
+       "SILVER": 49,
+       "NATGAS": 35
+      },
+      "skipped": {
+       "SILVER": {
+        "risk+margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 1
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.2,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 204,
+      "legs": 208,
+      "win_rate": 0.6862745098039216,
+      "profit_factor": 1.1094483892421576,
+      "net_pnl": 149878.60054471312,
+      "gross_pnl": 183004.95085642737,
+      "costs": 33126.35031171421,
+      "avg_trade": 734.6990222780055,
+      "avg_win": 10851.988458250522,
+      "avg_loss": -21396.87161891187,
+      "max_drawdown": 0.7119891031262108,
+      "cagr": 0.14629097666203572,
+      "sharpe": 0.5248752253805343,
+      "final_equity": 199878.6005447137,
+      "avg_bars_held": 4.102941176470588,
+      "long_trades": 204,
+      "long_pf": 1.1094483892421576,
+      "short_pf": null,
+      "pf_ex_top3": 1.0011009780943096,
+      "by_underlying": {
+       "GOLD": 77,
+       "CRUDE": 50,
+       "SILVER": 46,
+       "NATGAS": 31
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 1
+       },
+       "SILVER": {
+        "risk+margin": 7
+       },
+       "CRUDE": {
+        "risk+margin": 5,
+        "roll_margin": 1
+       },
+       "NATGAS": {
+        "risk+margin": 7
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.3,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 187,
+      "legs": 189,
+      "win_rate": 0.6844919786096256,
+      "profit_factor": 1.0593681569133853,
+      "net_pnl": 151371.8710567841,
+      "gross_pnl": 200686.3773471857,
+      "costs": 49314.506290401514,
+      "avg_trade": 809.475246292963,
+      "avg_win": 21102.239976357072,
+      "avg_loss": -43215.50586299867,
+      "max_drawdown": 0.8572549734821288,
+      "cagr": 0.1471319393067423,
+      "sharpe": 0.520199123187621,
+      "final_equity": 201371.87105678394,
+      "avg_bars_held": 4.080213903743315,
+      "long_trades": 187,
+      "long_pf": 1.0593681569133853,
+      "short_pf": null,
+      "pf_ex_top3": 0.9286885991198017,
+      "by_underlying": {
+       "GOLD": 69,
+       "CRUDE": 45,
+       "SILVER": 44,
+       "NATGAS": 29
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 2,
+        "risk+margin": 14
+       },
+       "SILVER": {
+        "risk+margin": 14
+       },
+       "CRUDE": {
+        "risk+margin": 15,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    },
+    {
+     "risk": 0.5,
+     "margin": 1.0,
+     "is": {
+      "start": "2010-01-04",
+      "end": "2020-02-28",
+      "trades": 166,
+      "legs": 167,
+      "win_rate": 0.6867469879518072,
+      "profit_factor": 1.030054006308412,
+      "net_pnl": 106272.45317719667,
+      "gross_pnl": 169319.1001587573,
+      "costs": 63046.646981560734,
+      "avg_trade": 640.1955010674499,
+      "avg_win": 31950.192337455457,
+      "avg_loss": -68000.95140947548,
+      "max_drawdown": 0.9447577085291312,
+      "cagr": 0.11882877265109149,
+      "sharpe": 0.511813866926606,
+      "final_equity": 156272.45317719656,
+      "avg_bars_held": 4.048192771084337,
+      "long_trades": 166,
+      "long_pf": 1.030054006308412,
+      "short_pf": null,
+      "pf_ex_top3": 0.8664322978822763,
+      "by_underlying": {
+       "GOLD": 69,
+       "CRUDE": 41,
+       "NATGAS": 29,
+       "SILVER": 27
+      },
+      "skipped": {
+       "GOLD": {
+        "roll_margin": 3,
+        "risk+margin": 15
+       },
+       "SILVER": {
+        "risk+margin": 55
+       },
+       "CRUDE": {
+        "risk+margin": 22,
+        "roll_margin": 2
+       },
+       "NATGAS": {
+        "risk+margin": 10
+       }
+      }
+     }
+    }
+   ],
+   "chosen": {
+    "risk": 0.1,
+    "margin": 0.6,
+    "is": {
+     "start": "2010-01-04",
+     "end": "2020-02-28",
+     "trades": 200,
+     "legs": 205,
+     "win_rate": 0.695,
+     "profit_factor": 1.2553513423836113,
+     "net_pnl": 63645.61039593109,
+     "gross_pnl": 78412.31524432931,
+     "costs": 14766.70484839821,
+     "avg_trade": 318.22805197965545,
+     "avg_win": 2251.0275056287064,
+     "avg_loss": -4086.0198833845757,
+     "max_drawdown": 0.3787094023105228,
+     "cagr": 0.08426146059461326,
+     "sharpe": 0.47688180139535985,
+     "final_equity": 113645.61039593113,
+     "avg_bars_held": 4.155,
+     "long_trades": 200,
+     "long_pf": 1.2553513423836113,
+     "short_pf": null,
+     "pf_ex_top3": 1.1376334125197498,
+     "by_underlying": {
+      "GOLD": 76,
+      "CRUDE": 52,
+      "SILVER": 47,
+      "NATGAS": 25
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 4,
+       "risk+margin": 1
+      },
+      "NATGAS": {
+       "risk+margin": 5,
+       "risk": 16
+      }
+     }
+    },
+    "oos": {
+     "start": "2020-03-02",
+     "end": "2026-12-04",
+     "trades": 132,
+     "legs": 134,
+     "win_rate": 0.7045454545454546,
+     "profit_factor": 1.5131348129601425,
+     "net_pnl": 47761.621162003896,
+     "gross_pnl": 56078.99411218389,
+     "costs": 8317.372950180004,
+     "avg_trade": 361.83046334851434,
+     "avg_win": 1514.4057658281695,
+     "avg_loss": -2386.618334872202,
+     "max_drawdown": 0.2640632157650462,
+     "cagr": 0.10432196384862835,
+     "sharpe": 0.5991907832143597,
+     "final_equity": 97761.62116200387,
+     "avg_bars_held": 3.856060606060606,
+     "long_trades": 132,
+     "long_pf": 1.5131348129601425,
+     "short_pf": null,
+     "pf_ex_top3": 1.366150557610533,
+     "by_underlying": {
+      "GOLD": 66,
+      "SILVER": 36,
+      "CRUDE": 26,
+      "NATGAS": 4
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 40
+      },
+      "CRUDE": {
+       "risk": 43,
+       "risk+margin": 2
+      },
+      "NATGAS": {
+       "risk": 59
+      }
+     }
+    }
+   }
+  }
+ },
+ "pick": null,
+ "combo_partner": "N4_seasonal_long",
+ "combo": {
+  "rows": [
+   {
+    "risk": 0.05,
+    "is": {
+     "cagr": 0.059079149297472044,
+     "max_drawdown": 0.17552362243059083,
+     "sharpe": 0.5741237528164107,
+     "final_equity": 89531.08017857636,
+     "profit_factor": 1.4140132311384985,
+     "trades": 248
+    }
+   },
+   {
+    "risk": 0.1,
+    "is": {
+     "cagr": 0.06934677405890555,
+     "max_drawdown": 0.429145301753287,
+     "sharpe": 0.38996704566065904,
+     "final_equity": 98741.67836786502,
+     "profit_factor": 1.1156480103155673,
+     "trades": 379
+    }
+   },
+   {
+    "risk": 0.15,
+    "is": {
+     "cagr": 0.10387104405949854,
+     "max_drawdown": 0.49956734728684316,
+     "sharpe": 0.45152632758729455,
+     "final_equity": 136319.31248627196,
+     "profit_factor": 1.1058370730102784,
+     "trades": 378
+    }
+   },
+   {
+    "risk": 0.2,
+    "is": {
+     "cagr": 0.14980540674863518,
+     "max_drawdown": 0.5582413319861357,
+     "sharpe": 0.5348705413181778,
+     "final_equity": 206186.1085183893,
+     "profit_factor": 1.0928772968810267,
+     "trades": 369
+    }
+   },
+   {
+    "risk": 0.3,
+    "is": {
+     "cagr": 0.2837765553600886,
+     "max_drawdown": 0.6679494981997702,
+     "sharpe": 0.7137026286589757,
+     "final_equity": 631033.5169567879,
+     "profit_factor": 1.0981166820633634,
+     "trades": 363
+    }
+   },
+   {
+    "risk": 0.5,
+    "is": {
+     "cagr": 0.31897135596755777,
+     "max_drawdown": 0.6752335719097139,
+     "sharpe": 0.7230232759563701,
+     "final_equity": 830355.9630453307,
+     "profit_factor": 1.077384354132738,
+     "trades": 308
+    }
+   }
+  ],
+  "margin": 0.9,
+  "chosen": {
+   "risk": 0.05,
+   "is": {
+    "cagr": 0.059079149297472044,
+    "max_drawdown": 0.17552362243059083,
+    "sharpe": 0.5741237528164107,
+    "final_equity": 89531.08017857636,
+    "profit_factor": 1.4140132311384985,
+    "trades": 248
+   },
+   "oos": {
+    "cagr": 0.01803470549841535,
+    "max_drawdown": 0.20649451994981746,
+    "sharpe": 0.3739574019796328,
+    "final_equity": 56418.547920389785,
+    "profit_factor": 1.3113886581008651,
+    "trades": 103
+   },
+   "oos_parts": {
+    "a": {
+     "start": "2020-03-02",
+     "end": "2026-12-04",
+     "trades": 66,
+     "legs": 68,
+     "win_rate": 0.7272727272727273,
+     "profit_factor": 1.7752098176843178,
+     "net_pnl": 12676.730110649047,
+     "gross_pnl": 16348.75203217127,
+     "costs": 3672.021921522221,
+     "avg_trade": 192.07166834316737,
+     "avg_win": 604.778625605447,
+     "avg_loss": -908.480217689578,
+     "max_drawdown": 0.1183670297448586,
+     "cagr": 0.034007335233795954,
+     "sharpe": 0.5906628501796042,
+     "final_equity": 62676.73011064906,
+     "avg_bars_held": 3.984848484848485,
+     "long_trades": 66,
+     "long_pf": 1.7752098176843178,
+     "short_pf": null,
+     "pf_ex_top3": 1.4589481297273534,
+     "by_underlying": {
+      "GOLD": 66
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 104
+      },
+      "CRUDE": {
+       "risk": 95
+      },
+      "NATGAS": {
+       "risk": 64
+      }
+     }
+    },
+    "b": {
+     "start": "2020-03-02",
+     "end": "2026-12-04",
+     "trades": 37,
+     "legs": 60,
+     "win_rate": 0.3783783783783784,
+     "profit_factor": 1.0010620737840525,
+     "net_pnl": 25.958180323792874,
+     "gross_pnl": 3220.8658527462194,
+     "costs": 3194.9076724224274,
+     "avg_trade": 0.7015724411835912,
+     "avg_win": 1747.6422217405561,
+     "avg_loss": -1062.653605393217,
+     "max_drawdown": 0.3156520192052327,
+     "cagr": 7.68162813473694e-05,
+     "sharpe": 0.04002305013381626,
+     "final_equity": 50025.95818032381,
+     "avg_bars_held": 13.756756756756756,
+     "long_trades": 37,
+     "long_pf": 1.0010620737840525,
+     "short_pf": null,
+     "pf_ex_top3": 0.4702708857866604,
+     "by_underlying": {
+      "GOLD": 37
+     },
+     "skipped": {
+      "SILVER": {
+       "risk": 533
+      },
+      "CRUDE": {
+       "risk": 498
+      },
+      "NATGAS": {
+       "risk": 456
+      }
+     }
+    }
+   }
+  }
+ },
+ "frontier": {
+  "strategy": "N4_seasonal_long",
+  "params": {
+   "stop_atr": 3.0,
+   "trend_filter": 0
+  },
+  "rows": [
+   {
+    "margin": 0.6,
+    "risk": 0.05,
+    "seg": "IS",
+    "cagr": 0.058536243859002246,
+    "cagr_txt": "5.9%",
+    "max_dd": 0.29342834375247834,
+    "trades": 117,
+    "pf": 1.3296192456532108,
+    "sharpe": 0.40271815439063674,
+    "final_equity": 89066.36832762508
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.05,
+    "seg": "OOS",
+    "cagr": 7.68162813473694e-05,
+    "cagr_txt": "0.0%",
+    "max_dd": 0.3156520192052327,
+    "trades": 37,
+    "pf": 1.0010620737840525,
+    "sharpe": 0.04002305013381626,
+    "final_equity": 50025.95818032381
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.1,
+    "seg": "IS",
+    "cagr": 0.01552664337332188,
+    "cagr_txt": "1.6%",
+    "max_dd": 0.6563789805384997,
+    "trades": 167,
+    "pf": 1.0303772977673553,
+    "sharpe": 0.23137070482617295,
+    "final_equity": 58463.075245216685
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.1,
+    "seg": "OOS",
+    "cagr": -0.020904748127099193,
+    "cagr_txt": "-2.1%",
+    "max_dd": 0.5464114614344947,
+    "trades": 39,
+    "pf": 0.8518707620845913,
+    "sharpe": -0.04020834575177365,
+    "final_equity": 43348.49356673473
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.15,
+    "seg": "IS",
+    "cagr": 0.12672870433034156,
+    "cagr_txt": "12.7%",
+    "max_dd": 0.6192160173082157,
+    "trades": 185,
+    "pf": 1.2443714502567187,
+    "sharpe": 0.48899366520754106,
+    "final_equity": 167840.0901269753
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.15,
+    "seg": "OOS",
+    "cagr": -0.06780951948229597,
+    "cagr_txt": "-6.8%",
+    "max_dd": 0.8241426020050018,
+    "trades": 50,
+    "pf": 0.7689034352812326,
+    "sharpe": -0.04543968535673104,
+    "final_equity": 31110.89724087424
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.2,
+    "seg": "IS",
+    "cagr": 0.10950471623522295,
+    "cagr_txt": "11.0%",
+    "max_dd": 0.7034052910928641,
+    "trades": 171,
+    "pf": 1.1942416408598433,
+    "sharpe": 0.4685834705845529,
+    "final_equity": 143547.4166590362
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.2,
+    "seg": "OOS",
+    "cagr": -0.11302612044169835,
+    "cagr_txt": "-11.3%",
+    "max_dd": 0.8874589020038448,
+    "trades": 45,
+    "pf": 0.6442992343389519,
+    "sharpe": -0.10661149178302007,
+    "final_equity": 22233.2353917893
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.3,
+    "seg": "IS",
+    "cagr": 0.19317379394843281,
+    "cagr_txt": "19.3%",
+    "max_dd": 0.7489399629933834,
+    "trades": 157,
+    "pf": 1.4156202120346397,
+    "sharpe": 0.5931861167139902,
+    "final_equity": 300228.72838443617
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.3,
+    "seg": "OOS",
+    "cagr": -0.13666766399887198,
+    "cagr_txt": "-13.7%",
+    "max_dd": 0.9263137079736087,
+    "trades": 43,
+    "pf": 0.6123046480387483,
+    "sharpe": -0.06835697193820722,
+    "final_equity": 18523.5318901157
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.5,
+    "seg": "IS",
+    "cagr": 0.2474126914240149,
+    "cagr_txt": "24.7%",
+    "max_dd": 0.6596542160915259,
+    "trades": 163,
+    "pf": 1.4846863666297716,
+    "sharpe": 0.6624779492708303,
+    "final_equity": 471408.6407977813
+   },
+   {
+    "margin": 0.6,
+    "risk": 0.5,
+    "seg": "OOS",
+    "cagr": -0.19282278163715494,
+    "cagr_txt": "-19.3%",
+    "max_dd": 0.9493704187130693,
+    "trades": 42,
+    "pf": 0.5287649173694269,
+    "sharpe": -0.024101077609343605,
+    "final_equity": 11758.647456049803
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.05,
+    "seg": "IS",
+    "cagr": 0.058536243859002246,
+    "cagr_txt": "5.9%",
+    "max_dd": 0.29342834375247834,
+    "trades": 117,
+    "pf": 1.3296192456532108,
+    "sharpe": 0.40271815439063674,
+    "final_equity": 89066.36832762508
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.05,
+    "seg": "OOS",
+    "cagr": 7.68162813473694e-05,
+    "cagr_txt": "0.0%",
+    "max_dd": 0.3156520192052327,
+    "trades": 37,
+    "pf": 1.0010620737840525,
+    "sharpe": 0.04002305013381626,
+    "final_equity": 50025.95818032381
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.1,
+    "seg": "IS",
+    "cagr": 0.0035330897486884894,
+    "cagr_txt": "0.4%",
+    "max_dd": 0.6549930780672647,
+    "trades": 173,
+    "pf": 1.0062168485977012,
+    "sharpe": 0.20923464872512923,
+    "final_equity": 51822.16167159289
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.1,
+    "seg": "OOS",
+    "cagr": -0.020904748127099193,
+    "cagr_txt": "-2.1%",
+    "max_dd": 0.5464114614344947,
+    "trades": 39,
+    "pf": 0.8518707620845913,
+    "sharpe": -0.04020834575177365,
+    "final_equity": 43348.49356673473
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.15,
+    "seg": "IS",
+    "cagr": -0.027649713342520643,
+    "cagr_txt": "-2.8%",
+    "max_dd": 0.7819975725756552,
+    "trades": 170,
+    "pf": 0.9601297102014805,
+    "sharpe": 0.22976784513878623,
+    "final_equity": 37616.68038925226
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.15,
+    "seg": "OOS",
+    "cagr": -0.07149328061112381,
+    "cagr_txt": "-7.1%",
+    "max_dd": 0.827288450605874,
+    "trades": 46,
+    "pf": 0.7330156680976854,
+    "sharpe": -0.08782568473589278,
+    "final_equity": 30289.568509840057
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.2,
+    "seg": "IS",
+    "cagr": -0.027280082829091112,
+    "cagr_txt": "-2.7%",
+    "max_dd": 0.8681830932447775,
+    "trades": 166,
+    "pf": 0.9617319116515317,
+    "sharpe": 0.2890595341609393,
+    "final_equity": 37762.06326574673
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.2,
+    "seg": "OOS",
+    "cagr": -0.2366197310127921,
+    "cagr_txt": "-23.7%",
+    "max_dd": 0.9355390776444045,
+    "trades": 46,
+    "pf": 0.4226030029368807,
+    "sharpe": -0.486978520719336,
+    "final_equity": 8065.821866287604
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.3,
+    "seg": "IS",
+    "cagr": 0.08585601622747885,
+    "cagr_txt": "8.6%",
+    "max_dd": 0.8422830468019094,
+    "trades": 179,
+    "pf": 1.1104373533078054,
+    "sharpe": 0.5145331705264291,
+    "final_equity": 115353.32100374885
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.3,
+    "seg": "OOS",
+    "cagr": -0.2904983518276507,
+    "cagr_txt": "-29.0%",
+    "max_dd": 0.9730662171473484,
+    "trades": 46,
+    "pf": 0.41088681854197157,
+    "sharpe": -0.3494739918338085,
+    "final_equity": 4918.8076552816765
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.5,
+    "seg": "IS",
+    "cagr": 0.07324815445652999,
+    "cagr_txt": "7.3%",
+    "max_dd": 0.9246597708690557,
+    "trades": 144,
+    "pf": 1.1261753718559018,
+    "sharpe": 0.536757603580074,
+    "final_equity": 102459.53139308115
+   },
+   {
+    "margin": 0.9,
+    "risk": 0.5,
+    "seg": "OOS",
+    "cagr": -0.481014689042381,
+    "cagr_txt": "-48.1%",
+    "max_dd": 0.988106811647353,
+    "trades": 30,
+    "pf": 0.3167622828508334,
+    "sharpe": -0.7364002000669957,
+    "final_equity": 594.6594176323471
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.05,
+    "seg": "IS",
+    "cagr": 0.058536243859002246,
+    "cagr_txt": "5.9%",
+    "max_dd": 0.29342834375247834,
+    "trades": 117,
+    "pf": 1.3296192456532108,
+    "sharpe": 0.40271815439063674,
+    "final_equity": 89066.36832762508
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.05,
+    "seg": "OOS",
+    "cagr": 7.68162813473694e-05,
+    "cagr_txt": "0.0%",
+    "max_dd": 0.3156520192052327,
+    "trades": 37,
+    "pf": 1.0010620737840525,
+    "sharpe": 0.04002305013381626,
+    "final_equity": 50025.95818032381
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.1,
+    "seg": "IS",
+    "cagr": 0.011505956485806657,
+    "cagr_txt": "1.2%",
+    "max_dd": 0.622614956420711,
+    "trades": 176,
+    "pf": 1.0206847535921268,
+    "sharpe": 0.23092529651549737,
+    "final_equity": 56155.95350323681
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.1,
+    "seg": "OOS",
+    "cagr": -0.020904748127099193,
+    "cagr_txt": "-2.1%",
+    "max_dd": 0.5464114614344947,
+    "trades": 39,
+    "pf": 0.8518707620845913,
+    "sharpe": -0.04020834575177365,
+    "final_equity": 43348.49356673473
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.15,
+    "seg": "IS",
+    "cagr": -0.04476151040095655,
+    "cagr_txt": "-4.5%",
+    "max_dd": 0.7876410759030475,
+    "trades": 166,
+    "pf": 0.9359143134054924,
+    "sharpe": 0.19187876002597215,
+    "final_equity": 31413.806436345654
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.15,
+    "seg": "OOS",
+    "cagr": -0.07149328061112381,
+    "cagr_txt": "-7.1%",
+    "max_dd": 0.827288450605874,
+    "trades": 46,
+    "pf": 0.7330156680976854,
+    "sharpe": -0.08782568473589278,
+    "final_equity": 30289.568509840057
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.2,
+    "seg": "IS",
+    "cagr": -0.028347248867442998,
+    "cagr_txt": "-2.8%",
+    "max_dd": 0.8198901946737576,
+    "trades": 176,
+    "pf": 0.9669377345218361,
+    "sharpe": 0.30628790434526987,
+    "final_equity": 37343.69988427546
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.2,
+    "seg": "OOS",
+    "cagr": -0.2366197310127921,
+    "cagr_txt": "-23.7%",
+    "max_dd": 0.9355390776444045,
+    "trades": 46,
+    "pf": 0.4226030029368807,
+    "sharpe": -0.486978520719336,
+    "final_equity": 8065.821866287604
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.3,
+    "seg": "IS",
+    "cagr": -0.036826808840584535,
+    "cagr_txt": "-3.7%",
+    "max_dd": 0.8901864963855296,
+    "trades": 169,
+    "pf": 0.9654294043692874,
+    "sharpe": 0.3909983157315422,
+    "final_equity": 34165.072674960014
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.3,
+    "seg": "OOS",
+    "cagr": -0.4460569374052662,
+    "cagr_txt": "-44.6%",
+    "max_dd": 0.9863622672910486,
+    "trades": 35,
+    "pf": 0.3284320314132968,
+    "sharpe": -0.8350149162725296,
+    "final_equity": 923.7614493101865
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.5,
+    "seg": "IS",
+    "cagr": 0.12444186835110749,
+    "cagr_txt": "12.4%",
+    "max_dd": 0.9399445075336159,
+    "trades": 158,
+    "pf": 1.1677067357207784,
+    "sharpe": 0.6256666164578325,
+    "final_equity": 164414.66138824206
+   },
+   {
+    "margin": 1.0,
+    "risk": 0.5,
+    "seg": "OOS",
+    "cagr": -0.49116730647414986,
+    "cagr_txt": "-49.1%",
+    "max_dd": 0.9897182119271164,
+    "trades": 32,
+    "pf": 0.3229596839318438,
+    "sharpe": -0.7124033195141045,
+    "final_equity": 520.3465901683988
+   }
+  ],
+  "table": "| Margin cap | Seg | risk 5% | risk 10% | risk 15% | risk 20% | risk 30% | risk 50% |\n|---|---|---:|---:|---:|---:|---:|---:|\n| 60% | IS | 5.9% / 29% | 1.6% / 66% | 12.7% / 62% | 11.0% / 70% | 19.3% / 75% | 24.7% / 66% |\n| 60% | OOS | 0.0% / 32% | -2.1% / 55% | -6.8% / 82% | -11.3% / 89% | -13.7% / 93% | -19.3% / 95% |\n| 90% | IS | 5.9% / 29% | 0.4% / 65% | -2.8% / 78% | -2.7% / 87% | 8.6% / 84% | 7.3% / 92% |\n| 90% | OOS | 0.0% / 32% | -2.1% / 55% | -7.1% / 83% | -23.7% / 94% | -29.0% / 97% | -48.1% / 99% |\n| 100% | IS | 5.9% / 29% | 1.2% / 62% | -4.5% / 79% | -2.8% / 82% | -3.7% / 89% | 12.4% / 94% |\n| 100% | OOS | 0.0% / 32% | -2.1% / 55% | -7.1% / 83% | -23.7% / 94% | -44.6% / 99% | -49.1% / 99% |"
+ },
+ "best": {
+  "name": "K_dip_swing_long (round 7)",
+  "oos": {
+   "start": "2020-03-02",
+   "end": "2026-12-04",
+   "trades": 132,
+   "legs": 134,
+   "win_rate": 0.7045454545454546,
+   "profit_factor": 1.5131348129601425,
+   "net_pnl": 47761.621162003896,
+   "gross_pnl": 56078.99411218389,
+   "costs": 8317.372950180004,
+   "avg_trade": 361.83046334851434,
+   "avg_win": 1514.4057658281695,
+   "avg_loss": -2386.618334872202,
+   "max_drawdown": 0.2640632157650462,
+   "cagr": 0.10432196384862835,
+   "sharpe": 0.5991907832143597,
+   "final_equity": 97761.62116200387,
+   "avg_bars_held": 3.856060606060606,
+   "long_trades": 132,
+   "long_pf": 1.5131348129601425,
+   "short_pf": null,
+   "pf_ex_top3": 1.366150557610533,
+   "by_underlying": {
+    "GOLD": 66,
+    "SILVER": 36,
+    "CRUDE": 26,
+    "NATGAS": 4
+   },
+   "skipped": {
+    "SILVER": {
+     "risk": 40
+    },
+    "CRUDE": {
+     "risk": 43,
+     "risk+margin": 2
+    },
+    "NATGAS": {
+     "risk": 59
+    }
+   }
+  }
+ },
+ "met": [],
+ "results": [
+  {
+   "strategy": "N1_ts_momentum",
+   "params": {
+    "lookback": 252,
+    "stop_atr": 3.0,
+    "long_only": 1
+   },
+   "rules": "long only: hold the sign of the 252-day return (enter the next open, exit or reverse when it flips). Initial stop and chandelier trail 3.0 x ATR(20).",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 200,
+    "legs": 287,
+    "win_rate": 0.315,
+    "profit_factor": 0.8529028737466327,
+    "net_pnl": -34770.08569323433,
+    "gross_pnl": -18142.1670504292,
+    "costs": 16627.918642805114,
+    "avg_trade": -173.85042846617165,
+    "avg_win": 3200.078271952801,
+    "avg_loss": -1725.3650863230714,
+    "max_drawdown": 0.9181403926044954,
+    "cagr": -0.11052905735692287,
+    "sharpe": -0.08174717118644945,
+    "final_equity": 15229.914306765713,
+    "avg_bars_held": 14.085,
+    "long_trades": 200,
+    "long_pf": 0.8529028737466327,
+    "short_pf": null,
+    "pf_ex_top3": 0.6114245395911234,
+    "by_underlying": {
+     "GOLD": 100,
+     "SILVER": 61,
+     "CRUDE": 39
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 340
+     },
+     "CRUDE": {
+      "risk": 752,
+      "risk+margin": 10
+     },
+     "NATGAS": {
+      "risk": 778
+     }
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 215,
+    "legs": 323,
+    "win_rate": 0.413953488372093,
+    "profit_factor": 1.2658334039392412,
+    "net_pnl": 250003.4497791185,
+    "gross_pnl": 273812.6356197444,
+    "costs": 23809.185840625956,
+    "avg_trade": 1162.8067431586908,
+    "avg_win": 13375.899423505836,
+    "avg_loss": -7463.901578673817,
+    "max_drawdown": 0.5814871604482618,
+    "cagr": 0.3036551060690369,
+    "sharpe": 0.7695336562026698,
+    "final_equity": 300003.44977911847,
+    "avg_bars_held": 16.162790697674417,
+    "long_trades": 215,
+    "long_pf": 1.2658334039392412,
+    "short_pf": null,
+    "pf_ex_top3": 0.9767642558471827,
+    "by_underlying": {
+     "SILVER": 82,
+     "GOLD": 65,
+     "CRUDE": 53,
+     "NATGAS": 15
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 41,
+      "risk+margin": 7
+     },
+     "CRUDE": {
+      "risk": 216,
+      "risk+margin": 25
+     },
+     "NATGAS": {
+      "risk+margin": 14,
+      "risk": 379
+     }
+    }
+   },
+   "oos_yearly": {
+    "2020": 16516.14,
+    "2021": 5306.25,
+    "2022": 12120.71,
+    "2023": -8446.64,
+    "2024": 21676.11,
+    "2025": 246850.91,
+    "2026": -44020.03
+   },
+   "passes": false
+  },
+  {
+   "strategy": "N2_ma_cross",
+   "params": {
+    "fast": 50,
+    "slow": 200,
+    "stop_atr": 3.0,
+    "long_only": 1
+   },
+   "rules": "long only: long while EMA50 > EMA200, short while below; enter the next open. Initial stop and chandelier trail 3.0 x ATR(20).",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 173,
+    "legs": 271,
+    "win_rate": 0.3699421965317919,
+    "profit_factor": 0.9334326617162907,
+    "net_pnl": -16190.593277642867,
+    "gross_pnl": -139.203458235188,
+    "costs": 16051.389819407697,
+    "avg_trade": -93.58724437943854,
+    "avg_win": 3547.354492732171,
+    "avg_loss": -2231.387897362402,
+    "max_drawdown": 0.8495967288255796,
+    "cagr": -0.03781941852114723,
+    "sharpe": 0.1172403485638643,
+    "final_equity": 33809.406722357075,
+    "avg_bars_held": 17.572254335260116,
+    "long_trades": 173,
+    "long_pf": 0.9334326617162907,
+    "short_pf": null,
+    "pf_ex_top3": 0.7040709454196324,
+    "by_underlying": {
+     "GOLD": 72,
+     "SILVER": 63,
+     "CRUDE": 38
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 41
+     },
+     "CRUDE": {
+      "risk": 347,
+      "risk+margin": 7
+     },
+     "NATGAS": {
+      "risk": 643
+     }
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 170,
+    "legs": 273,
+    "win_rate": 0.4117647058823529,
+    "profit_factor": 1.323388960233945,
+    "net_pnl": 251267.92862810218,
+    "gross_pnl": 270715.7958616485,
+    "costs": 19447.86723354631,
+    "avg_trade": 1478.0466389888363,
+    "avg_win": 14689.307998230759,
+    "avg_loss": -7769.836312480509,
+    "max_drawdown": 0.5223007764904531,
+    "cagr": 0.30446684173319505,
+    "sharpe": 0.779364515242432,
+    "final_equity": 301267.9286281022,
+    "avg_bars_held": 18.9,
+    "long_trades": 170,
+    "long_pf": 1.323388960233945,
+    "short_pf": null,
+    "pf_ex_top3": 0.9735031562268628,
+    "by_underlying": {
+     "SILVER": 67,
+     "GOLD": 53,
+     "CRUDE": 40,
+     "NATGAS": 10
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 93,
+      "risk+margin": 7
+     },
+     "CRUDE": {
+      "risk": 225,
+      "risk+margin": 3
+     },
+     "NATGAS": {
+      "risk+margin": 27,
+      "risk": 347
+     }
+    }
+   },
+   "oos_yearly": {
+    "2020": -1021.69,
+    "2021": 20271.04,
+    "2022": 8248.63,
+    "2023": -7374.11,
+    "2024": 4128.25,
+    "2025": 266439.52,
+    "2026": -39423.72
+   },
+   "passes": false
+  },
+  {
+   "strategy": "N3_channel_breakout",
+   "params": {
+    "n_entry": 20,
+    "stop_atr": 5.0,
+    "long_only": 1
+   },
+   "rules": "long only: enter on a close above the prior 20-day closing high (short: below the low); exit on a close beyond the opposite 10-day channel. Initial stop and chandelier trail 5.0 x ATR(20).",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 94,
+    "legs": 136,
+    "win_rate": 0.32978723404255317,
+    "profit_factor": 0.7080967490131436,
+    "net_pnl": -23843.093667465342,
+    "gross_pnl": -16249.076472145765,
+    "costs": 7594.017195319584,
+    "avg_trade": -253.64993263261002,
+    "avg_win": 1865.7548520227379,
+    "avg_loss": -1296.531652066194,
+    "max_drawdown": 0.7060159912068104,
+    "cagr": -0.06184342829347478,
+    "sharpe": -0.20574387376636136,
+    "final_equity": 26156.90633253472,
+    "avg_bars_held": 14.882978723404255,
+    "long_trades": 94,
+    "long_pf": 0.7080967490131436,
+    "short_pf": null,
+    "pf_ex_top3": 0.45480652448048753,
+    "by_underlying": {
+     "GOLD": 63,
+     "SILVER": 29,
+     "CRUDE": 2
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 185
+     },
+     "CRUDE": {
+      "risk": 326
+     },
+     "NATGAS": {
+      "risk": 249
+     }
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 43,
+    "legs": 66,
+    "win_rate": 0.27906976744186046,
+    "profit_factor": 0.5530328481360337,
+    "net_pnl": -17341.084989152405,
+    "gross_pnl": -13795.600700587389,
+    "costs": 3545.484288565018,
+    "avg_trade": -403.2810462593583,
+    "avg_win": 1788.011636001747,
+    "avg_loss": -1251.5233748765606,
+    "max_drawdown": 0.4639746858520124,
+    "cagr": -0.061086144443602164,
+    "sharpe": -0.4178430068742538,
+    "final_equity": 32658.91501084761,
+    "avg_bars_held": 15.13953488372093,
+    "long_trades": 43,
+    "long_pf": 0.5530328481360337,
+    "short_pf": null,
+    "pf_ex_top3": 0.2474132194043584,
+    "by_underlying": {
+     "GOLD": 43
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 225
+     },
+     "CRUDE": {
+      "risk": 266
+     },
+     "NATGAS": {
+      "risk": 193
+     }
+    }
+   },
+   "oos_yearly": {
+    "2020": -7873.01,
+    "2021": -3052.5,
+    "2022": -4230.46,
+    "2023": -1608.87,
+    "2024": -2849.47,
+    "2025": 2061.31,
+    "2026": 211.92
+   },
+   "passes": false
+  },
+  {
+   "strategy": "N4_seasonal_long",
+   "params": {
+    "stop_atr": 3.0,
+    "trend_filter": 0
+   },
+   "rules": "LONG ONLY inside fixed seasonal windows (gold/silver 1 Jan-28 Feb and 1 Aug-30 Sep; crude 15 Feb-31 May; natural gas 15 Aug-15 Nov); exit when the window ends. Stop and trail 3.0 x ATR(20).",
+   "is": {
+    "start": "2010-01-04",
+    "end": "2020-02-28",
+    "trades": 167,
+    "legs": 248,
+    "win_rate": 0.40718562874251496,
+    "profit_factor": 1.0303772977673553,
+    "net_pnl": 8463.075245216725,
+    "gross_pnl": 23617.944960880035,
+    "costs": 15154.86971566334,
+    "avg_trade": 50.677097276746856,
+    "avg_win": 4221.496490352991,
+    "avg_loss": -2814.1281424119857,
+    "max_drawdown": 0.6563789805384997,
+    "cagr": 0.01552664337332188,
+    "sharpe": 0.23137070482617295,
+    "final_equity": 58463.075245216685,
+    "avg_bars_held": 15.311377245508982,
+    "long_trades": 167,
+    "long_pf": 1.0303772977673553,
+    "short_pf": null,
+    "pf_ex_top3": 0.8536124660166989,
+    "by_underlying": {
+     "SILVER": 59,
+     "GOLD": 52,
+     "CRUDE": 35,
+     "NATGAS": 21
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 6,
+      "risk+margin": 18
+     },
+     "CRUDE": {
+      "risk+margin": 23,
+      "risk": 72
+     },
+     "NATGAS": {
+      "risk": 197,
+      "risk+margin": 103
+     }
+    }
+   },
+   "oos": {
+    "start": "2020-03-02",
+    "end": "2026-12-04",
+    "trades": 39,
+    "legs": 63,
+    "win_rate": 0.41025641025641024,
+    "profit_factor": 0.8518707620845913,
+    "net_pnl": -6651.506433265271,
+    "gross_pnl": -3085.1134270130237,
+    "costs": 3566.3930062522463,
+    "avg_trade": -170.55144700680182,
+    "avg_win": 2390.7433527539097,
+    "avg_loss": -1952.3217424925144,
+    "max_drawdown": 0.5464114614344947,
+    "cagr": -0.020904748127099193,
+    "sharpe": -0.04020834575177365,
+    "final_equity": 43348.49356673473,
+    "avg_bars_held": 13.666666666666666,
+    "long_trades": 39,
+    "long_pf": 0.8518707620845913,
+    "short_pf": null,
+    "pf_ex_top3": 0.40085145145842027,
+    "by_underlying": {
+     "GOLD": 37,
+     "CRUDE": 2
+    },
+    "skipped": {
+     "SILVER": {
+      "risk": 533
+     },
+     "CRUDE": {
+      "risk": 472
+     },
+     "NATGAS": {
+      "risk": 456
+     }
+    }
+   },
+   "oos_yearly": {
+    "2020": -6664.66,
+    "2021": -14515.98,
+    "2022": 3148.63,
+    "2023": -7251.35,
+    "2024": 1187.17,
+    "2025": 10491.45,
+    "2026": 6953.24
+   },
+   "passes": false
+  }
+ ]
+}

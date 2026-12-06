@@ -1,6 +1,6 @@
 # Executive Summary: MCX Micro/Mini Algo (INR 50,000)
 
-**Verdict: nothing tested here reaches 75–100% a year.** The best realistic setting, the daily growth profile, made 21.6% a year out-of-sample with a 35% drawdown (13.3% in-sample, 59% drawdown). More risk does not help: growth peaks at 15–30% risk per trade. Intraday trading lost money in all six families tested.
+**Verdict: nothing tested here reaches 75–100% a year.** The best realistic setting, the daily growth profile, made 21.6% a year out-of-sample with a 35% drawdown (13.3% in-sample, 59% drawdown). More risk does not help: growth peaks at 15–30% risk per trade. Intraday, trend-following and seasonal strategies were also tested; none reached 75% a year within a 40% drawdown, even with hindsight leverage.
 
 ## Strategy Overview & Edge
 
@@ -41,12 +41,12 @@ Intraday (round 8, 5-minute data 2010–2026, same split): six families had OOS 
 
 - **Hindsight.** The growth candidate was picked after seeing out-of-sample results; the pre-registered pick made 4.1%. Expect less than 21.6%.
 - **Drawdowns.** At 15% risk, one stop-out costs 15% of equity, and four losers in a row halve the account.
-- **Concentration.** 2025 produced about half of the growth profile's OOS profit.
+- **Concentration.** 2025 produced half the growth profile's OOS profit.
 - **Thin buffer.** At 90% margin, a gap can trigger broker margin calls before stops fill.
 - **Proxy data.** Prices are COMEX/NYMEX (daily) or OANDA (intraday) × USDINR; real MCX fills and spreads will differ.
 
 ## Go-Live Checklist
 
-1. **Paper.** Run `python main.py --profile growth paper` for at least 3 months, and check every signal and fill against real MCX prices.
+1. **Paper.** Run `python main.py --profile growth paper` for 3+ months; check every signal and fill against real MCX prices.
 2. **Static IP and 2FA.** Register a static IP with your broker and set `execution.expected_static_ip`. Complete the daily OAuth/TOTP login, and confirm order tagging and the broker kill switch.
 3. **Live.** Switch to real MCX bars and start at lower risk (5–10%). Then run `python main.py --profile growth live --broker zerodha --confirm-live --config my_live.json`.

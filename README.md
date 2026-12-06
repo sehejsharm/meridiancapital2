@@ -13,8 +13,9 @@ This is a research, backtest and execution stack for MCX micro and mini commodit
 >   * The candidate was chosen with hindsight, so expect less.
 > * **Why not more.** More risk or margin does not reach 75–100% a year. Growth peaks around 15–30% risk, and higher settings wipe the account out. These daily strategies have Sharpe ratios of 0.3–0.7, which caps compounded growth at about 15–25% a year.
 > * **Intraday (round 8): all six families lose money.** They were tested on 17 years of 5-minute data. Before costs they make a few basis points per trade. A round trip costs more than that: 0.10% slippage, about 0.02% charges, and INR 47 of brokerage, which is 6–20 bp on a INR 50k account.
+> * **Trend following and seasonality (round 9): none meets 75% a year with a ≤ 40% drawdown.** Time-series momentum and EMA-crossover trend lost money in 2010–2020. In 2020–2026 they made about 30% a year with 52–58% drawdowns. Even choosing leverage with hindsight, the best out-of-sample result within a 40% drawdown is still the growth profile's 21.6% a year.
 >
-> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md`, `reports/RESEARCH_REPORT.md`, `reports/GROWTH_REPORT.md` and `reports/INTRADAY_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
+> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md` and the reports in `reports/`: `RESEARCH_REPORT.md`, `GROWTH_REPORT.md`, `INTRADAY_REPORT.md` and `ROUND9_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
 
 ## Setup
 
@@ -50,8 +51,9 @@ backtest/      engine.py (event-driven daily engine: next-open fills, intraday s
                costs.py (MCX charges + slippage), sizing.py (risk/margin/lot caps), expiry.py (calendar),
                metrics.py, research.py (IS grid, selection, gates), suite.py (full research run),
                growth.py (growth mandate, risk frontier, Sharpe/Kelly check),
-               intraday.py (5-minute day-grid engine and portfolio sizer), intraday_research.py (round 8)
-strategies/    A-M daily rule families and I1-I6 intraday families (intraday.py), each with 4 or fewer tunable
+               intraday.py (5-minute day-grid engine and portfolio sizer), intraday_research.py (round 8),
+               round9.py (trend/seasonal families, drawdown-capped leverage, combinations)
+strategies/    A-M and N1-N4 (trend_family.py) daily families, I1-I6 intraday families (intraday.py), each with 4 or fewer tunable
                parameters, indicators.py, registry in __init__.py
 execution/     broker.py (abstract interface), paper.py (paper broker), adapters/ (zerodha, dhan, upstox),
                trader.py (live/paper loop), scheduler.py (MCX session), risk.py (rate limiter, kill switch),
@@ -59,7 +61,8 @@ execution/     broker.py (abstract interface), paper.py (paper broker), adapters
 tests/         pytest suite: costs, sizing, calendar, session hours, engine fills, no-lookahead, data
                cleaning, kill switch, rate limiter, scripted paper entry -> stop-out, compounding/growth sizing,
                intraday fills, square-off, portfolio P&L and no-lookahead
-reports/       research output (RESEARCH_REPORT.md, GROWTH_REPORT.md, INTRADAY_REPORT.md, *_results.json, *_run.txt)
+reports/       research output (RESEARCH_REPORT.md, GROWTH_REPORT.md, INTRADAY_REPORT.md, ROUND9_REPORT.md,
+               *_results.json, *_run.txt)
 state/, logs/  runtime state and decision logs (git-ignored)
 main.py        command-line entry point
 config/growth.json  growth-profile preset (compounding, higher risk and margin)
@@ -188,6 +191,14 @@ python main.py intraday
 ```
 
 The first run downloads about 134 MB of OANDA 5-minute bars from Hugging Face into `data/cache/intraday/` and caches the converted grids. Later runs take about 20 seconds. Add `--refresh` to fetch the latest month again.
+
+### Trend following and seasonality (round 9)
+
+Run the trend, breakout and seasonal families, the in-sample leverage choice under a 40% drawdown cap, and the combination test. It writes `reports/ROUND9_REPORT.md`:
+
+```bash
+python main.py round9
+```
 
 ### Configuration overrides
 
