@@ -66,8 +66,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2018-01-01")
     ap.add_argument("--end", default="2025-12-31")
+    ap.add_argument("--open-lockbox", action="store_true", help="final lockbox test only: allow 2026 dates")
     ap.add_argument("--out", default="data/cache/cm")
     a = ap.parse_args()
+    global LOCKBOX
+    if a.open_lockbox:
+        LOCKBOX = pd.Timestamp("2026-12-01")
     end = min(pd.Timestamp(a.end), LOCKBOX - pd.Timedelta(days=1))
     os.makedirs(a.out, exist_ok=True)
     days = pd.bdate_range(a.start, end)
