@@ -13,3 +13,4 @@ config/live.json
 !reports/preopen_fade/*.csv
 !reports/fo_study/*.csv
 !reports/nifty_hedged/*.csv
+!reports/search/*/*.csv
