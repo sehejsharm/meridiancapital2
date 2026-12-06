@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>TQQQ volatility-target rules: one page</title><style>
+@page { size: A4; margin: 10mm 11mm; }
+* { box-sizing: border-box; }
+body { font-family: Inter, system-ui, sans-serif; color:#191919; font-size: 8.1pt; line-height: 1.35; margin:0; }
+.head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2.5px solid #191919; padding-bottom:5pt; }
+h1 { font-size: 16pt; margin:0; }
+.meta { color:#5c5c5c; font-size:7.4pt; text-align:right; white-space:nowrap; padding-left:10pt; }
+.verdict { background:#f4f7fb; border-left:4px solid #1b64be; padding:5pt 8pt; margin:6pt 0; font-size:8.2pt; }
+.tiles { display:grid; grid-template-columns: repeat(5, 1fr); gap:6pt; margin: 6pt 0 4pt; }
+.tile { border:1px solid #e2e2e2; border-radius:6px; padding:4pt 6pt; }
+.lab { color:#5c5c5c; font-size:6.8pt; text-transform:uppercase; letter-spacing:.04em; }
+.val { font-size:14pt; font-weight:700; margin:1pt 0; white-space:nowrap; }
+.sub { color:#5c5c5c; font-size:6.6pt; }
+img { width:100%; display:block; }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+h2 { font-size:8.8pt; margin:6pt 0 3pt; text-transform:uppercase; letter-spacing:.04em; color:#1b64be; }
+ol { margin:0; padding-left: 13pt; } ol li { margin: 0 0 3.4pt; }
+ul { margin:0; padding-left: 12pt; } ul li { margin: 0 0 3pt; }
+.formula { font-family: 'JetBrains Mono', ui-monospace, monospace; background:#f6f6f6; border-radius:4px; padding:1pt 4pt; white-space:nowrap; }
+.box { border:1.5px solid #191919; border-radius:6px; padding:5pt 8pt; margin-top:5pt; }
+table { border-collapse:collapse; width:100%; font-variant-numeric: tabular-nums; }
+th { text-align:left; color:#5c5c5c; font-weight:600; border-bottom:1.3px solid #191919; padding:1.6pt 4pt; font-size:7pt; }
+td { border-bottom:1px solid #ececec; padding:1.6pt 4pt; font-size:7.7pt; }
+td:not(:first-child):not(:nth-child(4)), th:not(:first-child):not(:nth-child(4)) { text-align:right; white-space:nowrap; }
+.yt td:nth-child(4), .yt th:nth-child(4) { padding-left:12pt; }
+.yt td:nth-child(4) { text-align:left; }
+.pt td:nth-child(4), .pt th:nth-child(4) { text-align:right; }
+.neg { color:#c0392b; }
+.foot { color:#7a7a7a; font-size:6.4pt; margin-top:5pt; border-top:1px solid #e2e2e2; padding-top:3pt; }
+</style></head><body>
+<div class='head'><div><h1>TQQQ 30% volatility target: trading rules</h1>
+<div style='color:#5c5c5c;margin-top:2pt'>Weekly · US-listed ETFs via LRS · Rs 50,000 · backtest Mar 2010 – Nov 2026 in INR, after 0.15% per trade, before Indian tax and remittance costs</div></div>
+<div class='meta'>Prepared<br><b>6 Dec 2026</b><br>signal: Fri 4 Dec close</div></div>
+<div class='verdict'><b>What to expect:</b> about 25–30% a year with drawdowns of 30–35%, flat years, and one bad year in every five to ten (2022: −30%).
+It is <b>not</b> a 50%-a-year strategy: 2023–25 made 52% a year, but the rules earned 28% a year over 2010–22 and +13.6% in 2026, which no search agent saw.<br>Buy-and-hold TQQQ made more over the full period (Rs 50k → Rs 199L) but fell 80% in 2022; the rule gives up return for a drawdown you can sit through.</div>
+<div class='tiles'><div class='tile'><div class='lab'>Long-run return</div><div class='val'>31%/yr</div><div class='sub'>Mar 2010 – Nov 2026, INR</div></div><div class='tile'><div class='lab'>Design period</div><div class='val'>28%/yr</div><div class='sub'>2010–22, rules chosen here</div></div><div class='tile'><div class='lab'>Worst drawdown</div><div class='val'>−36%</div><div class='sub'>Dec 2022 · buy-and-hold TQQQ −80%</div></div><div class='tile'><div class='lab'>2026 (never seen)</div><div class='val'>+13.6%</div><div class='sub'>Jan–Nov · drawdown −29% · PF 1.24</div></div><div class='tile'><div class='lab'>This week's target</div><div class='val'>24.5%</div><div class='sub'>TQQQ · 75.5% BIL · from Fri 4 Dec</div></div></div>
+<div class='grid2'>
+<div>
+<h2>Hold</h2>
+<ul><li><b>TQQQ</b>, ProShares UltraPro QQQ: 3× the Nasdaq-100's daily return.</li>
+<li><b>BIL</b>, SPDR 1–3 Month T-Bill ETF, for the rest of the money. If your broker charges per order, hold cash instead of BIL.</li></ul>
+<h2>Rules, once a week</h2>
+<ol>
+<li><b>When:</b> after Friday's US close (Saturday morning IST). If Friday is a US holiday, use that week's last trading day.</li>
+<li><b>Volatility:</b> take TQQQ's last <b>20 daily close-to-close returns</b>, Friday's included. Then <span class='formula'>vol = STDEV.S(returns) × √252</span>, where √252 ≈ 15.87.</li>
+<li><b>Target TQQQ share:</b> <span class='formula'>w = min(100%, 30% ÷ vol)</span>. Put the rest in BIL. Never short, never borrow.<br>
+<span style='color:#5c5c5c'>Example: vol 60% gives w = 50%. Vol 25% gives w = 100% (the cap).</span></li>
+<li><b>Band:</b> work out your current TQQQ share = TQQQ ÷ (TQQQ + BIL + cash). If it is within <b>5 percentage points</b> of w, do nothing this week. Otherwise trade back to exactly w.</li>
+<li><b>Execute at Monday's US close:</b> about 2:30 am IST in winter, 1:30 am IST in summer. Use a market-on-close order, or a market order in the last 15–30 minutes. Buy or sell TQQQ, and do the opposite in BIL.</li>
+<li><b>Nothing else:</b> no stop-loss, no profit target, no overrides. Cutting the position when volatility is high is the risk control.</li>
+</ol>
+<div class='box'><b>This week:</b> 20-day vol is 122.5%, so w = <b>24.5%</b>. On Rs 50,000 (about $540 at 92.96 INR/USD), buy about <b>$132 of TQQQ (2.68 shares)</b> and <b>about $405 of BIL</b> at Monday 7 Dec's close.
+Script for later weeks: <span class='formula'>python -m research_loop.tqqq_signal</span></div>
+<h2>Before you start</h2>
+<ul>
+<li><b>Platform:</b> an LRS-funded US brokerage account that allows <b>leveraged ETFs</b> and <b>fractional shares</b>. One TQQQ share is about 9% of the account.</li>
+<li><b>Fees:</b> avoid per-order fees. At $1 an order, the 2010–22 return falls from 29% to 24% a year.</li>
+<li><b>Moving money:</b> bank fees and the forex markup cost about 1–2% for the round trip. No TCS below Rs 10 lakh a year.</li>
+<li><b>Tax:</b> gains on US ETFs held under 24 months are taxed at your slab rate. Declare the holdings in Schedule FA. Check with a CA.</li>
+<li><b>Wipe-out risk:</b> TQQQ resets daily, so a 33%+ one-day Nasdaq-100 fall would wipe it out. The volatility rule shrinks your exposure but cannot prevent that.</li>
+</ul>
+</div>
+<div>
+<img src='tqqq_onepager_chart.png'>
+<h2>By period (INR)</h2>
+<table class='pt'><tr><th>Period</th><th>Rule /yr</th><th>Max DD</th><th>Buy &amp; hold TQQQ /yr</th><th>Max DD</th></tr><tr><td>design 2010–22</td><td><b>28%</b></td><td>−36%</td><td>37%</td><td>−80%</td></tr><tr><td>validation 2023–25</td><td><b>52%</b></td><td>−30%</td><td>90%</td><td>−57%</td></tr><tr><td>2026 to 30 Nov (unseen)</td><td><b>14%</b></td><td>−29%</td><td>0%</td><td>−54%</td></tr></table>
+<h2>Year by year (INR)</h2>
+<table class='yt'><tr><th>Year</th><th>Rule</th><th>TQQQ</th><th>Year</th><th>Rule</th><th>TQQQ</th></tr><tr><td>2010 (Mar–)</td><td><b>18%</b></td><td>39%</td><td>2019</td><td><b>55%</b></td><td>138%</td></tr><tr><td>2011</td><td><b>19%</b></td><td>9%</td><td>2020</td><td><b>44%</b></td><td>115%</td></tr><tr><td>2012</td><td><b>41%</b></td><td>57%</td><td>2021</td><td><b>40%</b></td><td>86%</td></tr><tr><td>2013</td><td><b>113%</b></td><td>171%</td><td>2022</td><td class='neg'><b>−30%</b></td><td>−77%</td></tr><tr><td>2014</td><td><b>30%</b></td><td>61%</td><td>2023</td><td><b>90%</b></td><td>196%</td></tr><tr><td>2015</td><td><b>4%</b></td><td>23%</td><td>2024</td><td><b>45%</b></td><td>65%</td></tr><tr><td>2016</td><td class='neg'><b>−2%</b></td><td>14%</td><td>2025</td><td><b>26%</b></td><td>41%</td></tr><tr><td>2017</td><td><b>89%</b></td><td>106%</td><td>2026 (–Nov)</td><td><b>14%</b></td><td>0%</td></tr><tr><td>2018</td><td><b>2%</b></td><td>−12%</td><td></td><td></td><td></td></tr></table>
+<div style='color:#5c5c5c;margin-top:3pt;font-size:6.8pt'>About 24 rebalances a year with the 5-point band, 46 without. The band was tested on all three periods and cost no return (2010–22: 28.8% vs 28.7%; 2023–25: 55.2% vs 52.7%; 2026: 13.7% vs 13.1%).</div>
+</div></div>
+<div class='foot'>Backtest: adjusted daily closes (Yahoo). Signal at Friday's close, traded at the next trading day's close; returns in INR via USDINR; 0.10% cost plus 0.05% slippage per side.
+The rule was chosen from 588 global-ETF configurations on 2010–22 data, then checked on 2023–25 and run once on Jan–Nov 2026. Past results are not a forecast. Research only, not investment advice.</div>
+</body></html>
