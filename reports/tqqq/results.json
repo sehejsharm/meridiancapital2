@@ -1,0 +1,526 @@
+{
+ "rule": "Weekly: TQQQ weight = min(1, 30% / 20-day annualised vol of TQQQ); rest BIL. Next-close fill. 0.15% cost on turnover. INR via USDINR.",
+ "periods": {
+  "Full 2010-03 to 2026-12": {
+   "start": "2010-03-12",
+   "end": "2026-12-04",
+   "years": 16.73,
+   "total_return": 102.05620811594405,
+   "cagr": 0.3192283327507739,
+   "final_rs_50k": 5152810.405797202,
+   "ann_vol": 0.33993647162196117,
+   "sharpe": 0.9877194824158906,
+   "sortino": 1.3160684992231808,
+   "max_dd": -0.36282563471162843,
+   "max_dd_peak": "2021-11-19",
+   "max_dd_trough": "2022-12-28",
+   "max_dd_recovered": "2023-06-05",
+   "longest_underwater_days": 384,
+   "calmar": 0.8798395212744397,
+   "pf_weekly": 1.4489644587980346,
+   "pf_monthly": 2.149041670788328,
+   "win_weeks": 0.5789473684210527,
+   "win_months": 0.6188118811881188,
+   "avg_win_week": 0.034800448094259674,
+   "avg_loss_week": -0.03302400955320931,
+   "best_day": 0.10114689281918032,
+   "worst_day": -0.10999761021365928,
+   "best_month": 0.26805915583620377,
+   "worst_month": -0.20093012129939736,
+   "best_year": 1.130670504844065,
+   "worst_year": -0.29798901727754834,
+   "var95_day": -0.03500291199397383,
+   "rolling_12m_min": -0.3297046418981494,
+   "rolling_12m_median": 0.3873216242044035,
+   "rolling_12m_max": 1.1866605131925376,
+   "pct_12m_windows_negative": 0.1338721899469563,
+   "avg_tqqq_weight": 0.6429434601058763,
+   "pct_days_full_100": 0.133729216152019,
+   "turnover_per_year": 6.873908702040335,
+   "cost_drag_per_year": 0.010310863053060504,
+   "rebalances_per_year": 45.663721158566524
+  },
+  "Design 2010-2022": {
+   "start": "2010-03-12",
+   "end": "2022-12-30",
+   "years": 12.8,
+   "total_return": 25.338336510327167,
+   "cagr": 0.2911136614126617,
+   "final_rs_50k": 1316916.8255163583,
+   "ann_vol": 0.342313600859977,
+   "sharpe": 0.9193861248651461,
+   "sortino": 1.2182532144240452,
+   "max_dd": -0.36282563471162843,
+   "max_dd_peak": "2021-11-19",
+   "max_dd_trough": "2022-12-28",
+   "max_dd_recovered": "not yet",
+   "longest_underwater_days": 381,
+   "calmar": 0.8023514150096838,
+   "pf_weekly": 1.416716224499778,
+   "pf_monthly": 2.047963317734063,
+   "win_weeks": 0.57847533632287,
+   "win_months": 0.6233766233766234,
+   "avg_win_week": 0.03417048242605774,
+   "avg_loss_week": -0.033100160485395956,
+   "best_day": 0.08429415395578088,
+   "worst_day": -0.10999761021365928,
+   "best_month": 0.26805915583620377,
+   "worst_month": -0.20093012129939736,
+   "best_year": 1.130670504844065,
+   "worst_year": -0.29798901727754834,
+   "var95_day": -0.03584146839583502,
+   "rolling_12m_min": -0.3297046418981494,
+   "rolling_12m_median": 0.37192670258503435,
+   "rolling_12m_max": 1.1866605131925376,
+   "pct_12m_windows_negative": 0.15568258238063215,
+   "avg_tqqq_weight": 0.6607391276101925,
+   "pct_days_full_100": 0.16372093023255813,
+   "turnover_per_year": 7.002033343381962,
+   "cost_drag_per_year": 0.010503050015072943,
+   "rebalances_per_year": 44.52363130881095
+  },
+  "Validation 2023-2025": {
+   "start": "2023-01-03",
+   "end": "2025-12-31",
+   "years": 2.99,
+   "total_return": 2.488928534303421,
+   "cagr": 0.5182821899707455,
+   "final_rs_50k": 174446.42671517105,
+   "ann_vol": 0.3223291080576357,
+   "sharpe": 1.4618321074137286,
+   "sortino": 1.9820498477513036,
+   "max_dd": -0.30798700792752043,
+   "max_dd_peak": "2025-02-19",
+   "max_dd_trough": "2025-04-08",
+   "max_dd_recovered": "2025-08-08",
+   "longest_underwater_days": 117,
+   "calmar": 1.6828053672079393,
+   "pf_weekly": 1.6836676418423462,
+   "pf_monthly": 3.346708755785721,
+   "win_weeks": 0.5923566878980892,
+   "win_months": 0.6666666666666666,
+   "avg_win_week": 0.0370367328688097,
+   "avg_loss_week": -0.031965336336272326,
+   "best_day": 0.10114689281918032,
+   "worst_day": -0.10404381300714138,
+   "best_month": 0.1622118421233132,
+   "worst_month": -0.13698631024104246,
+   "best_year": 0.8979539694709411,
+   "worst_year": 0.2641452541299476,
+   "var95_day": -0.03287644881294465,
+   "rolling_12m_min": -0.04326848786143245,
+   "rolling_12m_median": 0.42953966571430247,
+   "rolling_12m_max": 0.9878095641483327,
+   "pct_12m_windows_negative": 0.013972055888223553,
+   "avg_tqqq_weight": 0.5997941616896293,
+   "pct_days_full_100": 0.04654255319148936,
+   "turnover_per_year": 6.478198621146844,
+   "cost_drag_per_year": 0.009717297931720267,
+   "rebalances_per_year": 49.7916285452882
+  },
+  "Lockbox 2026 (unseen)": {
+   "start": "2026-01-02",
+   "end": "2026-12-04",
+   "years": 0.92,
+   "total_return": 0.12148570725250996,
+   "cagr": 0.13273538192775503,
+   "final_rs_50k": 56074.285362625495,
+   "ann_vol": 0.36251505849042803,
+   "sharpe": 0.5239394754453855,
+   "sortino": 0.7229251756271002,
+   "max_dd": -0.2850108793288112,
+   "max_dd_peak": "2026-10-06",
+   "max_dd_trough": "2026-11-20",
+   "max_dd_recovered": "not yet",
+   "longest_underwater_days": 75,
+   "calmar": 0.46572040421874894,
+   "pf_weekly": 1.216986042363405,
+   "pf_monthly": 1.4102499611376156,
+   "win_weeks": 0.5306122448979592,
+   "win_months": 0.4166666666666667,
+   "avg_win_week": 0.036178226154297895,
+   "avg_loss_week": -0.03360525412311151,
+   "best_day": 0.0708524035817053,
+   "worst_day": -0.0925402739827138,
+   "best_month": 0.23416517989069363,
+   "worst_month": -0.13063889733258272,
+   "best_year": 0.12148570725250996,
+   "worst_year": 0.12148570725250996,
+   "var95_day": -0.0368487874711354,
+   "rolling_12m_min": NaN,
+   "rolling_12m_median": NaN,
+   "rolling_12m_max": NaN,
+   "pct_12m_windows_negative": NaN,
+   "avg_tqqq_weight": 0.5358930082071574,
+   "pct_days_full_100": 0.0,
+   "turnover_per_year": 6.500824617859925,
+   "cost_drag_per_year": 0.009751236926789888,
+   "rebalances_per_year": 48.917410714285715
+  }
+ },
+ "benchmarks": {
+  "Full 2010-03 to 2026-12": {
+   "QQQ buy & hold (INR)": {
+    "total_return": 31.38852899328875,
+    "cagr": 0.23104797658020604,
+    "ann_vol": 0.22268114074203474,
+    "sharpe": 1.0466469141094374,
+    "max_dd": -0.3034291542197297
+   },
+   "TQQQ buy & hold (INR)": {
+    "total_return": 384.7001673110286,
+    "cagr": 0.4275070455693257,
+    "ann_vol": 0.6227239825935087,
+    "sharpe": 0.8873409081561138,
+    "max_dd": -0.7953301628540053
+   },
+   "NIFTY 50 index (price)": {
+    "total_return": 4.006214376341841,
+    "cagr": 0.10105539122080542,
+    "ann_vol": 0.161780202414405,
+    "sharpe": 0.6773107244749798,
+    "max_dd": -0.38439852452742074
+   }
+  },
+  "Design 2010-2022": {
+   "QQQ buy & hold (INR)": {
+    "total_return": 10.58485697112472,
+    "cagr": 0.2108831588120479,
+    "ann_vol": 0.22427231710469842,
+    "sharpe": 0.9661502113549125,
+    "max_dd": -0.3034291542197297
+   },
+   "TQQQ buy & hold (INR)": {
+    "total_return": 56.98924830216903,
+    "cagr": 0.37321314707012987,
+    "ann_vol": 0.6215922013290652,
+    "sharpe": 0.8258999540860793,
+    "max_dd": -0.7953301628540053
+   },
+   "NIFTY 50 index (price)": {
+    "total_return": 2.5269609081076654,
+    "cagr": 0.1034644821896864,
+    "ann_vol": 0.17101394502733813,
+    "sharpe": 0.6619704639217941,
+    "max_dd": -0.38439852452742074
+   }
+  },
+  "Validation 2023-2025": {
+   "QQQ buy & hold (INR)": {
+    "total_return": 1.5452098347300023,
+    "cagr": 0.36641136605856617,
+    "ann_vol": 0.20395888772606216,
+    "sharpe": 1.6371105659062144,
+    "max_dd": -0.23532906629972927
+   },
+   "TQQQ buy & hold (INR)": {
+    "total_return": 5.868239751923308,
+    "cagr": 0.9039271182913837,
+    "ann_vol": 0.5956690241617872,
+    "sharpe": 1.3798779196355233,
+    "max_dd": -0.5743394537174256
+   },
+   "NIFTY 50 index (price)": {
+    "total_return": 0.44320163056528394,
+    "cagr": 0.1304272719220929,
+    "ann_vol": 0.11860902486553812,
+    "sharpe": 1.0960935684753372,
+    "max_dd": -0.15766678303740844
+   }
+  },
+  "Lockbox 2026 (unseen)": {
+   "QQQ buy & hold (INR)": {
+    "total_return": 0.09844155661277831,
+    "cagr": 0.10745664785051945,
+    "ann_vol": 0.256522222058855,
+    "sharpe": 0.5241429368205555,
+    "max_dd": -0.22438754694476004
+   },
+   "TQQQ buy & hold (INR)": {
+    "total_return": -0.031595271601609576,
+    "cagr": -0.03429805802083674,
+    "ann_vol": 0.718303460201435,
+    "sharpe": 0.3141558588781484,
+    "max_dd": -0.5368302252370877
+   },
+   "NIFTY 50 index (price)": {
+    "total_return": -0.016483192440326144,
+    "cagr": -0.017905192676601844,
+    "ann_vol": 0.15106027738753153,
+    "sharpe": -0.04381547055659462,
+    "max_dd": -0.15560104443414802
+   }
+  }
+ },
+ "sensitivity": [
+  {
+   "case": "vol target 20%",
+   "cagr": 0.24797135925299263,
+   "max_dd": -0.2611938009554181,
+   "sharpe": 1.04048261711399,
+   "pf_weekly": 1.4980600721505446
+  },
+  {
+   "case": "vol target 25%",
+   "cagr": 0.2874022074375773,
+   "max_dd": -0.30930017248419184,
+   "sharpe": 1.012771636594046,
+   "pf_weekly": 1.4709872512156794
+  },
+  {
+   "case": "vol target 30%",
+   "cagr": 0.3192283327507739,
+   "max_dd": -0.36282563471162843,
+   "sharpe": 0.9877194824158906,
+   "pf_weekly": 1.4489644587980346
+  },
+  {
+   "case": "vol target 35%",
+   "cagr": 0.3429526862342429,
+   "max_dd": -0.42640777850638956,
+   "sharpe": 0.9652087105164175,
+   "pf_weekly": 1.4316156567664347
+  },
+  {
+   "case": "vol target 40%",
+   "cagr": 0.36820182649619926,
+   "max_dd": -0.48300114920913984,
+   "sharpe": 0.9616409560893525,
+   "pf_weekly": 1.425845222756775
+  },
+  {
+   "case": "vol lookback 10 days",
+   "cagr": 0.3242216178275632,
+   "max_dd": -0.38894694662818674,
+   "sharpe": 0.9872900762252493,
+   "pf_weekly": 1.4462349914347294
+  },
+  {
+   "case": "vol lookback 40 days",
+   "cagr": 0.29410913632277835,
+   "max_dd": -0.3740582952388415,
+   "sharpe": 0.9333896409232564,
+   "pf_weekly": 1.424477371886392
+  },
+  {
+   "case": "vol lookback 60 days",
+   "cagr": 0.27940366467375854,
+   "max_dd": -0.411697064487188,
+   "sharpe": 0.9028733412677701,
+   "pf_weekly": 1.4134093887139034
+  },
+  {
+   "case": "daily rebalance",
+   "cagr": 0.32322656932320615,
+   "max_dd": -0.36128355506570387,
+   "sharpe": 1.0088974308892777,
+   "pf_weekly": 1.452431171463798
+  },
+  {
+   "case": "monthly rebalance",
+   "cagr": 0.33242149598084847,
+   "max_dd": -0.3796063953994281,
+   "sharpe": 0.9797558524652844,
+   "pf_weekly": 1.456001777478119
+  },
+  {
+   "case": "cost 0.00% per unit turnover",
+   "cagr": 0.33290316342263404,
+   "max_dd": -0.35899490945799895,
+   "sharpe": 1.0182019156645905,
+   "pf_weekly": 1.4660189799134224
+  },
+  {
+   "case": "cost 0.30% per unit turnover",
+   "cagr": 0.3056871440196769,
+   "max_dd": -0.3666343478396372,
+   "sharpe": 0.9572058917100733,
+   "pf_weekly": 1.432057603708512
+  },
+  {
+   "case": "cost 0.50% per unit turnover",
+   "cagr": 0.2878379605980008,
+   "max_dd": -0.3716786010988117,
+   "sharpe": 0.9164790731458263,
+   "pf_weekly": 1.409824973689227
+  }
+ ],
+ "broker_account": [
+  {
+   "case": "band 0%, TQQQ + BIL",
+   "orders": 1526,
+   "orders_per_year": 91.26794258373207,
+   "commissions_usd": 759.7607107573111,
+   "final_rs": 4537680.3446104275,
+   "cagr": 0.30941577389226005,
+   "max_dd": -0.36801259107940987,
+   "sharpe": 0.9681277051677425,
+   "pf_weekly": 1.436678836301004
+  },
+  {
+   "case": "band 5%, TQQQ + idle cash",
+   "orders": 414,
+   "orders_per_year": 24.760765550239235,
+   "commissions_usd": 386.5175141968358,
+   "final_rs": 4880945.603247783,
+   "cagr": 0.3151382068867281,
+   "max_dd": -0.37692039118651344,
+   "sharpe": 0.9795128963847619,
+   "pf_weekly": 1.4429004833135324
+  },
+  {
+   "case": "band 10%, TQQQ + idle cash",
+   "orders": 243,
+   "orders_per_year": 14.533492822966508,
+   "commissions_usd": 310.964069927035,
+   "final_rs": 4336584.577863826,
+   "cagr": 0.305871272222632,
+   "max_dd": -0.41486715958271836,
+   "sharpe": 0.9526807166429532,
+   "pf_weekly": 1.4288854341429762
+  }
+ ],
+ "yearly": {
+  "2010": {
+   "Strategy": 0.31795645831793173,
+   "QQQ buy & hold (INR)": 0.14449411441526272,
+   "TQQQ buy & hold (INR)": 0.38591022616523274,
+   "NIFTY 50 index (price)": 0.1950169705654896,
+   "Avg TQQQ weight": 0.6253870876749903,
+   "Strategy max DD": -0.20638607190873037
+  },
+  "2011": {
+   "Strategy": 0.18596764201039906,
+   "QQQ buy & hold (INR)": 0.22388283678669207,
+   "TQQQ buy & hold (INR)": 0.08759496731587824,
+   "NIFTY 50 index (price)": -0.2461814647179894,
+   "Avg TQQQ weight": 0.5621928973749895,
+   "Strategy max DD": -0.26928220957457394
+  },
+  "2012": {
+   "Strategy": 0.41253230433370147,
+   "QQQ buy & hold (INR)": 0.22019107785442915,
+   "TQQQ buy & hold (INR)": 0.5732394146207673,
+   "NIFTY 50 index (price)": 0.2769717248156016,
+   "Avg TQQQ weight": 0.7097144748590106,
+   "Strategy max DD": -0.24724075283123648
+  },
+  "2013": {
+   "Strategy": 1.130670504844065,
+   "QQQ buy & hold (INR)": 0.5416980849135167,
+   "TQQQ buy & hold (INR)": 1.7050083490857557,
+   "NIFTY 50 index (price)": 0.06755175962251148,
+   "Avg TQQQ weight": 0.8289288328838142,
+   "Strategy max DD": -0.12033397069313223
+  },
+  "2014": {
+   "Strategy": 0.2969187452424775,
+   "QQQ buy & hold (INR)": 0.22264155389017493,
+   "TQQQ buy & hold (INR)": 0.6115406777992995,
+   "NIFTY 50 index (price)": 0.3138801071244459,
+   "Avg TQQQ weight": 0.7989721927449646,
+   "Strategy max DD": -0.19905587891139798
+  },
+  "2015": {
+   "Strategy": 0.04262483310705245,
+   "QQQ buy & hold (INR)": 0.14749021702925846,
+   "TQQQ buy & hold (INR)": 0.22922360459324187,
+   "NIFTY 50 index (price)": -0.04060874952912119,
+   "Avg TQQQ weight": 0.6588001495410197,
+   "Strategy max DD": -0.2821544681178395
+  },
+  "2016": {
+   "Strategy": -0.016113735844026533,
+   "QQQ buy & hold (INR)": 0.09479814497665506,
+   "TQQQ buy & hold (INR)": 0.1385769282097573,
+   "NIFTY 50 index (price)": 0.030133294416748724,
+   "Avg TQQQ weight": 0.7067730978390552,
+   "Strategy max DD": -0.17417589913935505
+  },
+  "2017": {
+   "Strategy": 0.8919186898689684,
+   "QQQ buy & hold (INR)": 0.2510401680998442,
+   "TQQQ buy & hold (INR)": 1.0563606232167073,
+   "NIFTY 50 index (price)": 0.28645953316403383,
+   "Avg TQQQ weight": 0.9094732932441485,
+   "Strategy max DD": -0.12117422420496748
+  },
+  "2018": {
+   "Strategy": 0.015049563410950872,
+   "QQQ buy & hold (INR)": 0.09010444797385841,
+   "TQQQ buy & hold (INR)": -0.12450050722468975,
+   "NIFTY 50 index (price)": 0.031512587313302864,
+   "Avg TQQQ weight": 0.6322730881911633,
+   "Strategy max DD": -0.3550733022971019
+  },
+  "2019": {
+   "Strategy": 0.5506110223666041,
+   "QQQ buy & hold (INR)": 0.4172100869252131,
+   "TQQQ buy & hold (INR)": 1.384772024720701,
+   "NIFTY 50 index (price)": 0.1202204283621755,
+   "Avg TQQQ weight": 0.6889988530746229,
+   "Strategy max DD": -0.24913988802759945
+  },
+  "2020": {
+   "Strategy": 0.43663739723292805,
+   "QQQ buy & hold (INR)": 0.5219994116640434,
+   "TQQQ buy & hold (INR)": 1.1542176055836237,
+   "NIFTY 50 index (price)": 0.14901649557525554,
+   "Avg TQQQ weight": 0.45241947719142916,
+   "Strategy max DD": -0.29111919212738946
+  },
+  "2021": {
+   "Strategy": 0.4012975742050535,
+   "QQQ buy & hold (INR)": 0.29679843315379495,
+   "TQQQ buy & hold (INR)": 0.8622689359518643,
+   "NIFTY 50 index (price)": 0.24119303958731875,
+   "Avg TQQQ weight": 0.6820351871495111,
+   "Strategy max DD": -0.18103208579367047
+  },
+  "2022": {
+   "Strategy": -0.29798901727754834,
+   "QQQ buy & hold (INR)": -0.24964404880611912,
+   "TQQQ buy & hold (INR)": -0.7672909874071943,
+   "NIFTY 50 index (price)": 0.04328960480003352,
+   "Avg TQQQ weight": 0.32781490164079624,
+   "Strategy max DD": -0.3252232290500434
+  },
+  "2023": {
+   "Strategy": 0.8979539694709411,
+   "QQQ buy & hold (INR)": 0.5385905340562362,
+   "TQQQ buy & hold (INR)": 1.9613045071021262,
+   "NIFTY 50 index (price)": 0.2002783413093141,
+   "Avg TQQQ weight": 0.5754113664423022,
+   "Strategy max DD": -0.19749905969419956
+  },
+  "2024": {
+   "Strategy": 0.45415070996985163,
+   "QQQ buy & hold (INR)": 0.30895114746379826,
+   "TQQQ buy & hold (INR)": 0.6496864463569358,
+   "NIFTY 50 index (price)": 0.08804772615806167,
+   "Avg TQQQ weight": 0.6304712399291599,
+   "Strategy max DD": -0.23216528206348097
+  },
+  "2025": {
+   "Strategy": 0.2641452541299476,
+   "QQQ buy & hold (INR)": 0.26379635469811213,
+   "TQQQ buy & hold (INR)": 0.4059211778210743,
+   "NIFTY 50 index (price)": 0.10508859224964895,
+   "Avg TQQQ weight": 0.5932544620715093,
+   "Strategy max DD": -0.307987007927521
+  },
+  "2026": {
+   "Strategy": 0.12148570725250996,
+   "QQQ buy & hold (INR)": 0.09844155661277831,
+   "TQQQ buy & hold (INR)": -0.031595271601609576,
+   "NIFTY 50 index (price)": -0.016483192440326144,
+   "Avg TQQQ weight": 0.5358930082071575,
+   "Strategy max DD": -0.2850108793288112
+  }
+ },
+ "latest": {
+  "date": "2026-12-04",
+  "tqqq_weight_target": 0.24495634864928068,
+  "tqqq_20d_vol": 1.2247080006467959
+ }
+}
