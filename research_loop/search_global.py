@@ -167,7 +167,7 @@ def fam_trend_rot(A, lev, ma, look):
     """3x equity when underlying > MA; otherwise the better of TMF/UGL/BIL by `look`-day momentum (BIL if both < 0)."""
     u = A[UNDER[lev]]
     on = (u > u.rolling(ma).mean())
-    mom = A[["TMF", "UGL"]].pct_change(look)
+    mom = A[["TMF", "UGL"]].pct_change(look).fillna(-1.0)
     W = pd.DataFrame(0.0, index=A.index, columns=[lev, "TMF", "UGL", "BIL"])
     best = mom.idxmax(axis=1)
     bestv = mom.max(axis=1)
