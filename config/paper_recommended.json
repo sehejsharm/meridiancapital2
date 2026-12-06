@@ -1,0 +1,2 @@
+{"risk": {"compound": true, "risk_per_trade": 0.10, "max_margin_util": 0.60, "max_open_positions": 4,
+          "max_total_lots": 5000, "daily_loss_limit": 0.20, "max_drawdown_halt": 0.40}}

@@ -182,6 +182,12 @@ The growth preset (`config/growth.json`) sets:
 
 Edit the file to choose your own point on the frontier. Expect drawdowns of 35–60% at these settings.
 
+**Recommended paper-trading setup** (`config/paper_recommended.json`): the same K(10,3,3) strategy at 10% risk per trade, a 60% margin cap and up to 4 positions. This is the leverage chosen in-sample under a 40% drawdown cap (round 9). Backtest: 8.4% a year with a 38% max drawdown in-sample, 10.4% a year with a 26% drawdown out-of-sample (PF 1.51, 132 trades). Kill switches: −20% in a day, −40% from peak.
+
+```bash
+python main.py --profile growth --config config/paper_recommended.json paper --state state/paper_k10.json
+```
+
 ### Intraday research (round 8)
 
 Run every intraday family through the IS grid, selection and one OOS run, then the cost breakdown and Sharpe check. It writes `reports/INTRADAY_REPORT.md`:
