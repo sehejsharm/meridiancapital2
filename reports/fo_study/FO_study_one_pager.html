@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>F&O and index options study: one-page summary</title><style>
+@page { size: A4; margin: 10mm 11mm; }
+* { box-sizing: border-box; }
+body { font-family: Inter, system-ui, sans-serif; color:#191919; font-size: 7.6pt; line-height: 1.32; margin:0; }
+.head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2.5px solid #191919; padding-bottom:5pt; }
+h1 { font-size: 15pt; margin:0; }
+.meta { color:#5c5c5c; font-size:7.4pt; text-align:right; white-space:nowrap; padding-left:10pt; }
+.verdict { background:#f4f7fb; border-left:4px solid #1b64be; padding:5pt 8pt; margin:6pt 0; font-size:8pt; }
+.tiles { display:grid; grid-template-columns: repeat(6, 1fr); gap:6pt; margin: 6pt 0 4pt; }
+.tile { border:1px solid #e2e2e2; border-radius:6px; padding:4pt 6pt; }
+.lab { color:#5c5c5c; font-size:6.8pt; text-transform:uppercase; letter-spacing:.04em; }
+.val { font-size:14pt; font-weight:700; margin:1pt 0; white-space:nowrap; }
+.sub { color:#5c5c5c; font-size:6.6pt; }
+img { width:100%; display:block; }
+.grid2 { display:grid; grid-template-columns: 1.05fr 1fr; gap: 10pt; }
+h2 { font-size:8.4pt; margin:5pt 0 2pt; text-transform:uppercase; letter-spacing:.04em; color:#1b64be; }
+table { border-collapse:collapse; width:100%; font-variant-numeric: tabular-nums; }
+th { text-align:left; color:#5c5c5c; font-weight:600; border-bottom:1.3px solid #191919; padding:1.6pt 4pt; font-size:7pt; }
+td { border-bottom:1px solid #ececec; padding:1.2pt 4pt; font-size:7.2pt; }
+td:not(:first-child), th:not(:first-child) { text-align:right; white-space:nowrap; }
+ul { margin:0; padding-left: 12pt; } li { margin: 0 0 2pt; }
+.foot { color:#7a7a7a; font-size:6.4pt; margin-top:4pt; border-top:1px solid #e2e2e2; padding-top:3pt; }
+</style></head><body>
+<div class='head'><div><h1>F&amp;O stocks and index options: can they make 80–100% a year at PF &gt; 1.3?</h1>
+<div style='color:#5c5c5c;margin-top:2pt'>NSE F&amp;O daily bhavcopies · NIFTY/BANKNIFTY options, stock and index futures · closing-price fills, full costs, margin modelled · Rs 50,000</div></div>
+<div class='meta'>Data<br><b>Jan 2019 – 30 Nov 2026</b><br>design 2019–22 · holdout 2023–26</div></div>
+<div class='verdict'><b>Verdict: no.</b> Nothing tested reached 80% a year with PF above 1.3 out of sample, at any leverage a broker allows. The best option strategy
+(BANKNIFTY weekly short strangle) made 29% a year at full margin with a -44% drawdown, and its edge disappeared when
+BANKNIFTY weekly expiries ended in Nov 2024. Strategies that looked like 90–250% a year in 2019–22 (iron condors) lost money in 2023–26. Rs 50,000 cannot
+margin a single naked option lot or a stock-futures contract.</div>
+<div class='tiles'><div class='tile'><div class='lab'>Configurations tested</div><div class='val'>360</div><div class='sub'>306 options · 54 futures</div></div><div class='tile'><div class='lab'>Met 80% + PF 1.3 on holdout</div><div class='val'>0</div><div class='sub'>of 21 family picks, 2023–26</div></div><div class='tile'><div class='lab'>Best options holdout</div><div class='val'>29%</div><div class='sub'>BANKNIFTY strangle · PF 1.42 · DD -44%</div></div><div class='tile'><div class='lab'>Since weekly expiry ended</div><div class='val'>PF 1.01</div><div class='sub'>Dec 2024 – Nov 2026 · 0%/yr on margin</div></div><div class='tile'><div class='lab'>Best futures holdout</div><div class='val'>23%</div><div class='sub'>stock momentum, 1× · 3×: 45%, DD -53%</div></div><div class='tile'><div class='lab'>Margin, 1 naked lot</div><div class='val'>Rs 2.0L</div><div class='sub'>NIFTY · BANKNIFTY Rs 2.3L · capital Rs 0.5L</div></div></div>
+<img src='charts/design_vs_holdout.png'>
+<div class='grid2'>
+<div><h2>Every family pick: design 2019–22 vs holdout 2023–26</h2>
+<table><tr><th>Strategy (options: return on margin, long straddles on premium; futures: CAGR 1×)</th><th>Design</th><th>PF</th><th>Holdout</th><th>PF</th></tr><tr><td>stock momentum long-only</td><td>16%</td><td>1.23</td><td><b>23%</b></td><td><b>1.37</b></td></tr><tr><td>NIFTY futures trend long-only</td><td>17%</td><td>1.51</td><td><b>9%</b></td><td><b>1.25</b></td></tr><tr><td>NIFTY futures trend long-short</td><td>16%</td><td>1.26</td><td><b>9%</b></td><td><b>1.11</b></td></tr><tr><td>NIFTY futures buy-and-hold</td><td>16%</td><td>1.24</td><td><b>8%</b></td><td><b>1.08</b></td></tr><tr><td>BANKNIFTY futures buy-and-hold</td><td>14%</td><td>1.17</td><td><b>8%</b></td><td><b>1.08</b></td></tr><tr><td>stock reversal</td><td>16%</td><td>1.25</td><td><b>5%</b></td><td><b>1.02</b></td></tr><tr><td>stock momentum long-short</td><td>-1%</td><td>0.82</td><td><b>3%</b></td><td><b>0.90</b></td></tr><tr><td>BANKNIFTY futures trend long-only</td><td>14%</td><td>1.30</td><td><b>1%</b></td><td><b>0.80</b></td></tr><tr><td>BANKNIFTY futures trend long-short</td><td>10%</td><td>1.12</td><td><b>-8%</b></td><td><b>0.73</b></td></tr><tr><td>BANKNIFTY short strangle</td><td>126%</td><td>1.78</td><td><b>33%</b></td><td><b>1.42</b></td></tr><tr><td>NIFTY short straddle</td><td>30%</td><td>1.17</td><td><b>28%</b></td><td><b>1.27</b></td></tr><tr><td>BANKNIFTY long straddle</td><td>62%</td><td>1.13</td><td><b>185%</b></td><td><b>1.19</b></td></tr><tr><td>NIFTY long straddle</td><td>-219%</td><td>0.75</td><td><b>232%</b></td><td><b>1.12</b></td></tr><tr><td>BANKNIFTY iron fly</td><td>113%</td><td>1.31</td><td><b>25%</b></td><td><b>1.06</b></td></tr><tr><td>NIFTY iron condor</td><td>91%</td><td>1.45</td><td><b>16%</b></td><td><b>1.05</b></td></tr><tr><td>NIFTY short strangle</td><td>41%</td><td>1.62</td><td><b>-1%</b></td><td><b>1.01</b></td></tr><tr><td>BANKNIFTY short straddle</td><td>96%</td><td>1.49</td><td><b>4%</b></td><td><b>1.01</b></td></tr><tr><td>BANKNIFTY iron condor</td><td>252%</td><td>1.82</td><td><b>-45%</b></td><td><b>0.94</b></td></tr><tr><td>NIFTY iron fly</td><td>42%</td><td>1.22</td><td><b>-177%</b></td><td><b>0.70</b></td></tr></table></div>
+<div><img src='charts/banknifty_strangle.png' style='margin-top:6pt'>
+<h2>What it means</h2><ul>
+<li><b>Overfitting is the main risk.</b> High design returns came from narrow condors whose one bad week wipes out months; they failed on holdout.</li>
+<li><b>Real edge = weekly short premium</b>, and it was largely regulated away (one weekly expiry per exchange from Nov 2024).</li>
+<li><b>Leverage does not help:</b> stock momentum at 3× gives 45% with a -53% drawdown; at 5× it gives 37%.</li>
+<li><b>Capital:</b> naked NIFTY/BANKNIFTY ≈ Rs 2.0–2.3 lakh margin per lot; stock futures ≈ Rs 6.5 lakh per contract.</li>
+<li><b>Realistic range:</b> about 15–30% a year with 25–45% drawdowns, needing Rs 2.5–5 lakh or more.</li>
+<li><b>Next step if pursued:</b> 1-minute options data to test intraday premium selling with real stops, then 1-lot paper trading.</li></ul></div></div>
+<div class='foot'>Options: one trade per expiry, strikes from the ATM straddle (expected move) on entry day, held to cash settlement or a close-only stop; margin 12% of
+notional for naked legs, wing width for spreads. Costs: Rs 20/order, date-aware STT incl. 0.125% exercise STT, exchange/SEBI/stamp, GST, slippage max(Rs 0.25–0.5, 1–1.5%)
+per leg. Futures: continuous near-month, next-close fills, rolls charged, 56 corporate-action days removed, 5.5% collateral yield added to CAGR. Backtests
+are not forecasts; research only, not investment advice. Full detail: FO_study_report.pdf.</div>
+</body></html>

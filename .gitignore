@@ -11,3 +11,4 @@ execution/state/
 config/live.json
 !reports/e3_minute/*.csv
 !reports/preopen_fade/*.csv
+!reports/fo_study/*.csv
