@@ -1,0 +1,374 @@
+{
+ "split": {
+  "is_start": "2010-01-04",
+  "is_end": "2020-02-28",
+  "oos_start": "2020-03-02",
+  "oos_end": "2026-12-04"
+ },
+ "n_portfolios": 5488,
+ "pick": {
+  "combo": [
+   [
+    "D_rsi_pullback_long",
+    "bullion"
+   ],
+   [
+    "F_bollinger_dip_long_v2",
+    "bullion"
+   ]
+  ],
+  "is_sharpe": 0.9111026796401507,
+  "is_cagr": 0.13354412755961564,
+  "is_dd": 0.23724262129989918,
+  "is_pf": 2.4678773198125157,
+  "n": 178,
+  "name": "D_rsi_pullback_long[bullion] + F_bollinger_dip_long_v2[bullion]"
+ },
+ "leverage_rows": [
+  {
+   "risk": 0.05,
+   "margin": 0.6,
+   "cagr": 0.06801560489478264,
+   "max_drawdown": 0.07671609340863855,
+   "sharpe": 1.053847623160201,
+   "final_equity": 97501.23851175093,
+   "profit_factor": 3.2049687358133956,
+   "trades": 156
+  },
+  {
+   "risk": 0.1,
+   "margin": 0.6,
+   "cagr": 0.13283475387076615,
+   "max_drawdown": 0.23679297485137868,
+   "sharpe": 0.9084696350823613,
+   "final_equity": 177303.77977173834,
+   "profit_factor": 2.4678773198125157,
+   "trades": 178
+  },
+  {
+   "risk": 0.15,
+   "margin": 0.6,
+   "cagr": 0.20546953896997966,
+   "max_drawdown": 0.3482614412201846,
+   "sharpe": 0.9201596168019385,
+   "final_equity": 333151.64830358676,
+   "profit_factor": 2.4346225305886713,
+   "trades": 182
+  },
+  {
+   "risk": 0.2,
+   "margin": 0.6,
+   "cagr": 0.27418677906014843,
+   "max_drawdown": 0.36761311129834695,
+   "sharpe": 0.9793070221532497,
+   "final_equity": 584794.2335472448,
+   "profit_factor": 2.5235301526294798,
+   "trades": 180
+  },
+  {
+   "risk": 0.3,
+   "margin": 0.6,
+   "cagr": 0.3351301724124345,
+   "max_drawdown": 0.42633405441331396,
+   "sharpe": 0.9811929256750168,
+   "final_equity": 939584.5091461568,
+   "profit_factor": 2.197771157467375,
+   "trades": 157
+  },
+  {
+   "risk": 0.5,
+   "margin": 0.6,
+   "cagr": 0.30930727483181863,
+   "max_drawdown": 0.6006351885855185,
+   "sharpe": 0.8462896445377717,
+   "final_equity": 770637.1188445705,
+   "profit_factor": 1.9079795710933602,
+   "trades": 148
+  },
+  {
+   "risk": 0.05,
+   "margin": 0.9,
+   "cagr": 0.06801560489478264,
+   "max_drawdown": 0.07671609340863855,
+   "sharpe": 1.053847623160201,
+   "final_equity": 97501.23851175093,
+   "profit_factor": 3.2049687358133956,
+   "trades": 156
+  },
+  {
+   "risk": 0.1,
+   "margin": 0.9,
+   "cagr": 0.13379403900352504,
+   "max_drawdown": 0.23679297485137868,
+   "sharpe": 0.9119132931165856,
+   "final_equity": 178833.50868961294,
+   "profit_factor": 2.487663387305562,
+   "trades": 178
+  },
+  {
+   "risk": 0.15,
+   "margin": 0.9,
+   "cagr": 0.2128265158821241,
+   "max_drawdown": 0.35906804131799297,
+   "sharpe": 0.9279377640725257,
+   "final_equity": 354373.0442418877,
+   "profit_factor": 2.536435380889011,
+   "trades": 182
+  },
+  {
+   "risk": 0.2,
+   "margin": 0.9,
+   "cagr": 0.27612521374190413,
+   "max_drawdown": 0.4852530860246919,
+   "sharpe": 0.9121020459322688,
+   "final_equity": 593886.6206621189,
+   "profit_factor": 2.4465010469946646,
+   "trades": 182
+  },
+  {
+   "risk": 0.3,
+   "margin": 0.9,
+   "cagr": 0.4038304994574795,
+   "max_drawdown": 0.523784483283478,
+   "sharpe": 0.9762292204620422,
+   "final_equity": 1563500.35924893,
+   "profit_factor": 2.5340394460510955,
+   "trades": 180
+  },
+  {
+   "risk": 0.5,
+   "margin": 0.9,
+   "cagr": 0.5076554233643857,
+   "max_drawdown": 0.6115158715700252,
+   "sharpe": 0.9797152132225113,
+   "final_equity": 3225491.5921436734,
+   "profit_factor": 2.0366246814096693,
+   "trades": 153
+  },
+  {
+   "risk": 0.05,
+   "margin": 1.0,
+   "cagr": 0.06801560489478264,
+   "max_drawdown": 0.07671609340863855,
+   "sharpe": 1.053847623160201,
+   "final_equity": 97501.23851175093,
+   "profit_factor": 3.2049687358133956,
+   "trades": 156
+  },
+  {
+   "risk": 0.1,
+   "margin": 1.0,
+   "cagr": 0.13379403900352504,
+   "max_drawdown": 0.23679297485137868,
+   "sharpe": 0.9119132931165856,
+   "final_equity": 178833.50868961294,
+   "profit_factor": 2.487663387305562,
+   "trades": 178
+  },
+  {
+   "risk": 0.15,
+   "margin": 1.0,
+   "cagr": 0.21443078018551875,
+   "max_drawdown": 0.35906804131799297,
+   "sharpe": 0.9307717886287673,
+   "final_equity": 359159.341919272,
+   "profit_factor": 2.5639241434557363,
+   "trades": 182
+  },
+  {
+   "risk": 0.2,
+   "margin": 1.0,
+   "cagr": 0.28022504569812456,
+   "max_drawdown": 0.4852530860246919,
+   "sharpe": 0.9181486834342035,
+   "final_equity": 613538.3250773897,
+   "profit_factor": 2.507787650914248,
+   "trades": 182
+  },
+  {
+   "risk": 0.3,
+   "margin": 1.0,
+   "cagr": 0.416857343449905,
+   "max_drawdown": 0.5506399672015055,
+   "sharpe": 0.9713515135574448,
+   "final_equity": 1717161.1878089635,
+   "profit_factor": 2.5799854769641692,
+   "trades": 182
+  },
+  {
+   "risk": 0.5,
+   "margin": 1.0,
+   "cagr": 0.5415785921420626,
+   "max_drawdown": 0.6456922901602438,
+   "sharpe": 0.9836300902872847,
+   "final_equity": 4042719.4847962307,
+   "profit_factor": 2.0470668335719377,
+   "trades": 158
+  }
+ ],
+ "chosen": {
+  "risk": 0.2,
+  "margin": 0.6,
+  "is": {
+   "risk": 0.2,
+   "margin": 0.6,
+   "cagr": 0.27418677906014843,
+   "max_drawdown": 0.36761311129834695,
+   "sharpe": 0.9793070221532497,
+   "final_equity": 584794.2335472448,
+   "profit_factor": 2.5235301526294798,
+   "trades": 180
+  },
+  "oos": {
+   "cagr": 0.06715838737229851,
+   "max_drawdown": 0.38203555420706314,
+   "sharpe": 0.365375704211776,
+   "final_equity": 77573.43183298301,
+   "profit_factor": 1.1752232426659752,
+   "trades": 144
+  },
+  "meets_target": false
+ },
+ "top10_info": [
+  {
+   "name": "D[bullion] + F[bullion]",
+   "is_sharpe": 0.9111026796401507,
+   "is_cagr": 0.13354412755961564,
+   "is_dd": 0.23724262129989918,
+   "oos": {
+    "cagr": 0.05193501838914938,
+    "max_drawdown": 0.18016702559148406,
+    "sharpe": 0.42384018087118014,
+    "final_equity": 70396.235301595,
+    "profit_factor": 1.404649021712397,
+    "trades": 122
+   }
+  },
+  {
+   "name": "D[bullion] + E[bullion]",
+   "is_sharpe": 0.9107329296703385,
+   "is_cagr": 0.1292981275231635,
+   "is_dd": 0.19835812774996717,
+   "oos": {
+    "cagr": 0.05979212362419495,
+    "max_drawdown": 0.18998728834987214,
+    "sharpe": 0.46917897114629314,
+    "final_equity": 74026.39272399776,
+    "profit_factor": 1.4397627636689576,
+    "trades": 126
+   }
+  },
+  {
+   "name": "D[bullion] + F[bullion] + G[all]",
+   "is_sharpe": 0.9055357389221044,
+   "is_cagr": 0.13939436011676976,
+   "is_dd": 0.22458191829964227,
+   "oos": {
+    "cagr": 0.055393556181034365,
+    "max_drawdown": 0.2219360968307149,
+    "sharpe": 0.4980220054632512,
+    "final_equity": 71975.00968295748,
+    "profit_factor": 1.2686746864685643,
+    "trades": 261
+   }
+  },
+  {
+   "name": "D[bullion] + E[bullion] + G[all]",
+   "is_sharpe": 0.904746674902568,
+   "is_cagr": 0.1365660117637204,
+   "is_dd": 0.22503465650157975,
+   "oos": {
+    "cagr": 0.060746897515743026,
+    "max_drawdown": 0.18103015339162729,
+    "sharpe": 0.5320117031925091,
+    "final_equity": 74478.19431371322,
+    "profit_factor": 1.2903850786127562,
+    "trades": 265
+   }
+  },
+  {
+   "name": "D[bullion] + E[bullion] + F[bullion]",
+   "is_sharpe": 0.8999101799749553,
+   "is_cagr": 0.1346657538556979,
+   "is_dd": 0.23161100066394436,
+   "oos": {
+    "cagr": 0.05764077031726078,
+    "max_drawdown": 0.17304085014548626,
+    "sharpe": 0.45231013890532756,
+    "final_equity": 73016.91762277133,
+    "profit_factor": 1.4094416817767947,
+    "trades": 195
+   }
+  },
+  {
+   "name": "D[bullion] + E[bullion] + J[bullion]",
+   "is_sharpe": 0.8950734882516242,
+   "is_cagr": 0.12812315024951904,
+   "is_dd": 0.22655185982945425,
+   "oos": {
+    "cagr": 0.07526034856234709,
+    "max_drawdown": 0.17908202982347615,
+    "sharpe": 0.5792202604695317,
+    "final_equity": 81640.96042364204,
+    "profit_factor": 1.550591706495407,
+    "trades": 233
+   }
+  },
+  {
+   "name": "D[bullion] + F[bullion] + J[bullion]",
+   "is_sharpe": 0.8917298354366517,
+   "is_cagr": 0.13083020830239667,
+   "is_dd": 0.2519487555088882,
+   "oos": {
+    "cagr": 0.06996138413647657,
+    "max_drawdown": 0.1687013751910203,
+    "sharpe": 0.5485462772990299,
+    "final_equity": 78960.65543578975,
+    "profit_factor": 1.5349384591996287,
+    "trades": 229
+   }
+  },
+  {
+   "name": "D[bullion] + E[bullion] + L[bullion]",
+   "is_sharpe": 0.8836906534998705,
+   "is_cagr": 0.12142100825993318,
+   "is_dd": 0.20937027004246686,
+   "oos": {
+    "cagr": 0.07010319102678397,
+    "max_drawdown": 0.17892553328996363,
+    "sharpe": 0.5583071238982592,
+    "final_equity": 79031.3947088165,
+    "profit_factor": 1.5619687190999023,
+    "trades": 195
+   }
+  },
+  {
+   "name": "E[bullion] + F[bullion] + G[all]",
+   "is_sharpe": 0.8803783105735022,
+   "is_cagr": 0.14417687816596625,
+   "is_dd": 0.23912371909723107,
+   "oos": {
+    "cagr": 0.06104417505217574,
+    "max_drawdown": 0.23982730486371925,
+    "sharpe": 0.5075629978956738,
+    "final_equity": 74619.34557297407,
+    "profit_factor": 1.2732167779154322,
+    "trades": 281
+   }
+  },
+  {
+   "name": "D[bullion] + F[bullion] + L[bullion]",
+   "is_sharpe": 0.8802345600693958,
+   "is_cagr": 0.12413636621043689,
+   "is_dd": 0.23527001093927385,
+   "oos": {
+    "cagr": 0.06489291060878877,
+    "max_drawdown": 0.15966694486425362,
+    "sharpe": 0.529427822390296,
+    "final_equity": 76467.4560764278,
+    "profit_factor": 1.544824771216638,
+    "trades": 191
+   }
+  }
+ ]
+}

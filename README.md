@@ -13,9 +13,10 @@ This is a research, backtest and execution stack for MCX micro and mini commodit
 >   * The candidate was chosen with hindsight, so expect less.
 > * **Why not more.** More risk or margin does not reach 75–100% a year. Growth peaks around 15–30% risk, and higher settings wipe the account out. These daily strategies have Sharpe ratios of 0.3–0.7, which caps compounded growth at about 15–25% a year.
 > * **Intraday (round 8): all six families lose money.** They were tested on 17 years of 5-minute data. Before costs they make a few basis points per trade. A round trip costs more than that: 0.10% slippage, about 0.02% charges, and INR 47 of brokerage, which is 6–20 bp on a INR 50k account.
+> * **Combination search (round 10):** 5,488 portfolios of 1–3 strategies were scored in-sample. The best made 27.4% a year in-sample but only 6.7% out-of-sample (38% drawdown).
 > * **Trend following and seasonality (round 9): none meets 75% a year with a ≤ 40% drawdown.** Time-series momentum and EMA-crossover trend lost money in 2010–2020. In 2020–2026 they made about 30% a year with 52–58% drawdowns. Even choosing leverage with hindsight, the best out-of-sample result within a 40% drawdown is still the growth profile's 21.6% a year.
 >
-> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md` and the reports in `reports/`: `RESEARCH_REPORT.md`, `GROWTH_REPORT.md`, `INTRADAY_REPORT.md` and `ROUND9_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
+> See `EXECUTIVE_SUMMARY.md`, `RESEARCH_LOG.md` and the reports in `reports/`: `RESEARCH_REPORT.md`, `GROWTH_REPORT.md`, `INTRADAY_REPORT.md`, `ROUND9_REPORT.md` and `ROUND10_REPORT.md`. Run either profile in **paper mode** first. Nothing here is investment advice.
 
 ## Setup
 

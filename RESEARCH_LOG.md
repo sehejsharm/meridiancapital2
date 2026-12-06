@@ -247,6 +247,22 @@ No strategy or combination met the target. Trend following lost money in-sample 
   * With 5,488 portfolios tried, the best IS Sharpe is inflated by selection.
   * Sub-accounts are simulated at INR 50k each and combined by percentage returns; real 2–3-way splits of INR 50k fit fewer lots.
 
+### Results (`reports/ROUND10_REPORT.md`, raw output in `reports/round10_run.txt`)
+
+* **Pick.** D (RSI pullback) + F (Bollinger dip v2), both on bullion only. At research sizing it had IS Sharpe 0.91, CAGR 13.4%, max DD 24% and PF 2.47.
+* **Leverage chosen in-sample.** 20% risk with a 60% margin cap.
+
+  | Segment | CAGR | Max DD | PF |
+  |---|---:|---:|---:|
+  | IS | 27.4% | 37% | 2.52 |
+  | OOS | 6.7% | 38% | 1.18 |
+
+  The target was not met.
+* **The ranking did not carry over.** The 10 best IS portfolios (IS Sharpe 0.88–0.91) all fell to OOS Sharpe 0.37–0.58 and OOS CAGR 5–7.5% at research sizing. That drop is what selecting the best of 5,488 portfolios looks like.
+* **The best OOS result is unchanged.** It remains the round-7 growth profile (K) and the round-9 recommended paper setup (K at 10% risk: 10.4% a year OOS with a 26% drawdown).
+
+**Disclosure.** This round made 1 protocol OOS run (2 component runs) and 10 information-only OOS runs (24 component runs).
+
 ## What could legitimately change the verdict
 
 1. **Forward paper trading** of K(10,5,2) unchanged until OOS plus paper trades reach 60. This uses genuinely unseen data.
