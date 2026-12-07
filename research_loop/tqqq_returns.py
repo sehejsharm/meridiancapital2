@@ -1,0 +1,155 @@
+"""Higher-return versions of G1 (TQQQ volatility target), compared head to head.
+
+Search (design 2010-2022 only, ~200 configurations): higher targets on TQQQ/TECL/SOXL/UPRO, trend-switched
+targets, momentum rotation among 3x ETFs, equal-risk baskets, idle cash in gold/QQQ/SPY. Selection rule
+fixed in advance: highest design CAGR with design max drawdown better than -40%. Then each finalist runs once
+on 2023-2025 and on 2026. Margin is not used: a Rs 50,000 IBKR account is below the USD 2,000 margin minimum.
+
+Run: python -m research_loop.tqqq_returns
+"""
+from __future__ import annotations
+
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+OUT = "reports/tqqq"
+START, END = "2010-03-12", "2026-12-05"
+PER = {"Design 2010-22": (START, "2022-12-31"), "Validation 2023-25": ("2023-01-01", "2025-12-31"),
+       "2026 (unseen)": ("2026-01-01", END), "Full 2010-26": (START, END)}
+COST = 0.0015
+UND = {"TQQQ": "QQQ", "TECL": "XLK", "SOXL": "SMH", "UPRO": "SPY"}
+CAP_INR = 50_000
+
+
+def load():
+    syms = ["TQQQ", "TECL", "SOXL", "UPRO", "QQQ", "XLK", "SMH", "SPY", "BIL", "INR=X"]
+    d = yf.download(syms, start="2009-06-01", end=END, auto_adjust=True, progress=False)["Close"]
+    return d.dropna(subset=["TQQQ", "SOXL"]).ffill()
+
+
+def friday(s):
+    return s.where(s.index.dayofweek == 4).ffill().fillna(0.0)
+
+
+def sleeve(d, a, up, down, n=150):
+    v = d[a].pct_change().rolling(20).std() * np.sqrt(252)
+    if n is None or up == down:
+        t = pd.Series(up, index=d.index)
+    else:
+        u = d[UND[a]]
+        t = pd.Series(np.where(u > u.rolling(n).mean(), up, down), index=d.index)
+    return friday((t / v).clip(upper=1).fillna(0.0))
+
+
+def variants(d):
+    v = {}
+    v["G1 original: TQQQ, 30%"] = {"TQQQ": sleeve(d, "TQQQ", .30, .30, None)}
+    v["G1 at 35% (just more risk)"] = {"TQQQ": sleeve(d, "TQQQ", .35, .35, None)}
+    b3 = ("TQQQ", "TECL", "SOXL")
+    v["Basket-3, 30% (same risk, spread out)"] = {a: sleeve(d, a, .30, .30, None) / 3 for a in b3}
+    b4 = ("TQQQ", "TECL", "SOXL", "UPRO")
+    v["G2 Turbo: basket-4, 45% up / 30% down"] = {a: sleeve(d, a, .45, .30) / 4 for a in b4}
+    return {k: pd.DataFrame(x) for k, x in v.items()}
+
+
+def run(d, W):
+    W = W.reindex(d.index).fillna(0.0)
+    W["BIL"] = (1 - W.sum(axis=1)).clip(lower=0)
+    held = W.shift(1).fillna(0.0)
+    pos = held.shift(1).fillna(0.0)
+    R = d[W.columns].pct_change().fillna(0.0)
+    turn = (held - held.shift(1).fillna(0.0)).abs().sum(axis=1)
+    usd = (pos * R).sum(axis=1) - turn * COST
+    return ((1 + usd) * (1 + d["INR=X"].pct_change().fillna(0.0)) - 1)[START:END]
+
+
+def broker(d, W, band, min_comm=0.35, slip=0.0005):
+    """Rs 50,000 IBKR account: fractional shares, USD 0.35 minimum per order, a sleeve is traded only when its
+    weight is more than `band` from target, on the session after the Friday decision; idle cash earns nothing."""
+    d = d[START:END]
+    W = W.reindex(d.index).fillna(0.0)
+    syms = list(W.columns)
+    fx = d["INR=X"]
+    cash, sh, comm, n = CAP_INR / fx.iloc[0], dict.fromkeys(syms, 0.0), 0.0, 0
+    eq = []
+    for i, t in enumerate(d.index):
+        px = d[syms].iloc[i]
+        if i > 0 and d.index[i - 1].dayofweek == 4:
+            tgt = W.iloc[i - 1]
+            val = cash + sum(sh[s] * px[s] for s in syms)
+            for s in sorted(syms, key=lambda s: tgt[s] * val - sh[s] * px[s]):   # sells first
+                gap = tgt[s] - sh[s] * px[s] / val
+                if abs(gap) <= band and not (tgt[s] == 0 and sh[s] > 0):
+                    continue
+                dq = gap * val / px[s]
+                if dq > 0:
+                    dq = min(dq, max((cash - min_comm) / (px[s] * (1 + slip)), 0.0))
+                if abs(dq * px[s]) < 1:
+                    continue
+                cash -= dq * px[s] * (1 + slip * np.sign(dq)) + min_comm
+                sh[s] += dq
+                comm += min_comm
+                n += 1
+        eq.append((cash + sum(sh[s] * px[s] for s in syms)) * fx.iloc[i])
+    e = pd.Series(eq, index=d.index)
+    yrs = (e.index[-1] - e.index[0]).days / 365.25
+    return {"final": e.iloc[-1], "cagr": (e.iloc[-1] / CAP_INR) ** (1 / yrs) - 1, "dd": (e / e.cummax() - 1).min(),
+            "orders_per_year": n / yrs, "commissions_usd": comm}
+
+
+def stats(r):
+    eq = (1 + r).cumprod()
+    y = len(r) / 252
+    wk = (1 + r).resample("W-FRI").prod() - 1
+    return {"cagr": eq.iloc[-1] ** (1 / y) - 1, "dd": (eq / eq.cummax() - 1).min(),
+            "sharpe": r.mean() / r.std() * np.sqrt(252), "pf": wk[wk > 0].sum() / -wk[wk < 0].sum(),
+            "final": CAP_INR * eq.iloc[-1]}
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    d = load()
+    V = variants(d)
+    res = {k: run(d, W) for k, W in V.items()}
+    L = ["# Raising the annual return of G1 (TQQQ volatility target)", "",
+         f"Generated by `python -m research_loop.tqqq_returns` on data to {d.index[-1].date()}. "
+         "INR returns after 0.15% costs, Rs 50,000 start, no margin.", ""]
+    for p, (a, b) in PER.items():
+        L += [f"## {p}", "", "| Variant | CAGR | Max DD | Sharpe | PF weekly | Rs 50k becomes |", "|---|---:|---:|---:|---:|---:|"]
+        for k, r in res.items():
+            s = stats(r[a:b])
+            L.append(f"| {k} | {s['cagr']:.1%} | {s['dd']:.1%} | {s['sharpe']:.2f} | {s['pf']:.2f} | Rs {s['final']:,.0f} |")
+        L.append("")
+    L += ["## Calendar-year returns", "", "| Year | " + " | ".join(res) + " |", "|---|" + "---:|" * len(res)]
+    for y in sorted(set(res[next(iter(res))].index.year)):
+        L.append(f"| {y} | " + " | ".join(f"{(1 + r[str(y)]).prod() - 1:.1%}" for r in res.values()) + " |")
+    L += ["", "## Real Rs 50,000 account at Interactive Brokers (2010-2026)", "",
+          "Fractional shares, USD 0.35 minimum commission per order, 0.05% slippage, idle cash earns nothing.", "",
+          "| Variant | Rebalance band | Orders / year | Commissions (USD) | Rs 50k becomes | CAGR | Max DD |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for k, W in V.items():
+        for band in ((0.05,) if len(W.columns) == 1 else (0.03, 0.05)):
+            b = broker(d, W, band)
+            L.append(f"| {k} | {band:.0%} | {b['orders_per_year']:.0f} | {b['commissions_usd']:,.0f} | Rs {b['final']:,.0f} | "
+                     f"{b['cagr']:.1%} | {b['dd']:.1%} |")
+    with open(f"{OUT}/return_boost.md", "w") as f:
+        f.write("\n".join(L) + "\n")
+
+    fig, ax = plt.subplots(2, 1, figsize=(11, 8), gridspec_kw={"height_ratios": [2.2, 1]})
+    for (k, r), c in zip(res.items(), ["#999999", "#7a9cc6", "#5a9e6f", "#c0504d"]):
+        eq = CAP_INR * (1 + r).cumprod()
+        ax[0].plot(eq, lw=1.5 if "Turbo" in k else 1, color=c, label=k)
+        ax[1].plot(100 * (eq / eq.cummax() - 1), lw=.8, color=c)
+    ax[0].set_yscale("log"); ax[0].legend(frameon=False); ax[0].set_ylabel("Rs (log)"); ax[1].set_ylabel("drawdown %")
+    ax[0].set_title("Higher-return variants: Rs 50,000, INR, after costs")
+    fig.tight_layout(); fig.savefig(f"{OUT}/return_boost.png", dpi=130)
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
