@@ -432,17 +432,21 @@ def main():
     T = len(rets["G3"])
     sr0_emp = expected_max_sr(var_emp, N_TRIALS)
     sr0_null = expected_max_sr(1.0 / (T - 1), N_TRIALS)
+    # effective number of independent trials from the average pairwise correlation of this round's return series
+    C = np.corrcoef(np.column_stack([M, Mo]).T)
+    rho = C[np.triu_indices_from(C, 1)].mean()
+    n_eff = rho + (1 - rho) * N_TRIALS
+    sr0_eff = expected_max_sr(1.0 / (T - 1), n_eff)
     dsr_rows = []
     for k, r in rets.items():
         sr, sk, ku, TT = moments(r.values)
         dsr_rows.append(dict(name=names[k], sr_ann=sr * SQ, skew=sk, kurt=ku, psr0=psr(sr, sk, ku, TT, 0.0),
-                             dsr_emp=psr(sr, sk, ku, TT, sr0_emp), dsr_null=psr(sr, sk, ku, TT, sr0_null)))
+                             dsr_emp=psr(sr, sk, ku, TT, sr0_emp), dsr_null=psr(sr, sk, ku, TT, sr0_null),
+                             dsr_eff=psr(sr, sk, ku, TT, sr0_eff)))
     dsr = pd.DataFrame(dsr_rows)
     act = {}
-    for k in ("G3", "finalist_1", "finalist_2", "finalist_3"):
-        base_r = rets["G1"] if k == "G3" else rets["G3"]
-        sr, sk, ku, TT = moments((rets[k] - base_r).values)
-        act[k] = dict(vs="G1" if k == "G3" else "G3", ir=sr * SQ, psr0=psr(sr, sk, ku, TT, 0.0))
+    sr, sk, ku, TT = moments((rets["G3"] - rets["G1"]).values)
+    act["G3"] = dict(vs="G1", ir=sr * SQ, psr0=psr(sr, sk, ku, TT, 0.0))
 
     bt = block_boot({k: v.values for k, v in rets.items()}, B=5000, block=63)
     bt21 = block_boot({k: v.values for k, v in rets.items()}, B=5000, block=21)
@@ -472,7 +476,11 @@ def main():
                              ex=exposure(W)))
     ctx = dict(res=res, fam_best=fam_best, names=names, chosen=chosen, st=st, st_detail=st_detail, dates=dates,
                fam_df=fam_df, pbo=pbo, dsr=dsr, act=act, sr0_emp=sr0_emp, sr0_null=sr0_null, var_emp=var_emp,
+               rho=rho, n_eff=n_eff, sr0_eff=sr0_eff,
                n_pool=len(pool), n_r1=len(r1), boot=boot, rec=rec_rows, T=T)
+    cache = os.environ.get("TAIL_STATS_CACHE")
+    if cache:
+        pd.to_pickle(ctx, cache)
     md = report(ctx)
     with open(f"{OUT}/tail_stats.md", "w") as fh:
         fh.write(md)
@@ -514,12 +522,12 @@ def report(c) -> str:
              "63 days for vol-of-vol) are not counted. Rules with more than 4 are marked *info* and cannot be finalists.\n")
 
     o.append("## 1. Why tail protection is hard for G3\n")
-    o.append(f"- G3 holds **100% TQQQ on {g3.pct_gt80:.0%} of design days with more than 80% TQQQ** (max held weight "
+    o.append(f"- G3 holds **more than 80% TQQQ on {g3.pct_gt80:.0%} of design days** (max held weight "
              f"{g3.w_max:.0%}). A one-day -20% Nasdaq-100 gap (1987-style) is about -60% for TQQQ, so on such days G3 "
              f"loses up to **{0.6 * g3.w_max:.0%} of the account in one day**. The 20-day vol estimate is lowest exactly "
              "when the weight is highest (calm markets), which is the classic setting for a gap.\n")
     o.append("- G3's design max drawdown (-28.5%, Aug-Nov 2022) and its two runners-up (-28.1% Apr-Aug 2010, -26.0% "
-             "Jul 2015-Jun 2016) are slow multi-week grinds with weights of 30-70%, not single-day gaps. Calmar is set by "
+             "Jul 2015-Jun 2016) are multi-week grinds during which the average TQQQ weight was only 43-49% (vol targeting had already cut it), not single-day gaps. Calmar is set by "
              "the worst of three near-equal episodes, so trimming one just exposes the next.\n")
     o.append("- Insurance that only bites when the weight is high (caps) therefore costs CAGR in the good calm years "
              "(2013, 2017, 2019-21) and does not move the realised max DD at all.\n")
@@ -556,15 +564,16 @@ def report(c) -> str:
     o.append("### Reading the table\n")
     cap = st.set_index("name")
     o.append(f"- **Hard caps** are the only rule that bounds the gap loss. Cost: each 10 points of cap costs about "
-             f"{(cap.loc['cap 90% base 0.30','d_cagr'] - cap.loc['cap 60% base 0.30','d_cagr']) / -3 * 100:.1f} CAGR points "
+             f"{(cap.loc['cap 90% base 0.30','d_cagr'] - cap.loc['cap 60% base 0.30','d_cagr']) / 3 * 100:.1f} CAGR points "
              f"(cap 80%: {pct(cap.loc['cap 80% base 0.30','cagr'])}, cap 70%: {pct(cap.loc['cap 70% base 0.30','cagr'])}, "
              f"cap 60%: {pct(cap.loc['cap 60% base 0.30','cagr'])}) for **no reduction in the realised design max DD** "
              "(-28.5% stays). Only cap 90% stays above the 33% CAGR floor. Raising base to buy the CAGR back raises the "
              "max DD (base 0.35 + cap 80%: -33.5%), see section 3.\n")
-    o.append("- **Emergency intraweek exits** (sell everything after a k-sigma down day, back in on Friday) fail: big "
-             "down days in 2010-22 were usually followed by rebounds (Aug 2011, Aug 2015, Brexit 2016, Mar 2020 had "
-             "the weight already cut by vol), so the exit sold lows and missed the bounce: CAGR -3 to -4 points and "
-             "Sharpe below 1.10 at every k. The engine executes at the next close, so it does not reduce the shock-day "
+    o.append("- **Emergency intraweek exits** (sell everything after a k-sigma down day, back in on Friday) fail: "
+             "k = 3 fires 44 times on design (3.4 a year); over the 5 trading days after the exit is executed TQQQ "
+             "rose on 61% of occasions, +1.9% on average (k = 2.5: 75 triggers, 60% up, +0.7%). Big down days in "
+             "2010-22 were mostly followed by rebounds, so the exit sold lows and missed the bounce: CAGR -3 to -4 points "
+             "and Sharpe below 1.10 at every k. The engine executes at the next close, so it does not reduce the shock-day "
              "loss itself; it only helps in the cluster scenario. Cutting to 50% instead of 0 (k = 2) is roughly "
              "neutral-to-positive on design but is a 5-parameter rule.\n")
     o.append("- **Slow vol floor** max(vol20, phi x vol252) and **vol-of-vol damping** reduce the weight after calm "
@@ -645,15 +654,23 @@ def report(c) -> str:
              f"(annualised) -> expected best-of-1,500 Sharpe by luck = **{c['sr0_emp'] * SQ:.2f}**.\n")
     o.append(f"- *null*: trials independent with true Sharpe 0 (estimator variance 1/T) -> hurdle "
              f"**{c['sr0_null'] * SQ:.2f}**. This is the textbook version and the harsher one here.\n")
-    o.append(_row(["Strategy", "Design Sharpe", "Skew", "Kurtosis", "PSR (Sharpe > 0)", "DSR empirical", "DSR null"]))
-    o.append(_row(["---"] + ["---:"] * 6))
+    o.append(f"- *null, effective N*: the trials are far from independent (average pairwise correlation of this "
+             f"round's {240 + len(res)} daily return series = {c['rho']:.2f}), so 1,500 trials behave like about "
+             f"N_eff = rho + (1 - rho) N = **{c['n_eff']:.0f}** independent ones -> hurdle **{c['sr0_eff'] * SQ:.2f}**. "
+             "Round-1 trials (other baskets, trend exits) are less correlated with G3 than this, so the truth lies "
+             "between the two null columns.\n")
+    o.append(_row(["Strategy", "Design Sharpe", "Skew", "Kurtosis", "PSR (Sharpe > 0)", "DSR empirical",
+                   "DSR null N=1,500", f"DSR null N_eff={c['n_eff']:.0f}"]))
+    o.append(_row(["---"] + ["---:"] * 7))
     for _, r in c["dsr"].iterrows():
-        o.append(_row([r["name"], f"{r.sr_ann:.2f}", f"{r.skew:.2f}", f"{r.kurt:.1f}", f"{r.psr0:.4f}",
-                       f"{r.dsr_emp:.3f}", f"{r.dsr_null:.3f}"]))
+        o.append(_row([r["name"], f"{r.sr_ann:.2f}", f"{r['skew']:.2f}", f"{r['kurt']:.1f}", f"{r.psr0:.4f}",
+                       f"{r.dsr_emp:.3f}", f"{r.dsr_null:.3f}", f"{r.dsr_eff:.3f}"]))
     o.append("")
     a = c["act"]
-    o.append("Active-return test (daily difference series, information ratio and probability it is > 0, no "
-             "multiple-testing deflation):\n")
+    o.append("Does G3's extra machinery (breadth scaler + UUP) beat plain G1 by more than chance? Daily difference "
+             "series G3 - G1 (G1 recomputed on the g3_lab panel: design CAGR 29.1%, Sharpe 0.92), no multiple-testing "
+             "deflation. (Not shown for the overlays: they lower exposure, so their mean difference to G3 is negative "
+             "by construction; the paired bootstrap in 5c compares Sharpe and Calmar instead.)\n")
     o.append(_row(["Strategy", "vs", "Info ratio", "P(IR > 0)"]))
     o.append(_row(["---", "---", "---:", "---:"]))
     for k, v in a.items():
@@ -697,9 +714,85 @@ def report(c) -> str:
                        "" if np.isnan(r.p_sh_gt_g1) else pct(r.p_sh_gt_g1, 0),
                        "" if np.isnan(r.p_cal_gt_g1) else pct(r.p_cal_gt_g1, 0)]))
     o.append("")
-    o.append("VERDICT_PLACEHOLDER\n")
+    o += verdict(c)
     return "\n".join(o)
 
 
+def verdict(c):
+    st = c["st"].set_index("name")
+    dsr = c["dsr"].set_index("name")
+    bo = c["boot"][c["boot"].block == "63"].set_index("name")
+    n1, n2, n3 = (c["names"][f"finalist_{i}"] for i in (1, 2, 3))
+    g = "G3 (baseline)"
+    pb = c["pbo"]
+    k_sh = [k for k in pb if k.startswith("G3") and "Sharpe" in k][0]
+    k_ca = [k for k in pb if k.startswith("G3") and "Calmar" in k][0]
+    fd = c["fam_df"]
+    o = ["## 6. Verdict\n"]
+    o.append(f"1. **The gap risk is real and cannot be bought off cheaply with weights alone.** G3 can lose "
+             f"{st.loc[g, 'theo']:.0%} of the account on one 1987-style day; on 3 of the 10 random shock dates it "
+             f"would have lost 57-60%, and a crash followed by a -10% aftershock costs {pct(st.loc[g, 'worst_cluster'], 0)}. "
+             "Only a hard cap bounds this, and the cap is pure insurance: about 1.7 CAGR points per 10 points of cap "
+             f"(cap 90%: {pct(st.loc['cap 90% base 0.30', 'cagr'])}, gap loss -54%; cap 80%: "
+             f"{pct(st.loc['cap 80% base 0.30', 'cagr'])}, -48%; cap 70%: {pct(st.loc['cap 70% base 0.30', 'cagr'])}, -42%) "
+             "with **zero** improvement in the realised design drawdown, because G3's real drawdowns were slow grinds at "
+             "~45% weight. The objective cannot see a risk that did not happen in 2010-22, so it rejects every cap below "
+             "90%. Whether to pay the premium is an owner's risk-tolerance decision, not an optimisation result: if a "
+             "one-day loss above ~50% of the account is unacceptable, use a cap of 80% and expect roughly 3 CAGR points "
+             "less.\n")
+    o.append(f"2. **Intraweek emergency exits do not work** at end-of-day granularity: the next-close execution cannot "
+             "avoid the gap day, and the post-shock days in history were mostly rebounds. They only help if the crash "
+             f"continues (cluster loss {pct(st.loc['emerg k=2.5 ->0 base 0.30', 'worst_cluster'], 0)} vs "
+             f"{pct(st.loc[g, 'worst_cluster'], 0)} for G3 at k = 2.5) at a cost of ~4 CAGR points and a Sharpe below "
+             "the floor. Vol targeting already does the post-crash de-risking a week later.\n")
+    o.append(f"3. **Vol floor and vol-of-vol damping are nearly free but nearly useless.** `finalist_1` ({n1}) improves "
+             f"design Sharpe {dsr.loc[g, 'sr_ann']:.2f} -> {dsr.loc[n1, 'sr_ann']:.2f} and max DD -28.5% -> -27.2% for "
+             "0.6 CAGR points, and the same small edge shows on RECENT (DD -26.9% vs -28.2%); the paired bootstrap has "
+             f"its Sharpe above G3's in {bo.loc[n1, 'p_sh_gt_g3']:.0%} of resamples (not deflated for the 91 configs tried). `finalist_2` ({n2}) costs nothing, "
+             "helps exactly in the calm-spell case it was built for (2021-08-18 shock: -23% instead of -31%), and "
+             "otherwise changes little. Neither lowers the -60% gap limit. Their objective gains (+0.04 and +0.003 "
+             "Calmar) are far smaller than the noise below and come from a search of 91 configurations.\n")
+    o.append(f"4. **Overfitting statistics.** (a) Deflated Sharpe: G3's 1.10 beats the best-of-1,500-by-luck hurdle "
+             f"with probability {dsr.loc[g, 'dsr_emp']:.2f} (empirical trial dispersion) / {dsr.loc[g, 'dsr_eff']:.2f} "
+             f"(independent trials, N_eff {c['n_eff']:.0f}) / only {dsr.loc[g, 'dsr_null']:.2f} against the harshest "
+             "reading (1,500 independent trials). So the strategy class very probably has a real positive Sharpe, but "
+             f"its size is uncertain. (b) PBO: choosing the best of 240 G3 variants (k, n, base, weekday) on half the "
+             f"design and checking the other half gives PBO {pct(pb[k_sh]['pbo'], 0)} by Sharpe and "
+             f"{pct(pb[k_ca]['pbo'], 0)} by Calmar; for this agent's overlay grid "
+             f"{pct(pb[[k for k in pb if k.startswith('overlay') and 'Sharpe' in k][0]]['pbo'], 0)} / "
+             f"{pct(pb[[k for k in pb if k.startswith('overlay') and 'Calmar' in k][0]]['pbo'], 0)}. In plain words: "
+             "fine-tuning these parameters is a coin flip; the in-sample winner does no better out-of-sample than a "
+             "random member, and the OOS-vs-IS slope is negative. The good news in the same numbers: no split produced "
+             "a losing out-of-sample winner and the median variant keeps an OOS Sharpe of ~1.1, i.e. the *family* is "
+             "robust and the *specific setting* is not. The decision weekday alone moves median design Calmar from "
+             f"{fd[fd.dow == 3].calmar.median():.2f} (Thu) to {fd[fd.dow == 0].calmar.median():.2f} (Mon), more than any "
+             f"overlay. (c) Bootstrap: G3's design Sharpe 90% interval is {bo.loc[g, 'sh_lo']:.2f}..{bo.loc[g, 'sh_hi']:.2f} "
+             f"and its max DD interval {pct(bo.loc[g, 'dd_lo'], 0)}..{pct(bo.loc[g, 'dd_hi'], 0)} (median "
+             f"{pct(bo.loc[g, 'dd_med'], 0)}): with the same edge and a different ordering of the same quarters, a "
+             "-35% drawdown is the typical outcome and -50% is plausible, before any gap event. G3 itself meets the "
+             f"objective's CAGR/Sharpe floors in only {bo.loc[g, 'p_constraints']:.0%} of resamples, because the 1.10 "
+             "Sharpe floor sits on G3's own estimate (1.104): many overlays here 'fail' by a hair (Sharpe 1.08-1.099 or "
+             "CAGR 32-33%), which is noise, not evidence. G3 does beat G1 in Sharpe in "
+             f"{bo.loc[g, 'p_sh_gt_g1']:.0%} and in Calmar in {bo.loc[g, 'p_cal_gt_g1']:.0%} of paired resamples, the "
+             "one comparison here that is reasonably solid.\n")
+    o.append(f"5. **Recommendation.** Keep G3 as the core. If one overlay is adopted, `finalist_1` (vol-of-vol, lambda "
+             "0.25) is the only one with a consistent, if small, design and RECENT benefit, but it should be treated "
+             f"as a tie with G3. `finalist_3` ({n3}) is the cheapest hard gap limit that passes the objective (-54% "
+             "worst day instead of -60%, -1.5 CAGR points). For real crash protection the honest options are a lower "
+             "cap chosen by risk tolerance (cost ~1.7 CAGR points per 10 points) or simply sizing the account so that "
+             "a 60% one-day loss is survivable. Note that the design window contains no -20% Nasdaq-100 day (QQQ's worst "
+             "design day is -12.0%, 16 Mar 2020, and 1987 predates the panel), so the gap risk is a scenario, not a "
+             "backtest result; only a cap bounds it.\n")
+    o.append("Configurations counted this round by this agent: "
+             f"{len(c['res'])} selection configs + 240 overfitting-family variants (not used to select).\n")
+    return o
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "--report-only":  # dev helper: rebuild markdown from a cached run
+        md = report(pd.read_pickle(os.environ["TAIL_STATS_CACHE"]))
+        open(f"{OUT}/tail_stats.md", "w").write(md)
+        print(md)
+    else:
+        main()
