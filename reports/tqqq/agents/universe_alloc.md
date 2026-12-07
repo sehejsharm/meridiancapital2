@@ -63,19 +63,19 @@ Selection rule: the 3 highest design objectives. (I had intended 'best config pe
 
 G2 Turbo, with the uninvested remainder parked in the best leveraged defensive sleeve. Equity: G2 Turbo unchanged (1/4 each TQQQ/TECL/SOXL/UPRO, 1/4*min(1, tgt/vol20), tgt 45% if the sleeve's index > SMA150 else 30%). Remainder R = 1 - sum(equity). Defensive: among UGL, TMF, UUP take the one with the highest 126-day return in excess of BIL's 126-day return, if that excess is > 0; hold min(R, 0.30/vol20(asset)) of it; if none is positive the remainder stays in BIL. Decided Friday close.
 
-Design trades/yr (sleeve weight changes > 0.5%): 140; turnover 7.7x/yr.
+Design trades/yr (sleeve weight changes > 0.5%): 140 (G1 41, G2 Turbo 96); turnover 7.7x/yr.
 
 ### `finalist_2()` = G1 tv=0.3 fill=UUP  (design objective 0.832)
 
 G1 with the remainder in UUP instead of BIL: TQQQ = min(1, 0.30/vol20(TQQQ)); UUP = min(1 - TQQQ, 0.30/vol20(UUP)) (in practice all of the remainder, UUP's vol is ~8%). Decided Friday close.
 
-Design trades/yr (sleeve weight changes > 0.5%): 83; turnover 7.0x/yr.
+Design trades/yr (sleeve weight changes > 0.5%): 83 (G1 41, G2 Turbo 96); turnover 7.0x/yr.
 
 ### `finalist_3()` = TQQQ+UGL/TMF b_eq=0.75 iv tv=0.3  (design objective 0.806)
 
 Leveraged all-weather, inverse-vol with an equity tilt: assets TQQQ, UGL, TMF; raw weights proportional to budget/vol60 with budgets 0.75 / 0.125 / 0.125, normalised to 100%; then scaled by min(1, 0.30 / portfolio vol) using the trailing 20-day covariance. Decided Friday close.
 
-Design trades/yr (sleeve weight changes > 0.5%): 98; turnover 4.8x/yr.
+Design trades/yr (sleeve weight changes > 0.5%): 98 (G1 41, G2 Turbo 96); turnover 4.8x/yr.
 
 Tunable parameters: finalist_1 adds 3 constants to G2 Turbo (defensive set UGL/TMF/UUP, 126-day lookback, 0.30 fill vol target; only the set was searched, 126/0.30 were fixed a priori) on top of G2 Turbo's own 3 inherited constants (45%/30%/150d), so 6 in total: over the 4-parameter budget if the inherited ones count. finalist_2: 2 (G1's 30% target, the fill asset UUP). finalist_3: 4 (asset list, equity budget 0.75, inverse-vol method, 30% portfolio target; the 60d/20d lookbacks were fixed a priori).
 
@@ -123,4 +123,45 @@ Tunable parameters: finalist_1 adds 3 constants to G2 Turbo (defensive set UGL/T
 
 ## Verdict
 
-(filled in after the holdout run, see below)
+**Short version: no universe or allocation change gives a convincing, robust improvement over G1 / G2 Turbo.
+Do not switch on this evidence.** (Written after the single holdout run. Nothing was re-tuned.)
+
+1. **The design gains are small and could be noise.** The best of 245 configs beats G1's design Calmar by only
+   +0.03 to +0.07 (0.84 / 0.83 / 0.81 vs 0.77). After this many tries, a gap that size is about what luck alone
+   would give.
+2. **finalist_1 (G2 Turbo + best leveraged defensive in the remainder)** had the best holdout numbers: 2023-25 Calmar
+   2.23 vs 1.35 for G2 Turbo; full-period Calmar 0.99 vs 0.86. But almost all of that edge is one trade: 2x gold (UGL)
+   in 2024-25. UGL averaged ~22% of the portfolio in 2023-25, and the strategy beat G2 Turbo by +19 points in 2024 and
+   +42 points in 2025. In the unseen 2026 it lagged G2 Turbo (21.0% vs 27.9%, Calmar 0.69 vs 0.90). It was also worse
+   in 2022 (-36.3% vs -33.6%). With G2 Turbo's inherited constants it has 6 parameters, which breaks the 4-parameter
+   budget. It also trades ~140 sleeve adjustments a year across up to 7 ETFs. Verdict: a gold bet in disguise, not
+   proven.
+3. **finalist_2 (G1 with the remainder in UUP instead of BIL)** is the only simple, economically sensible tweak.
+   It has 2 parameters, and the idea is that a long-dollar position cushions equity crashes; for an INR investor it
+   doubles up on USD. It improved the full period (Calmar 0.91 vs 0.86, max DD -34.9% vs -36.3%), 2022 (-25.3% vs
+   -29.8%) and 2026 (16.9% vs 12.1%), but lost in 2023-25 (Calmar 1.55 vs 1.69) because the dollar fell in 2025.
+   Evidence is mixed: at best a marginal candidate for further testing, not an upgrade.
+4. **finalist_3 (TQQQ + UGL + TMF, inverse-vol tilted to equity, 30% portfolio vol)** was good in 2023-25 (Calmar
+   1.84) but flat in 2026 (+0.1% vs G1 +12.1%). Full-period Calmar 0.85 is no better than G1's. Rejected.
+
+**Robust negative findings (design, many configs agree):**
+- Trend or momentum on/off filters and relative-strength rotation among leveraged ETFs hurt badly in 2010-22. Per-
+  sleeve SMA200 / 126-day filters, top-k rotation and dual momentum mostly gave design CAGR of 9-25% vs 28% for G1.
+  The few above 25% were 12-month dual momentum at 40-50% vol targets, and they had -46% to -52% drawdowns. Weekly
+  whipsaws in 2011, 2015-16, 2018 and 2020 cost more than the crashes they avoided. The conservative variants did
+  help in 2022 (about -4% to -15% vs -30% for G1).
+- 2x ETFs (QLD, SSO, ROM, USD) did not beat 3x at the same vol target on Calmar (QLD 0.75 vs TQQQ 0.77; slightly
+  better Sortino, lower CAGR). TNA (Calmar 0.14), SOXL, USD and UPRO alone are clearly worse than TQQQ. Equal-weight
+  baskets of 3x sleeves (Calmar 0.61-0.73) diversify too little to beat TQQQ alone.
+- Defensive sleeves: TMF/TLT made 2022 worse in every mix (TQQQ55/TMF45 static: max DD -73%). UUP was the only asset
+  that helped in 2022. Gold helped in 2024-25. Min-variance and HRP over 7 sleeves drift into low-return defensives and
+  fail the 25% CAGR constraint.
+- Equal-risk mixes of TQQQ + UGL + TMF + UUP had very low design drawdowns (-12% to -22%, Calmar 1.1-1.3) but only
+  15-21% CAGR, so they fail the return constraint. They were not holdout-tested. Worth a look only if the mandate ever
+  relaxes the 25% CAGR floor.
+
+**Small-account caveat:** the engine charges 0.15% of turnover. At Rs 50,000 (~$580), IBKR's per-order minimum
+(about $0.35 tiered, $1 fixed) makes every extra sleeve and every small weekly re-size much more expensive than
+modelled. Sleeve adjustments >0.5% per year in design: G1 ~41, G2 Turbo ~96, finalist_1 ~140. At $0.35 each, 140
+orders is ~$49/yr, ~8% of the account. Any multi-sleeve rule needs a no-trade band, and that cost is a further reason
+to stay with the simplest rule.
