@@ -184,6 +184,13 @@ def signals(f, p):
         el = (dev < -p["z"]) & rev_up
         xl, xs = c >= vw, c <= vw           # target: back to VWAP
         return el, es, xl, xs, p["sz"] * atr
+    if fam == "VWAP_EXT":   # follow-up (added after the grid): go WITH a fresh stretch beyond z x ATR from VWAP
+        dev = (c - vw) / atr
+        pdev = np.r_[np.nan, dev[:-1]]
+        el = (dev > p["z"]) & (first | (pdev <= p["z"]))
+        es = (dev < -p["z"]) & (first | (pdev >= -p["z"]))
+        xl, xs = c < vw, c > vw
+        return el, es, xl, xs, stopd
     if fam in ("MAX", "MAX_SWING"):
         fa, sl = ma(f, p["kind"], p["fast"]), ma(f, p["kind"], p["slow"])
         up = (fa > sl) & (np.r_[np.nan, fa[:-1]] <= np.r_[np.nan, sl[:-1]])
@@ -338,6 +345,11 @@ def split(t):
     return t[d <= pd.Timestamp(IS[1])], t[d >= pd.Timestamp(OOS[0])]
 
 
+def grid_ext():
+    """Follow-up grid, fixed after seeing VWAP_FADE lose ~50 bps gross per trade: the mirror rule."""
+    return [dict(fam="VWAP_EXT", z=z, stop=st, **u) for u, z, st in itertools.product(UNIS, [0.5, 0.75, 1.0], [None, 0.5])]
+
+
 def _one(p):
     calendar()
     out = {"p": p}
@@ -347,8 +359,8 @@ def _one(p):
     return out
 
 
-def study():
-    G = grid()
+def study(G=None, name="round10_grid"):
+    G = G or grid()
     print(len(G), "settings", flush=True)
     calendar()
     with Pool(4) as pool:
@@ -356,7 +368,7 @@ def study():
     df = pd.DataFrame(rows)
     pp = pd.json_normalize(df.p)
     df = pd.concat([pp, df.drop(columns="p")], axis=1)
-    out = f"{H.ROOT}/round10_grid.csv"
+    out = f"{H.ROOT}/{name}.csv"
     df.to_csv(out, index=False)
     report(df)
 
@@ -387,5 +399,7 @@ def report(df):
 if __name__ == "__main__":
     if sys.argv[1:] == ["study"]:
         study()
+    elif sys.argv[1:] == ["ext"]:
+        study(grid_ext(), "round10_ext")
     elif sys.argv[1:] == ["report"]:
         report(pd.read_csv(f"{H.ROOT}/round10_grid.csv"))

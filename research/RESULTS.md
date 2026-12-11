@@ -320,6 +320,64 @@ first minute or two: it is only capturable by trading inside NSE's 09:00-09:08
 pre-open call auction (fills at the equilibrium price, decided on the
 indicative price), which is a fragile, unverified execution dependency.
 
+## Round 10: hourly VWAP and moving-average crossover on liquid, volatile stocks (`hourly.py`, `hourly_algo.py`)
+
+Brief: equities; (1) VWAP on an hourly basis; (2) moving-average crossover on
+high-volume, volatile stocks/ETFs, with decisions slow enough to execute by hand.
+
+**Data.** Yahoo Finance hourly bars with real volume, Dec 2023 - Dec 2026, for
+the 150 most-traded NSE symbols by median turnover in Oct-Dec 2023 (chosen
+before the test period; NSE bhavcopy, `lavish5555/nse-intraday-parquet`) plus
+NIFTYBEES and BANKBEES: 148 stocks and 2 ETFs, ~708 sessions each. Tata Motors
+DVR (delisted 2024) has no Yahoo data; Eternal (Zomato), LTIMindtree, Tata
+Motors (TMPV) and Swan only have hourly history from their renames or demerger.
+Data repairs:
+* Yahoo reports zero volume on the 09:15 bar. It is rebuilt as the daily total
+  minus the other six bars. Yahoo's daily volume is split-adjusted and its
+  hourly volume is not, and its split list misses some bonuses (Bajaj Finance
+  2025), so the unit factor is measured at each event and snapped to Yahoo's
+  ratio when within 30% of it.
+* Hourly prices are put on the adjusted daily scale.
+* Check against an independent 1-minute source with volume
+  (`AI-king/NSE_stock_data_1min_frame`: RELIANCE, TCS, BHARTIARTL, Aug 2023 -
+  Mar 2026): hourly closes within 0.05% on 92-96% of bars (98-99.7% within
+  0.2%); volume on bars 2-7 identical; rebuilt 09:15 volume median 1.03-1.05x
+  the real one (p10-p90 1.02-1.12; the daily total includes the closing
+  session). The opening hour carries ~24% of the day's volume.
+
+**Method.** Every decision is taken on an hourly close and filled at the next
+bar's open with 0.05% slippage, so no fast execution is needed. Intraday trades
+(MIS, long and short) are flat at the 15:15 open, with at most 3 positions of
+Rs 80,000 (4.8x on Rs 50,000). Swing trades (delivery, long only) hold at most 3
+positions of Rs 16,666. Charges are as in rounds 8 and 9. Universe each day,
+from the previous evening: top 40 or 150 by 20-day turnover; optionally the more
+volatile half by ATR%; optionally "in play" (cumulative volume >= 1.5x its
+20-day norm for the same bars; it also ranks signals when the book is full).
+In-sample Mar 2024 - Jun 2025, held back Jul 2025 - Dec 2026. Pass rule fixed
+before the run: in-sample n >= 150, PF >= 1.3, PF without the 5 best trades
+>= 1.2, and at least 2 of 3 half-years with PF > 1.
+
+| Family (settings) | Rule | Median PF in-sample (gross) | Median gross bps/trade | Median PF held back | Pass in-sample |
+|---|---|---|---|---|---|
+| VWAP trend (64) | hourly close crosses session VWAP (optional 0.25 ATR margin, 2-bar confirm, 0.5 ATR stop); exit on close back through VWAP | 0.84 (0.99) | -0.4 | 0.79 | 0 |
+| VWAP pullback (32) | trend day (drift > 0.3/0.6 ATR, mostly above VWAP); bar dips to VWAP and closes above | 0.89 (1.05) | 2.9 | 0.75 | 0 |
+| VWAP fade (48) | close > 0.5-1 ATR from VWAP, optional reversal bar; target VWAP, stop 0.5 ATR | 0.34 (0.39) | -49.8 | 0.44 | 0 |
+| VWAP extension, follow-up (48) | the fade's mirror: buy a fresh stretch above VWAP + z ATR (added after seeing the fade) | 0.88 (1.04) | 2.1 | 0.74 | 0 |
+| Hourly MA crossover, intraday (256) | EMA or volume-weighted MA, 3/8, 5/13, 8/21, 13/34; optional VWAP-side filter, 1 ATR stop | 0.86 (1.01) | 0.5 | 0.80 | 0 |
+| Hourly MA crossover, swing (192) | same crosses, long only, hold to the opposite cross or 5/20 days; optional VWAP or 50-day trend filter | 0.78 (1.15) | 20.4 | 0.69 | 0 |
+
+Nothing passes, and no setting has PF > 1.3 in both periods. The closest is the
+brief's own combination: a 5/13 volume-weighted MA cross on the hourly chart,
+taken only on the VWAP side, in the volatile half of the 40 most-traded stocks,
+on in-play days. In-sample it has PF 1.51 (209 trades, 39 bps gross a trade,
+3 of 3 half-years positive); held back, PF 1.00 (244 trades, 9 bps gross, PF
+without the 5 best 0.79). Its neighbours fall to 0.80-0.95 held back. Swing
+crossovers keep ~20 bps gross a trade, but delivery charges on Rs 16,666
+positions (Rs 20 a order, DP, 0.2% STT) take ~50 bps. As in round 9, the
+intraday gross edges are a few bps against ~14 bps of round-trip costs (charges
+plus slippage). The long-history (2015-2022, Tiru8055) check planned for any
+crossover passer was not run, since none passed.
+
 ## Reproduce
 
 ```bash
@@ -343,4 +401,6 @@ python -m research.ml_walkforward eod && python -m research.ml_robust && python 
 python -m research.study_equity && python -m research.momentum && python -m research.momentum_checks   # round 8, equities
 python -m research.study_etf                    # round 9, index ETFs intraday
 python -m research.stock_intraday && python -m research.gapfade_checks && python -m research.gapfade_minute   # round 9, stock gap fade
+python -m research.hourly fetch && python -m research.hourly splits && python -m research.hourly check   # round 10 data
+python -m research.hourly_algo study && python -m research.hourly_algo ext   # round 10, hourly VWAP / MA crossover
 ```
