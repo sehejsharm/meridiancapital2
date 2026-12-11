@@ -51,14 +51,18 @@ from backtest_data.load import fo, cash, etf_1min, us_etf, crypto, nse_index
 
 ## Where the old work is
 
-The strategies, reports and research code that used this data were deleted from the branch on 11 Dec 2026. They are still in git history. To see the last commit before the cleanup:
+The strategies, reports and research code that used this data were deleted from the branch on 11 Dec 2026. They are still in git history. The last commits before the cleanup are `e008e45` and `139f6a7`. `139f6a7` holds the later TQQQ G2–G4 research from another session. To see them:
 
 ```bash
 git log --oneline -1 e008e45
 ```
 
+```bash
+git log --oneline -1 139f6a7
+```
+
 To restore any file from it:
 
 ```bash
-git checkout e008e45 -- <path>
+git checkout 139f6a7 -- <path>
 ```
