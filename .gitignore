@@ -1,16 +1,3 @@
 __pycache__/
 *.pyc
-*.pkl
-*.parquet
-*.csv
-!reports/*.csv
 .env
-data/cache/
-execution/state/
-*.log
-config/live.json
-!reports/e3_minute/*.csv
-!reports/preopen_fade/*.csv
-!reports/fo_study/*.csv
-!reports/nifty_hedged/*.csv
-!reports/search/*/*.csv
