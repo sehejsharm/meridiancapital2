@@ -87,11 +87,10 @@ def universe(n=150):
     return g
 
 
-def fetch(n=150):
+def fetch(n=150, which="A"):
     os.makedirs(os.path.join(ROOT, "bars"), exist_ok=True)
-    u = universe(n)
     bad = []
-    for s in list(u.symbol) + ETFS:
+    for s in (list(universe(n).symbol) + ETFS if which == "A" else list(universe_b().symbol)):
         out = os.path.join(ROOT, "bars", f"{s}.parquet")
         if os.path.exists(out):
             continue
@@ -124,9 +123,9 @@ class Sym:
     dturn: np.ndarray         # daily turnover, Rs (adjusted daily close x adjusted daily volume)
 
 
-def fetch_splits():
+def fetch_splits(which="A"):
     """Yahoo split / bonus events (needed to put daily and hourly volume in the same units)."""
-    for s in symbols():
+    for s in symbols(which):
         out = os.path.join(ROOT, "bars", f"{s}.splits.json")
         if os.path.exists(out):
             continue
@@ -197,9 +196,24 @@ def load(sym) -> Sym | None:
     return Sym(sym, days[ok].to_numpy().astype("datetime64[D]"), o, hh, ll, c, v, dvol[ok], (dc * dvol)[ok])
 
 
-def symbols():
-    u = universe()
-    return [s for s in list(u.symbol) + ETFS if os.path.exists(os.path.join(ROOT, "bars", f"{s}.parquet"))]
+def universe_b():
+    """Holdout universe for round 11: ranks 151-300 by the same Oct-Dec 2023 turnover ranking. Never used to
+    design or choose any rule; only to test rules frozen on the main universe."""
+    path = os.path.join(ROOT, "universe_b.csv")
+    if not os.path.exists(path):
+        b = pd.read_parquet(os.path.join(D.DATA, "hf", "lavish5555", "raw_2023.parquet"))
+        b = b[(b.date >= "2023-10-01") & (b.date <= "2023-12-31")]
+        g = b.groupby("symbol").agg(turn=("turnover", "median"), px=("close", "last"), days=("date", "count"))
+        g = g[(g.px >= 50) & (g.days >= 50)].sort_values("turn", ascending=False).iloc[150:300].reset_index()
+        g["rank"] = np.arange(151, 151 + len(g))
+        g.to_csv(path, index=False)
+    return pd.read_csv(path)
+
+
+def symbols(which="A"):
+    """A: the main universe (top 150 + index ETFs). B: the holdout (ranks 151-300)."""
+    syms = list(universe().symbol) + ETFS if which == "A" else list(universe_b().symbol)
+    return [s for s in syms if os.path.exists(os.path.join(ROOT, "bars", f"{s}.parquet"))]
 
 
 def check_sources():
@@ -236,6 +250,9 @@ def check_sources():
 if __name__ == "__main__":
     if sys.argv[1:] == ["fetch"]:
         fetch()
+    elif sys.argv[1:] == ["fetch_b"]:
+        fetch(which="B")
+        fetch_splits("B")
     elif sys.argv[1:] == ["splits"]:
         fetch_splits()
     elif sys.argv[1:] == ["check"]:

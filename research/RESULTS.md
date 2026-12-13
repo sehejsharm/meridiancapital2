@@ -378,6 +378,44 @@ intraday gross edges are a few bps against ~14 bps of round-trip costs (charges
 plus slippage). The long-history (2015-2022, Tiru8055) check planned for any
 crossover passer was not run, since none passed.
 
+## Round 11: the round-10 candidate rebuilt as in-play first-hour momentum (`inplay.py`)
+
+**Why this rule.** The round-10 candidate's trades were almost all entered at
+10:15 after a first-hour signal, on high relative volume, and held to the 15:15
+time exit (IS 64 bps gross at the 10:15 entry; later entries added nothing).
+That is the structure of opening-range momentum on "stocks in play" (Zarattini,
+Barbon & Aziz 2024), so the rule was rebuilt on that template with the paper's
+settings, rather than tuned on the held-back months already seen.
+
+**Rule.** At 10:15, take stocks whose first-hour volume is >= rvmin x its 14-day
+average for that hour, rank them by that ratio, and keep the top k. Trade in the
+direction of the first-hour candle at the 10:15 open (market), with a stop s x
+ATR and an exit at the 15:15 open. Optional: VWAP-side confirmation and a VWAP
+exit. Rs 2.4 lakh of exposure split over k positions; 0.05% slippage on market
+fills, 0.10% on stops; full MIS charges.
+
+**Clean test.** A holdout universe never looked at before: ranks 151-300 by the
+same Oct-Dec 2023 turnover ranking (140 of 150 have Yahoo data; IDFC, GMR
+Infra, Piramal Enterprises and 7 others were renamed or delisted). Verdict
+criteria fixed before the run: the paper settings L reach PF >= 1.3 on the
+holdout (>= 200 trades, >= 4 of 6 half-years positive), and a monthly
+walk-forward (the best trailing-12-month setting, traded the next month)
+reaches PF > 1.2 on both universes.
+
+| Test, Mar 2024 - Dec 2026 | Main universe A (149 stocks) | Holdout B (139 stocks) |
+|---|---|---|
+| L: paper settings (k=3, stop 0.1 ATR, rv >= 1) | PF 0.68, 2,032 trades, stop hit 82% | PF 0.67, 2,032 trades, 0 of 6 half-years positive |
+| 192-setting neighbourhood | median PF 0.86; 11% > 1; 0% > 1.3 | median PF 0.74; **0% > 1** |
+| Best single setting | PF 1.09 (k=1, no stop, VWAP confirm) | PF 0.91 |
+| Walk-forward, Mar 2025 - Dec 2026 | PF 0.94 (452 trades) | PF 0.80 (793 trades) |
+
+Fails on every criterion. On hourly bars the paper's 0.1 ATR stop is noise
+(hit on ~82% of trades). Wider stops or none do best but never reach PF 1.1,
+and on the untouched stocks no setting is profitable. The round-10 candidate's
+in-sample PF of 1.51 was a selection effect. Together with rounds 9 and 10,
+intraday first-hour, VWAP and moving-average rules on NSE stocks and ETFs at
+hourly resolution show no edge net of retail costs.
+
 ## Reproduce
 
 ```bash
@@ -403,4 +441,5 @@ python -m research.study_etf                    # round 9, index ETFs intraday
 python -m research.stock_intraday && python -m research.gapfade_checks && python -m research.gapfade_minute   # round 9, stock gap fade
 python -m research.hourly fetch && python -m research.hourly splits && python -m research.hourly check   # round 10 data
 python -m research.hourly_algo study && python -m research.hourly_algo ext   # round 10, hourly VWAP / MA crossover
+python -m research.hourly fetch_b && python -m research.inplay   # round 11, in-play first-hour momentum, holdout universe
 ```
