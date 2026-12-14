@@ -1,5 +1,10 @@
 # Second algorithm: strategy research (Nov 2026)
 
+> **Update, round 12:** volatility-adjusted monthly momentum with a breadth
+> regime switch into gold: held-back (Jan 2023 - Aug 2026) PF 2.60, Sharpe
+> 1.51, CAGR 30.1%, max drawdown -17.2% on Rs 50,000. Meets PF, Sharpe and
+> drawdown targets; CAGR 50% is not reached without breaking the drawdown limit.
+
 > **Update, round 8: a strategy that clears PF 1.3 robustly, in a different
 > asset class.** Monthly cross-sectional momentum on NSE cash equities
 > (delivery), Rs 50,000, survivorship-free universe: 49 of 64 settings have PF
@@ -416,6 +421,90 @@ in-sample PF of 1.51 was a selection effect. Together with rounds 9 and 10,
 intraday first-hour, VWAP and moving-average rules on NSE stocks and ETFs at
 hourly resolution show no edge net of retail costs.
 
+## Round 12: momentum rebuilt for PF, Sharpe, CAGR and drawdown together (`mom2.py`, `mom2_study.py`)
+
+Targets set by the owner: trade PF > 1.2, Sharpe > 1, CAGR > 50%, max drawdown < 20%, Rs 50,000.
+
+**Engine.** A daily mark-to-market portfolio simulation of round 8's family:
+compounding, whole shares, delivery charges per order, 0.1% slippage per fill,
+decisions on the close and orders at the next open. Its books balance to the
+rupee (final equity = capital + realised + open P&L). Building blocks:
+* entry score: momentum (63/126/252 days), volatility-adjusted momentum,
+  regression trend strength, 52-week-high proximity, a blend; universe top
+  100/200/300; stock-above-SMA and absolute-momentum filters
+* hold: 3-10 names, monthly / bi-weekly / weekly rebalance, rank buffer
+* risk management: index or breadth regime (at rebalance or daily),
+  volatility targeting, inverse-volatility sizing, GOLDBEES / LIQUIDBEES / cash
+  when risk-off, optional margin (MTF) at 15%/yr
+* exit: rank, trailing stop (%, ATR), close below SMA 50/100, daily regime exit
+
+**Data fix found on the way.** The round-8 split adjustment missed bonuses and
+splits whose first print moved more than 3% from the factor (BSE 2:1 bonus
+2022, ADANIPOWER 1:5 2025, NYKAA 5:1 2022, ...) and GOLDBEES' 1:100 unit split
+(Dec 2019); they appeared as overnight crashes. A second pass adjusts falls below
+0.6x that are within 8% of a standard factor (65 such drops remained in the
+universe before, 7 after: demergers and a special dividend, left as real). The
+whole study was re-run on the corrected data; the figures below are from that run.
+
+**Method.** Stage A: one block changed at a time from the round-8 baseline,
+scored against each target separately. Stage B: 6,000 random combinations.
+Selection on in-sample (Jul 2018 - Dec 2022) only: among combinations meeting
+PF > 1.2, Sharpe > 1 and DD > -20%, the highest CAGR / drawdown; then its
+one-step neighbourhood. The held-back period (Jan 2023 - Aug 2026) was used
+once, to evaluate.
+
+* Stage A: volatility-adjusted momentum is the strongest single block. Stops,
+  faster rebalancing and volatility targeting hurt or do nothing; 3 names alone
+  look best in-sample and lose held-back.
+* Stage B: in-sample, 23 of 6,000 meet PF + Sharpe + DD; **none meets all four
+  targets (no combination reaches CAGR 50% with DD < 20%)**; best Calmar 2.57.
+* The in-sample winner's family is a plateau. Among one-step neighbours, 20 of
+  30 (3-name core) and 23 of 29 (5-name core) meet PF + Sharpe + DD held-back.
+  Removing the volatility adjustment (DD to -33 / -37%), the gold leg (CAGR -10
+  points) or the 100-day exit breaks it.
+
+**Chosen rules** (4 names, between the 3- and 5-name cores, for diversification):
+* Month start, universe: top 200 by 60-day median traded value, above its
+  200-day SMA, positive 6-month momentum.
+* Rank by 12-1 month return / 63-day volatility. Hold the top 4 (keep a holding
+  while it ranks in the top 12), weighted by inverse volatility.
+* Daily: sell a holding that closes below its 100-day SMA or 25% under its
+  highest close since entry.
+* Daily: if fewer than half of the top 200 are above their 200-day SMA, sell
+  every stock and hold GOLDBEES; re-enter at the next month start.
+
+| Final rules | PF | Sharpe | CAGR | Max DD | Trades |
+|---|---|---|---|---|---|
+| In-sample Jul 2018 - Dec 2022 | 2.63 | 1.55 | 30.7% | -14.2% | ~75 |
+| **Held back Jan 2023 - Aug 2026** | **2.60** | **1.51** | **30.1%** | **-17.2%** | 73 |
+| Continuous Jul 2018 - Aug 2026 | 2.68 | 1.55 | 31.1% | -17.7% | 170 |
+| Held back, slippage 0.25% | 2.40 | 1.43 | 28.4% | -18.2% | 72 |
+| Held back, zero brokerage | 2.76 | 1.57 | 31.6% | -16.5% | 73 |
+| Held back, MTF 1.25x / 1.5x / 2x | 2.43 / 2.43 / 2.13 | 1.41 / 1.37 / 1.14 | 34.2 / 39.3 / 40.5% | -20.3 / -23.7 / -32.4% | |
+| NIFTYBEES buy & hold, Jul 2018 - Aug 2026 | | 0.82 | 12.1% | -36.3% | |
+
+Starting in any quarter from Jul 2018 to Jan 2021 gives CAGR 27-40% and
+drawdown -17.7 to -18.3%. Year by year (unlevered): 2018 -3%, 2019 +2%, 2020
++94%, 2021 +78%, 2022 -4%, 2023 +67%, 2024 +9%, 2025 +30%, 2026 to Aug +13%.
+
+**Against the targets:** PF, Sharpe and drawdown are met in both periods.
+CAGR 50% is not met. Leverage buys CAGR only by giving up the drawdown limit
+(1.75-2x reaches 45-50% in-sample but only ~41% held back, with drawdowns of
+27-32%). No configuration of the 6,000 reaches all four even in-sample.
+
+**Caveats.**
+* Profits are lumpy: three flat or negative years out of nine, and most of the
+  gain is in 2020, 2021 and 2023.
+* ~9 trades a year, so PF has wide error bars (PF without the 5 best trades is
+  1.6 at 1.5x).
+* About a third of CAGR comes from the gold leg (the strategy holds GOLDBEES
+  ~30% of the time), in a period when gold returned ~20%/yr; with cash instead,
+  held-back CAGR is ~21%.
+* The rules were picked from 6,000 configurations; the held-back period had been
+  seen in round 8 (year-by-year), though not used for this selection.
+* Data ends Aug 2026. Dividends are not credited (conservative).
+* MTF needs broker-approved stocks and margin maintenance.
+
 ## Reproduce
 
 ```bash
@@ -442,4 +531,5 @@ python -m research.stock_intraday && python -m research.gapfade_checks && python
 python -m research.hourly fetch && python -m research.hourly splits && python -m research.hourly check   # round 10 data
 python -m research.hourly_algo study && python -m research.hourly_algo ext   # round 10, hourly VWAP / MA crossover
 python -m research.hourly fetch_b && python -m research.inplay   # round 11, in-play first-hour momentum, holdout universe
+python -m research.mom2_study a && python -m research.mom2_study b && python -m research.mom2_study c && python -m research.mom2_study d   # round 12
 ```
