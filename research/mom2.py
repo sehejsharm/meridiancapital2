@@ -343,6 +343,7 @@ def sim(cfg, start=START, end=OOS[1]):
     pend_buy = {}        # j -> qty to buy at next open
     pnls, eq = [], np.full(T, np.nan)
     buys = []            # (date, symbol, rupees) of every buy, for checks
+    sells = []           # (entry date, exit date, symbol, qty, cost basis, proceeds) of every sell
     blocked = set()      # stopped-out names, not re-bought until the next rebalance
 
     def last_px(j, t):
@@ -369,6 +370,7 @@ def sim(cfg, start=START, end=OOS[1]):
             basis = h[1] * q / h[0]
             cash += proceeds
             pnls.append(proceeds - basis)
+            sells.append((dates[h[2]], dates[t], d["syms"][j], q, basis, proceeds))
             h[0] -= q
             h[1] -= basis
             if h[0] <= 0:
@@ -577,6 +579,7 @@ def sim(cfg, start=START, end=OOS[1]):
                     pend_buy[j] = q
     e = pd.Series(eq[t0:t1 + 1], index=dates[t0:t1 + 1])
     sim.buys = buys
+    sim.sells = sells
     sim.last_book = {d["syms"][j]: (h[0], h[1], last_px(j, t1)) for j, h in hold.items()}   # for checks
     return e, np.array(pnls)
 
