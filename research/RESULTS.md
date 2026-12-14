@@ -505,6 +505,67 @@ CAGR 50% is not met. Leverage buys CAGR only by giving up the drawdown limit
 * Data ends Aug 2026. Dividends are not credited (conservative).
 * MTF needs broker-approved stocks and margin maintenance.
 
+## Round 13: raising CAGR / max drawdown toward 3 (`mom2.py` blocks, `sleeves.py`)
+
+Owner's target: CAGR at least 3x the max drawdown (round 12: 30.1% / 17.2% =
+1.75 held back, 2.16 in-sample).
+
+**Diagnosis.** Of nine drawdowns deeper than 8% (Jul 2018 - Aug 2026), only
+Feb-Mar 2020 was a market crash. The others (2019, 2022, Feb-Jun 2024, Aug 2024 -
+Jan 2025) came while NIFTY was flat or rising: momentum names reversing in a
+4-stock book. Market filters cannot see these.
+
+**New drawdown blocks** (engine switches; defaults reproduce round 12 exactly).
+Each was tested from the round-12 rules, CAGR / max DD in-sample -> held back:
+
+| Block | In-sample | Held back |
+|---|---|---|
+| Round-12 rules | 2.16 | 1.75 |
+| Immediate move to gold / re-entry on a regime flip | 1.12 | 1.86 |
+| Refill slots freed by exits mid-month | 1.03 | 1.16 |
+| Drawdown brake (half exposure below -8% from peak) | 1.50 | 1.40 |
+| Strategy-volatility targeting (20%) | 1.80 | 1.86 |
+| Breadth hysteresis 0.55 / 0.45 | 1.76 | 1.68 |
+| Breadth on the 100-day SMA | 2.64 | 1.73 |
+| Gold only in its own uptrend, else liquid fund | 1.56 | 1.75 |
+| **20% of capital held in gold permanently** | **2.20** | **2.33** |
+
+**Sleeves** (separate sub-accounts within the Rs 50,000, whole shares each, no
+transfers):
+* Momentum variants correlate 0.76-0.94 with each other, so mixing them adds
+  little.
+* Gold correlates 0.29-0.41 with them.
+* A cross-asset ETF rotation (broad Indian indices, Nasdaq-100 (N100 stitched to
+  MON100), S&P 500, Hang Seng, gold, silver, sector ETFs; best of 96 in-sample
+  settings) correlates 0.48 but is weak alone (in-sample CAGR / DD 1.27, held
+  back 0.81; it held silver into the Jan-Feb 2026 crash) and never improved a
+  combination.
+* 174 combinations, chosen by in-sample CAGR / DD with PF > 1.2 and Sharpe > 1:
+  **none reaches 3 in-sample.** The best is 80% stock momentum + 20% GOLDBEES
+  held permanently; its neighbours (70/30, 60/40) are close.
+
+| Account | Period | PF | Sharpe | CAGR | Max DD | CAGR / DD |
+|---|---|---|---|---|---|---|
+| Round-12 rules alone | held back 2023-26 | 2.60 | 1.51 | 30.1% | -17.2% | 1.75 |
+| **80% momentum + 20% gold** | in-sample 2018-22 | 2.66 | 1.59 | 28.4% | -12.1% | 2.35 |
+| **80% momentum + 20% gold** | **held back 2023-26** | **2.59** | **1.64** | **29.3%** | **-14.4%** | **2.03** |
+| 70% + 30% gold | held back | 2.55 | 1.72 | 29.5% | -13.3% | 2.23 |
+| 60% + 40% gold | held back | 2.38 | 1.68 | 28.3% | -12.6% | 2.25 |
+| 80/20, continuous | Jul 2018 - Aug 2026 | 2.69 | 1.61 | 29.7% | -16.0% | 1.86 |
+| 60/40, continuous | Jul 2018 - Aug 2026 | 2.64 | 1.63 | 27.3% | -13.9% | 1.96 |
+
+Rolling 3-year windows of the 80/20 account (starts every six months from Jul
+2018 to Jul 2023): CAGR / DD 3.2-4.0 for windows starting 2018-2020, 1.4-2.9
+afterwards.
+
+**Verdict.** A ratio of 3 is reached only in some 3-year windows (those
+containing 2020-21). Over the held-back period and over the full eight years the
+ratio is about 2. The gold sleeve lifts the ratio by cutting drawdown more than
+CAGR. Every other drawdown device tried costs more return than it saves. The
+gold weight is a trade-off along a flat ridge (more gold: lower drawdown and
+slightly lower CAGR). Caveat: gold rose ~20%/yr over 2018-26, so the gold
+sleeve's contribution is flattered by its period.
+
 ## Reproduce
 
 ```bash
@@ -532,4 +593,5 @@ python -m research.hourly fetch && python -m research.hourly splits && python -m
 python -m research.hourly_algo study && python -m research.hourly_algo ext   # round 10, hourly VWAP / MA crossover
 python -m research.hourly fetch_b && python -m research.inplay   # round 11, in-play first-hour momentum, holdout universe
 python -m research.mom2_study a && python -m research.mom2_study b && python -m research.mom2_study c && python -m research.mom2_study d   # round 12
+python -m research.sleeves && python -m research.sleeves 3   # round 13, sleeves (momentum variants, gold, ETF rotation)
 ```
