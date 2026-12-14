@@ -43,7 +43,12 @@ BASE = dict(N=200, score="mom", L=126, skip=21, k=5, reb="M", buf=2.0, sma_f=200
             bthr=(0.5, 0.5), bsma=200, flip_reb=False, refill=False, gold_core=0.0, gold_trend=False,
             ddc=None, svt=None, vx=None, vx_band=0.0, vx_rebuy=False, ventry=None, cap=None, uni=None,
             # round 15 blocks (defaults reproduce round 14)
-            reb_off=0, stocks_only=False, corr_cap=None, bexp=None, spare_off=False, id_max=None, volcap=None, off_liq=0.0)
+            reb_off=0, stocks_only=False,
+            # round 16: where the safe money goes. safe=None keeps GOLDBEES (or `off`); "sma": gold only while
+            # above its safe_n-day SMA, else LIQUIDBEES; "mom": gold only while its safe_n-day return beats the
+            # liquid fund's; "dual": the best of gold / 10-year gilt ETF / liquid fund by safe_n-day return.
+            # core_follow: the permanent gold core follows the same rule. safe_daily: re-check every day.
+            safe=None, safe_n=200, safe_daily=False, core_follow=True, corr_cap=None, bexp=None, spare_off=False, id_max=None, volcap=None, off_liq=0.0)
 MTF_RATE = 0.15               # interest on borrowed money (broker margin trading facility), per year
 
 
@@ -95,7 +100,7 @@ def _fix_splits(C, O, H, L):
 def D():
     p = E.panel()
     keep = np.flatnonzero(np.nanmin(p.rank, axis=0) <= 300).tolist()
-    for s in ("NIFTYBEES", "GOLDBEES", "LIQUIDBEES") + ETFS:
+    for s in ("NIFTYBEES", "GOLDBEES", "LIQUIDBEES", "SETF10GILT") + ETFS:
         if s in p.syms and p.syms.index(s) not in keep:
             keep.append(p.syms.index(s))
     syms = [p.syms[j] for j in keep]
@@ -273,6 +278,31 @@ def sim(cfg, start=START, end=OOS[1]):
     liq_j = d["syms"].index("LIQUIDBEES")
     gold_j = d["syms"].index("GOLDBEES")
     prev_on, prev_m, freed = None, 1.0, False
+    gilt_j = d["syms"].index("SETF10GILT") if "SETF10GILT" in d["syms"] else None
+    safe_set = {x for x in (off_j, liq_j, gold_j, gilt_j) if x is not None}
+    Cf = pd.DataFrame(C[:, [gold_j, liq_j] + ([gilt_j] if gilt_j is not None else [])]).ffill().to_numpy()
+    n_ = c["safe_n"]
+    if c["safe"] == "sma":
+        sm = pd.Series(Cf[:, 0]).rolling(n_, min_periods=int(n_ * 0.8)).mean().to_numpy()
+        g_ok = Cf[:, 0] > sm
+    elif c["safe"] in ("mom", "dual"):
+        lag = np.vstack([np.full((n_, Cf.shape[1]), np.nan), Cf[:-n_]])
+        rr = Cf / lag - 1
+        g_ok = rr[:, 0] > rr[:, 1]
+    else:
+        g_ok = None
+
+    def safe_pick(t):
+        """Index of the asset that takes the safe money on day t."""
+        if c["safe"] is None or off_j != gold_j:
+            if c["gold_trend"] and off_j == gold_j and not d["gold_up"][t]:
+                return liq_j
+            return off_j
+        if c["safe"] == "dual" and gilt_j is not None and np.isfinite(rr[t, 2]):
+            best = int(np.nanargmax(rr[t])) if np.isfinite(rr[t]).all() else 1
+            return (gold_j, liq_j, gilt_j)[best]
+        return gold_j if bool(g_ok[t]) else liq_j
+    prev_safe = None
     uni_ix = [d["syms"].index(x) for x in (c["uni"] or []) if x in d["syms"]]
     sma_f = d[f"sma{c['sma_f']}"] if c["sma_f"] else None
     sma_x = d[f"sma{c['sma_exit']}"] if c["sma_exit"] else None
@@ -374,7 +404,7 @@ def sim(cfg, start=START, end=OOS[1]):
             break
         # 3. decisions at today's close
         on = risk_on(t)
-        stock_hold = [j for j in hold if j not in (off_j, liq_j) and (c["uni"] or j != gold_j)]
+        stock_hold = [j for j in hold if j not in safe_set or (c["uni"] and j == gold_j)]
         # daily exits
         for j in stock_hold:
             if j in pend_sell or not np.isfinite(C[t, j]):
@@ -421,6 +451,11 @@ def sim(cfg, start=START, end=OOS[1]):
             trig = True
         if c["bexp"] and prev_eb is not None and state["eb"] != prev_eb:
             trig = True
+        if off_j is not None:
+            sp = safe_pick(t)
+            if c["safe_daily"] and prev_safe is not None and sp != prev_safe and any(j in safe_set for j in hold):
+                trig = True
+            prev_safe = sp
         prev_eb = state["eb"]
         prev_on, prev_m = on, m
         if not trig:
@@ -503,9 +538,7 @@ def sim(cfg, start=START, end=OOS[1]):
                 w = {j: 1.0 / c["k"] for j in target}
         tv = {j: equity * expo * c["lev"] * x for j, x in w.items()}
         if off_j is not None:
-            oj = off_j
-            if c["gold_trend"] and off_j == gold_j and not d["gold_up"][t]:
-                oj = liq_j                      # gold itself in a downtrend: park in the liquid fund
+            oj = safe_pick(t)
             stock_rs = sum(tv.values())
             spare = max(0.0, equity * 0.98 - stock_rs)
             if on and not (c["vt"] or c["svt"] or c["ddc"] or c["bexp"] or c["spare_off"]):
@@ -513,10 +546,14 @@ def sim(cfg, start=START, end=OOS[1]):
             core = equity * c["gold_core"]
             tot = max(spare, core)
             to_liq = max(0.0, tot - core) * c["off_liq"] if oj != liq_j else 0.0
-            tv[oj] = tv.get(oj, 0.0) + tot - to_liq
+            if c["core_follow"] or c["safe"] is None:
+                tv[oj] = tv.get(oj, 0.0) + tot - to_liq
+            else:                               # the core stays in gold; only the risk-off money follows the rule
+                tv[gold_j] = tv.get(gold_j, 0.0) + core
+                tv[oj] = tv.get(oj, 0.0) + tot - core - to_liq
             if to_liq > 0:
                 tv[liq_j] = tv.get(liq_j, 0.0) + to_liq
-        stock_hold = [j for j in hold if j not in (off_j, liq_j) and (c["uni"] or j != gold_j)]
+        stock_hold = [j for j in hold if j not in safe_set or (c["uni"] and j == gold_j)]
         # orders
         for j in list(hold):
             if j in pend_sell:

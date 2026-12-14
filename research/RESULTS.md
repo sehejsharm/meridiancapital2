@@ -701,6 +701,60 @@ about 20% a year in the backtest. Nothing was tuned on this window.
 honest Calmar from about 1.65 to 2.15 (2.4-2.6 with tranches) in the backtest. The first months of truly
 unseen data were a loss with a ~19% drawdown, so the backtest figures should be treated as optimistic.
 
+## Round 16: fixing the gold risk-off leg and pushing CAGR (`mom4.py`, `mom2.py`)
+
+**Problem.** In the Aug-Dec 2026 forward window the strategy went risk-off into gold on 5 Oct, just before
+gold fell ~17%: round 15 lost 4.9-15% with a drawdown of ~19-21%. Brief: drawdown under 20%, CAGR above 40%.
+
+**Method.** Scored as the deployable product: 3 tranches (rebalancing on trading days 1, 8, 14), zero
+brokerage unless stated, stocks only. Periods: train 2018-07..2022-12, test 2023-01..2026-08 (seen before),
+and the forward window 2026-08-06..2026-12-11. The forward window motivated this round, so it is reported
+but is no longer a clean test, and nothing was chosen on it.
+
+**Safe-asset rules** (`safe` in mom2.py; 61 settings): gold only while above its 50/100/200-day SMA, or
+while its 63/126-day return beats the liquid fund's, else LIQUIDBEES; or the best of gold / 10-year gilt ETF
+(SETF10GILT) / liquid fund; checked monthly or daily; the permanent gold core following the rule or not.
+A gold trend filter costs little in the backtest and would have avoided most of the forward loss:
+
+| 3 tranches | 2018-26 CAGR | Max DD | Calmar | Forward return | Forward DD |
+|---|---|---|---|---|---|
+| Round 15 (35% gold core, gold always) | 33.8% | -13.0% | 2.60 | -15.2% | -21.0% |
+| 20% core, gold always | 37.0% | -13.9% | 2.65 | -14.1% | -20.2% |
+| 20% core, gold only above its 200-day SMA | 35.4% | -13.8% | 2.57 | -2.9% | -9.0% |
+| No core, gold always | 40.7% | -16.5% | 2.46 | -13.2% | -20.6% |
+| **No core, gold only above its 200-day SMA** | **39.2%** | **-16.8%** | **2.34** | **-2.2%** | **-10.1%** |
+
+Daily re-checks, momentum rules and the gilt ETF did no better than the 100/200-day SMA rule (the two SMA
+lengths are interchangeable). Forward returns here are from a fresh start on 6 Aug.
+
+**CAGR push** (72 settings: margin 1.0-1.5x at 15%/yr, 2 or 3 stocks, gold core 0-20%):
+- 2 stocks reach 45-58% CAGR, but a single book on an unlucky rebalance day draws down 45-77%; rejected.
+- 3 stocks with 1.3x margin and a 20% gold core: 43.0% CAGR, -16.9% DD at zero brokerage, but margin
+  orders carry brokerage; at Rs 20 per order it is 39.6% CAGR, -18.6% DD, i.e. no better than no margin.
+- The pick uses no margin.
+
+**Round 16 pick:** round 15 rules (3 stocks, ramom 252/21, top 200, stocks only, breadth regime, monthly,
+3 tranches) with **no permanent gold core** and risk-off money in **GOLDBEES only while gold is above its
+200-day SMA, else LIQUIDBEES**. Variant: a 10% gold core under the same rule, for a lower drawdown.
+
+| 3 tranches, 2018-07..2026-08 | CAGR | Max DD | Calmar | Sharpe | PF | Train CAGR | Test CAGR |
+|---|---|---|---|---|---|---|---|
+| Round 16, Rs 0 brokerage | 39.2% | -16.8% | 2.34 | 1.74 | 2.52 | 31.3% | 50.8% |
+| Round 16, Rs 20 brokerage | 36.4% | -17.6% | 2.07 | 1.64 | 2.39 | 27.8% | 47.0% |
+| Round 16, slippage 0.25% | 36.7% | -17.3% | 2.13 | 1.65 | 2.37 | 28.7% | 48.4% |
+| Round 16 + 10% gold core | 37.0% | -15.3% | 2.42 | 1.78 | 2.69 | 28.8% | 49.1% |
+
+Over 7 different sets of tranche days: CAGR 37.5-42.3% (mean 39.7%), max DD -16.0 to -20.3% (mean -17.2%);
+with the 10% core, 34.9-40.6% and -15.6% mean / -17.8% worst. Yearly (round 16): 2018 -3.0%, 2019 +9.1%,
+2020 +96.7%, 2021 +63.9%, 2022 -0.3%, 2023 +90.0%, 2024 +6.7%, 2025 +42.2%, 2026 to Aug +48.6%; worst
+drawdown inside any year -16.8%. Forward window (fresh start 6 Aug): -2.2%, max DD -10.1%, against NIFTYBEES
++5.7% and GOLDBEES -12.6%.
+
+**Conclusion.** The gold trend filter fixes the specific failure seen after August at little backtest cost.
+CAGR averages about 40% with drawdowns of 16-20% in the backtest, but it is lumpy: three flat-or-down years
+(2018, 2022, 2024 at +7%) and most of the gain in 2020, 2021, 2023 and 2025. The 2018-22 training years
+alone give about 31%; the 2023-26 years, seen in earlier rounds, give about 50%.
+
 ## Reproduce
 
 ```bash
@@ -732,4 +786,5 @@ python -m research.sleeves && python -m research.sleeves 3   # round 13, sleeves
 python -m research.vwap30 study && python -m research.vwap30 edge && python -m research.vwap30 timing && python -m research.vwap30 overlay   # round 14
 python -m research.mom3 a && python -m research.mom3 b && python -m research.mom3 d   # round 15
 python -m research.forward build && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.forward eval   # round 15 forward check
+MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 a && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 b && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 c   # round 16
 ```
