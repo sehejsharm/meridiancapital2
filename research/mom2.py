@@ -41,7 +41,9 @@ BASE = dict(N=200, score="mom", L=126, skip=21, k=5, reb="M", buf=2.0, sma_f=200
             slip=0.001, brk=20.0, lev=1.0,
             # round 12b (drawdown / Calmar blocks); defaults reproduce round 12
             bthr=(0.5, 0.5), bsma=200, flip_reb=False, refill=False, gold_core=0.0, gold_trend=False,
-            ddc=None, svt=None, vx=None, vx_band=0.0, vx_rebuy=False, ventry=None, cap=None, uni=None)
+            ddc=None, svt=None, vx=None, vx_band=0.0, vx_rebuy=False, ventry=None, cap=None, uni=None,
+            # round 15 blocks (defaults reproduce round 14)
+            reb_off=0, stocks_only=False, corr_cap=None, bexp=None, spare_off=False, id_max=None, volcap=None, off_liq=0.0)
 MTF_RATE = 0.15               # interest on borrowed money (broker margin trading facility), per year
 
 
@@ -113,7 +115,7 @@ def D():
     T = len(p.dates)
     lc = np.log(C)
     r = np.vstack([np.full((1, C.shape[1]), np.nan), np.diff(lc, axis=0)])
-    d = {"dates": p.dates, "syms": syms, "C": C, "O": O, "H": H, "L": L, "rank": rank}
+    d = {"dates": p.dates, "syms": syms, "C": C, "O": O, "H": H, "L": L, "rank": rank, "r": r}
     for n in (50, 100, 200):
         d[f"sma{n}"] = pd.DataFrame(C).rolling(n, min_periods=n).mean().to_numpy()
     d["vol63"] = pd.DataFrame(r).rolling(63, min_periods=50).std().to_numpy() * np.sqrt(248)
@@ -153,6 +155,25 @@ def D():
     for n_ in (3, 5, 10, 20, 50):
         sv = pd.DataFrame(Vf).rolling(n_, min_periods=1).sum().to_numpy()
         d[f"vwap{n_}"] = np.where(sv > 0, pd.DataFrame(pv).rolling(n_, min_periods=1).sum().to_numpy() / np.where(sv > 0, sv, 1), np.nan)
+    # ETFs and liquid funds that rank among the most traded "stocks" (found in round 15): by name, by
+    # tracking an index / gold / silver ETF (daily-return correlation > 0.95), or by near-zero volatility
+    import re
+    pat = re.compile(r"(BEES|ETF|CASE|BETA)$|^(LIQUID|SILVER|GOLD1|GOLDIETF|HDFCGOLD|HDFCSILVER|SBISILVER|SETFGOLD|"
+                     r"TATAGOLD|ICICIB22|ICICILIQ|MON100|MAFANG|MAHKTECH|N100|MASPTOP50|HNGSNG)")
+    refs = [syms.index(x) for x in ("NIFTYBEES", "BANKBEES", "GOLDBEES", "SILVERBEES", "JUNIORBEES", "MON100")
+            if x in syms]
+    etf = np.array([bool(pat.search(x)) for x in syms])
+    for j in np.flatnonzero(np.nanmin(rank, axis=0) <= 300):
+        a = r[:, j]
+        if np.nanmedian(np.abs(a)) < 0.001 and np.isfinite(a).sum() > 60:
+            etf[j] = True
+            continue
+        for q in refs:
+            f = np.isfinite(a) & np.isfinite(r[:, q])
+            if q != j and f.sum() > 120 and np.corrcoef(a[f], r[f, q])[0, 1] > 0.95:
+                etf[j] = True
+                break
+    d["etf"] = etf
     d["gold_up"] = C[:, g] > pd.Series(C[:, g]).ffill().rolling(200, min_periods=150).mean().to_numpy()
     return d
 
@@ -170,6 +191,25 @@ def score_mat(score, L, skip):
         return d["clenow"]
     if score == "hi52":
         return d["hi52"]
+    if score == "resmom":
+        # residual momentum: return over [t-L, t-skip] net of beta x market, over residual volatility;
+        # beta and residual volatility from the trailing 252 days
+        r = d["r"]
+        m = r[:, d["syms"].index("NIFTYBEES")][:, None] * np.ones((1, r.shape[1]))
+        m = np.where(np.isfinite(r), m, np.nan)
+        n = 252
+        Sr, Sm, Srm, Smm, Srr = (_roll_sum(x, n) for x in (r, m, r * m, m * m, r * r))
+        vm = Smm / n - (Sm / n) ** 2
+        beta = (Srm / n - Sr * Sm / n / n) / np.where(vm > 0, vm, np.nan)
+        ve = np.maximum(Srr / n - (Sr / n) ** 2 - beta ** 2 * vm, 1e-10)
+        w = L - skip
+        cr, cm = sh(_roll_sum(r, w), skip), sh(_roll_sum(m, w), skip)
+        return (cr - beta * cm) / np.sqrt(ve * w)
+    if score == "ramom_ens":
+        # average cross-sectional rank of ramom over 126, 189 and 252 days
+        parts = [(sh(C, skip) / sh(C, n_) - 1) / d["vol63"] for n_ in (126, 189, 252)]
+        ranks = [pd.DataFrame(np.where(d["rank"] <= 300, x, np.nan)).rank(axis=1, pct=True).to_numpy() for x in parts]
+        return np.nanmean(np.stack(ranks), axis=0)
     if score == "blend":
         parts = [sh(C, 21) / sh(C, 126) - 1, sh(C, 21) / sh(C, 252) - 1, d["hi52"]]
         ranks = [pd.DataFrame(np.where(d["rank"] <= 300, x, np.nan)).rank(axis=1, pct=True).to_numpy() for x in parts]
@@ -177,20 +217,45 @@ def score_mat(score, L, skip):
     raise ValueError(score)
 
 
+@lru_cache(maxsize=4)
+def smooth_id(L, skip):
+    """Information discreteness (Da, Gurun, Warachka): sign(return) x (share of down days - share of up
+    days) over [t-L, t-skip]. Negative = the move came in many small steps (smooth)."""
+    d = D()
+    r, C = d["r"], d["C"]
+    w = L - skip
+    sh = lambda a, s: np.vstack([np.full((s, a.shape[1]), np.nan), a[:-s]]) if s else a  # noqa: E731
+    fin = np.where(np.isfinite(r), 1.0, np.nan)
+    up = sh(_roll_sum(np.where(r > 0, 1.0, 0.0) * fin, w), skip)
+    dn = sh(_roll_sum(np.where(r < 0, 1.0, 0.0) * fin, w), skip)
+    ret = sh(C, skip) / sh(C, L) - 1
+    return np.sign(ret) * (dn - up) / w
+
+
 def charges(turn, sell, brk):
     exch, sebi = turn * 0.0000297, turn * 1e-6
     return brk + exch + sebi + turn * 0.001 + (0 if sell else turn * 0.00015) + 0.18 * (brk + exch + sebi) + (15.93 if sell else 0)
 
 
-def reb_days(dates, reb):
+def reb_days(dates, reb, off=0):
     if reb == "M":
         flag = np.r_[True, dates[1:].month != dates[:-1].month]
+        if off:
+            first = np.flatnonzero(flag)
+            flag = np.zeros(len(dates), bool)
+            flag[np.minimum(first + off, len(dates) - 1)] = True
     elif reb == "2W":
         wk = (dates - pd.Timestamp("2017-01-02")).days // 14
         flag = np.r_[True, wk[1:] != wk[:-1]]
     else:
         wk = (dates - pd.Timestamp("2017-01-02")).days // 7
         flag = np.r_[True, wk[1:] != wk[:-1]]
+        if off % 5:
+            # rebalance on the (off mod 5)-th trading day of the week (or the week's last day if shorter)
+            wk = np.asarray(wk)
+            pos = pd.Series(np.arange(len(dates))).groupby(wk).cumcount().to_numpy()
+            size = pd.Series(np.ones(len(dates))).groupby(wk).transform("size").to_numpy()
+            flag = pos == np.minimum(off % 5, size - 1)
     return flag
 
 
@@ -201,7 +266,7 @@ def sim(cfg, start=START, end=OOS[1]):
     dates, C, O = d["dates"], d["C"], d["O"]
     T = len(dates)
     S = score_mat(c["score"], c["L"], c["skip"])
-    isreb = reb_days(dates, c["reb"])
+    isreb = reb_days(dates, c["reb"], c["reb_off"])
     t0 = int(np.searchsorted(dates, pd.Timestamp(start)))
     t1 = int(np.searchsorted(dates, pd.Timestamp(end), side="right")) - 1
     off_j = d["syms"].index(c["off"]) if c["off"] else None
@@ -214,13 +279,21 @@ def sim(cfg, start=START, end=OOS[1]):
     vx = d[f"vwap{c['vx']}"] if c["vx"] else None          # sell a holding that closes below its n-day VWAP
     ven = d[f"vwap{c['ventry']}"] if c["ventry"] else None  # buy only names closing above their n-day VWAP
     absm = score_mat("mom", 126, 21) if c["absmom"] else None
+    sid = smooth_id(c["L"], c["skip"]) if c["id_max"] is not None else None
+    R = d["r"]
     slip, brk = c["slip"], c["brk"]
 
     br = d[f"breadth{c['bsma']}"]
     b_on, b_off = c["bthr"]
-    state = {"on": True}
+    state = {"on": True, "eb": 1.0}
+    prev_eb = None
 
     def risk_on(t):
+        if c["bexp"]:
+            lo, hi = c["bexp"]
+            x = (br[t] - lo) / (hi - lo)
+            state["eb"] = float(np.clip(np.floor(x * 4 + 1e-9) / 4, 0.0, 1.0))  # steps of 25%
+            return state["eb"] > 0
         if c["regime"] is None:
             return True
         if c["regime"] == "sma200":
@@ -239,6 +312,7 @@ def sim(cfg, start=START, end=OOS[1]):
     pend_sell = {}       # j -> qty to sell at next open
     pend_buy = {}        # j -> qty to buy at next open
     pnls, eq = [], np.full(T, np.nan)
+    buys = []            # (date, symbol, rupees) of every buy, for checks
     blocked = set()      # stopped-out names, not re-bought until the next rebalance
 
     def last_px(j, t):
@@ -282,6 +356,7 @@ def sim(cfg, start=START, end=OOS[1]):
             turn = q * fpx
             cost = turn + charges(turn, False, brk)
             cash -= cost
+            buys.append((dates[t], d["syms"][j], turn))
             if j in hold:
                 hold[j][0] += q
                 hold[j][1] += cost
@@ -344,6 +419,9 @@ def sim(cfg, start=START, end=OOS[1]):
             trig = True
         if c["ddc"] and m != prev_m:
             trig = True
+        if c["bexp"] and prev_eb is not None and state["eb"] != prev_eb:
+            trig = True
+        prev_eb = state["eb"]
         prev_on, prev_m = on, m
         if not trig:
             continue
@@ -353,6 +431,8 @@ def sim(cfg, start=START, end=OOS[1]):
         # rebalance
         equity = eq[t]
         expo = m * (1.0 - c["gold_core"])
+        if c["bexp"]:
+            expo *= state["eb"]
         if c["vt"]:
             mv = d["mkt_vol20"][t]
             expo *= min(1.0, c["vt"] / mv) if np.isfinite(mv) and mv > 0 else 1.0
@@ -366,10 +446,16 @@ def sim(cfg, start=START, end=OOS[1]):
             ok &= np.isfinite(sc) & np.isfinite(C[t])
         else:
             ok = (d["rank"][t] <= c["N"]) & np.isfinite(sc) & (C[t] >= 20)
+            if c["stocks_only"]:
+                ok &= ~d["etf"]
         if sma_f is not None:
             ok &= C[t] > sma_f[t]
         if absm is not None:
             ok &= absm[t] > 0
+        if sid is not None:
+            ok &= sid[t] <= c["id_max"]
+        if c["volcap"]:
+            ok &= ~(d["vol63"][t] > c["volcap"])
         if ven is not None:
             held = np.zeros(len(ok), bool)
             held[list(hold)] = True
@@ -392,8 +478,19 @@ def sim(cfg, start=START, end=OOS[1]):
             for j in ranked:
                 if len(target) >= c["k"]:
                     break
-                if j not in target:
-                    target.append(j)
+                if j in target:
+                    continue
+                if c["corr_cap"] and target:
+                    win = R[max(t - 125, 0):t + 1]
+                    cc = []
+                    for q in target:
+                        a, b = win[:, j], win[:, q]
+                        f = np.isfinite(a) & np.isfinite(b)
+                        if f.sum() > 60:
+                            cc.append(np.corrcoef(a[f], b[f])[0, 1])
+                    if cc and max(cc) > c["corr_cap"]:
+                        continue
+                target.append(j)
         # weights
         w = {}
         if target:
@@ -411,11 +508,14 @@ def sim(cfg, start=START, end=OOS[1]):
                 oj = liq_j                      # gold itself in a downtrend: park in the liquid fund
             stock_rs = sum(tv.values())
             spare = max(0.0, equity * 0.98 - stock_rs)
-            if on and not (c["vt"] or c["svt"] or c["ddc"]):
+            if on and not (c["vt"] or c["svt"] or c["ddc"] or c["bexp"] or c["spare_off"]):
                 spare = 0.0
-            if c["gold_core"]:
-                spare = max(spare, equity * c["gold_core"])
-            tv[oj] = tv.get(oj, 0.0) + spare
+            core = equity * c["gold_core"]
+            tot = max(spare, core)
+            to_liq = max(0.0, tot - core) * c["off_liq"] if oj != liq_j else 0.0
+            tv[oj] = tv.get(oj, 0.0) + tot - to_liq
+            if to_liq > 0:
+                tv[liq_j] = tv.get(liq_j, 0.0) + to_liq
         stock_hold = [j for j in hold if j not in (off_j, liq_j) and (c["uni"] or j != gold_j)]
         # orders
         for j in list(hold):
@@ -439,6 +539,7 @@ def sim(cfg, start=START, end=OOS[1]):
                 if q >= 1:
                     pend_buy[j] = q
     e = pd.Series(eq[t0:t1 + 1], index=dates[t0:t1 + 1])
+    sim.buys = buys
     sim.last_book = {d["syms"][j]: (h[0], h[1], last_px(j, t1)) for j, h in hold.items()}   # for checks
     return e, np.array(pnls)
 

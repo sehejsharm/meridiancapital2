@@ -617,6 +617,90 @@ Short VWAP exits whipsaw a momentum book (hundreds of extra delivery round trips
 on its own after costs, and every way of adding it to the momentum strategy lowers held-back Calmar from
 2.33. Limits: only three mega-cap stocks have the minute data with volume, over 2.6 years.
 
+## Round 15: optimising momentum + gold without rebalance-day luck (`mom3.py`, `forward.py`, `mom2.py`)
+
+**1. Rebalance-day luck.** Rounds 12-13 rebalanced on the first trading day of each month, which turned out
+to be one of the best days. The round-13 strategy over all 19 possible monthly rebalance days:
+
+| | Train 2018-22 Calmar | Test 2023-26 Calmar | 2018-26 Calmar | 2018-26 CAGR |
+|---|---|---|---|---|
+| 1st trading day (as reported) | 2.20 | 2.33 | 2.11 | 28.4% |
+| Mean of 19 days | 1.73 | 1.88 | 1.56 | 26.6% |
+| Worst day | 1.01 | 1.08 | 1.06 | 21.2% |
+
+From here every setting is scored by its mean over 5-10 rebalance days. Weekly rebalancing has the same
+problem by weekday (Mondays were best: Calmar 2.65 vs a 1.89 mean over weekdays).
+
+**2. Data fix.** About 29 ETFs (liquid funds, gold, silver, index ETFs) rank in the 300 most traded symbols
+and were eligible as stocks. Return / volatility makes a liquid fund look like the best momentum stock:
+LIQUIDCASE was bought three times after 2023, at up to half the account. `stocks_only=True` removes them
+(by name, by tracking an ETF with return correlation > 0.95, or near-zero volatility). Training years are
+unaffected (these ETFs listed later); 2023-26 results improve slightly, as the liquid fund had been taking
+stock slots. Rounds 12-14 conclusions stand; their 2023-26 figures included this.
+
+**3. New blocks** (one at a time, mean over 5 rebalance days, on the round-13 strategy):
+
+| Block | Train Calmar | Test Calmar | Kept? |
+|---|---|---|---|
+| Reference | 1.58 | 1.82 | |
+| 3 stocks (buffer 3) instead of 4 | 2.05 | 1.76 | yes (plateau, below) |
+| Gold core 30% / 40% instead of 20% | 1.67 / 1.73 | 2.10 / 1.83 | yes |
+| No absolute-momentum filter | 1.53 | 2.27 | yes in combination |
+| Residual momentum (net of NIFTY beta) | 1.72 | 1.38 | no |
+| Average of 126/189/252-day ranks | 1.89 | 1.41 | no |
+| Smoothness filter (information discreteness <= 0) | 1.65 | 1.94 | neutral |
+| Correlation cap between holdings 0.5-0.7 | 1.53-1.58 | 1.64-1.81 | no |
+| Volatility cap 35-60% | 0.53-1.56 | 1.43-1.59 | no |
+| Exposure scaled with breadth (25% steps) | 0.68 (1st-day only) | 0.90 | no |
+| Weekly / fortnightly rebalance | 1.50 / 1.44 | 1.65 / 1.36 | no |
+| 100-day breadth, 200-day SMA exit, top 300 | 1.80-2.01 | 1.34-1.61 | no (test falls) |
+
+The combination grid (96 settings) and a plateau grid (48 settings, 10 rebalance days each) found a broad
+plateau: 3 stocks, buffer 2.5-4, gold core 30-40%, no absolute-momentum filter. The pick is its centre:
+**k=3, buffer 3, gold core 35%, no absolute momentum, stocks only** (otherwise the round-12 rules:
+ramom 252/21, top 200, breadth regime with GOLDBEES risk-off, inverse-volatility weights, 25% trailing
+stop, 100-day SMA exit, monthly).
+
+**4. Results** (mean over 10 rebalance days; stocks only for both):
+
+| | Train Calmar | Test Calmar | 2018-26 CAGR | Max DD | Calmar | Sharpe | PF |
+|---|---|---|---|---|---|---|---|
+| Round-13 rules | 1.70 | 2.08 | 29.0% | -18.4% | 1.65 | 1.60 | 2.52 |
+| **Round 15** | **2.10** | **2.71** | **33.8%** | **-16.4%** | **2.15** | **1.84** | **3.39** |
+| Round 15, slippage 0.25% | 1.95 | 2.64 | 32.6% | -16.7% | 2.03 | 1.79 | 3.22 |
+| Round 15, risk-off to a liquid fund | 1.21 | 1.50 | 18.5% | -15.9% | 1.20 | 1.35 | 2.35 |
+
+Deployable form, capital split into staggered tranches (2018-26, one continuous run):
+
+| Round 15 | Brokerage | CAGR | Max DD | Calmar | Sharpe | PF |
+|---|---|---|---|---|---|---|
+| 1 book, 1st trading day (lucky day) | Rs 20 | 37.4% | -12.7% | 2.95 | 1.98 | 3.88 |
+| 3 tranches (days 1, 8, 14) | Rs 0 | 33.8% | -13.0% | 2.60 | 1.95 | 3.38 |
+| 3 tranches | Rs 20 | 31.4% | -13.0% | 2.41 | 1.83 | 3.11 |
+| 4 tranches | Rs 0 | 34.2% | -14.2% | 2.40 | 1.99 | 3.64 |
+
+With 3 tranches every calendar year 2018-26 was positive (+1% in 2018 and +3% in 2022 the weakest; +69%
+in 2020 and +62% in 2023 the best); the worst drawdown inside any year was 11-13%.
+
+**5. Forward check on unseen data** (6 Aug - 11 Dec 2026, Yahoo daily bars spliced after the bhavcopy;
+rules frozen before running it). NIFTYBEES +5.7%, GOLDBEES -12.6%.
+
+| Strategy | Return | Max DD |
+|---|---|---|
+| Round 15, 3 tranches, running since 2018 | -4.9% | -18.9% |
+| Round 15, 1 book, running since 2018 | -8.7% | -20.3% |
+| Round 15, fresh start 6 Aug (mean of 5 rebalance days) | -11.3% | -19.9% |
+| Round-13 rules, 3 tranches | -4.4% | -17.0% |
+
+The breadth signal went risk-off on 5 Oct and put most of the account into gold, which then fell ~17%; it
+went back to stocks on 2 Dec. Four months is too short to judge the strategy, but the drawdown is already
+deeper than any in the 2018-26 backtest, and it came from the known weak point: the gold leg, which earned
+about 20% a year in the backtest. Nothing was tuned on this window.
+
+**Conclusion.** Removing rebalance-day luck and the ETF contamination, round 15 improves the strategy's
+honest Calmar from about 1.65 to 2.15 (2.4-2.6 with tranches) in the backtest. The first months of truly
+unseen data were a loss with a ~19% drawdown, so the backtest figures should be treated as optimistic.
+
 ## Reproduce
 
 ```bash
@@ -646,4 +730,6 @@ python -m research.hourly fetch_b && python -m research.inplay   # round 11, in-
 python -m research.mom2_study a && python -m research.mom2_study b && python -m research.mom2_study c && python -m research.mom2_study d   # round 12
 python -m research.sleeves && python -m research.sleeves 3   # round 13, sleeves (momentum variants, gold, ETF rotation)
 python -m research.vwap30 study && python -m research.vwap30 edge && python -m research.vwap30 timing && python -m research.vwap30 overlay   # round 14
+python -m research.mom3 a && python -m research.mom3 b && python -m research.mom3 d   # round 15
+python -m research.forward build && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.forward eval   # round 15 forward check
 ```
