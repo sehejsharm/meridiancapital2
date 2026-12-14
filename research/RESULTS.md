@@ -755,6 +755,51 @@ CAGR averages about 40% with drawdowns of 16-20% in the backtest, but it is lump
 (2018, 2022, 2024 at +7%) and most of the gain in 2020, 2021, 2023 and 2025. The 2018-22 training years
 alone give about 31%; the 2023-26 years, seen in earlier rounds, give about 50%.
 
+## Round 17: consistency and low drawdown (`mom5.py`)
+
+**Brief.** Steadier results and a much lower drawdown than round 16 (39% CAGR, -17% DD, flat 2018/2022).
+New metrics: worst rolling 12-month return, share of 12-month windows ending positive, share of positive
+months, worst calendar year, longest time under water, Ulcer index.
+
+**Stage A: making the momentum sleeve itself smoother** (round 16, 3 tranches, 23 variants). Its drawdown
+floor is about -15 to -17% whatever is changed. More stocks makes it worse (k=6: -22.5%, k=8: -23.4%).
+Volatility targeting on its own returns (svt 0.15-0.25) improves the worst 12 months (-11.6% -> -6.7 to
+-10.0%) and positive 12-month windows (91% -> 93-96%) for 2-7 points of CAGR; stricter regime, tighter or
+ATR stops and faster SMA exits all do worse.
+
+**Stage B: mixing sleeves**, rebalanced monthly (0.15% cost on the traded amount): momentum (round 16),
+gold-trend (GOLDBEES while above its 200-day SMA, else cash), an ETF trend basket (index / gold / silver /
+US / Hong Kong ETFs each held while above its 200-day SMA, inverse-volatility weights) and cash at 4.5% a
+year. Daily-return correlations: momentum vs gold-trend 0.18, vs ETF basket 0.38, vs cash 0. Weights in 5%
+steps (1,771 mixes), chosen on 2018-22 only as the highest CAGR under a drawdown cap. The ETF basket never
+earned a weight. Picks:
+
+| 2018-07..2026-08 | CAGR | Max DD | Calmar | Sharpe | Worst 12m | 12m windows > 0 | Months > 0 | Longest under water |
+|---|---|---|---|---|---|---|---|---|
+| Steady: 30% momentum / 35% gold-trend / 35% cash | 20.1% | -10.8% | 1.86 | 1.97 | -1.7% | 99% | 72% | 171 days |
+| Balanced: 65% momentum / 35% gold-trend | 32.9% | -12.8% | 2.57 | 1.90 | -5.5% | 96% | 69% | 217 days |
+| Round 16 alone | 39.4% | -16.8% | 2.34 | 1.74 | -11.6% | 91% | 62% | 196 days |
+
+Train 2018-22 / test 2023-26: steady 15.4% (-5.9%) / 26.2% (-10.8%); balanced 25.0% (-11.6%) / 43.8%
+(-12.6%). The test drawdown is larger than the train drawdown the weights were chosen for. Forward window
+(6 Aug - 11 Dec 2026): steady -0.3% (DD -5.3%), balanced -1.6% (DD -9.1%), round 16 -2.2% (DD -10.1%).
+
+Yearly (2018 is July-December):
+
+| | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to Aug |
+|---|---|---|---|---|---|---|---|---|---|
+| Steady | -1.5% | +10.9% | +39.3% | +22.0% | +2.6% | +29.8% | +10.8% | +36.9% | +17.2% |
+| Balanced | -3.3% | +12.4% | +73.9% | +42.9% | +1.1% | +60.2% | +11.7% | +52.4% | +33.9% |
+| Round 16 | -3.0% | +9.1% | +96.7% | +63.9% | -0.3% | +90.0% | +6.7% | +42.2% | +48.6% |
+
+**Gold stress.** Gold-trend earned 18.6% a year in 2018-26. With 10% a year taken off gold's return while
+held: steady 16.6% CAGR, -11.2% DD, worst 12 months -4.7%; balanced 29.1%, -13.2%, -8.4%.
+
+**Conclusion.** Mixing the momentum strategy with trend-filtered gold and cash is what lowers the
+drawdown: halving the momentum share roughly halves the drawdown and the worst 12 months, and raises the
+share of positive 12-month windows to 96-99%. The cost is CAGR, about 6-7 points per 3 points of drawdown.
+Weak years (2018, 2022) stay weak in every mix, just smaller.
+
 ## Reproduce
 
 ```bash
@@ -787,4 +832,5 @@ python -m research.vwap30 study && python -m research.vwap30 edge && python -m r
 python -m research.mom3 a && python -m research.mom3 b && python -m research.mom3 d   # round 15
 python -m research.forward build && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.forward eval   # round 15 forward check
 MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 a && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 b && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom4 c   # round 16
+MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom5 a && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom5 b && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.mom5 c   # round 17
 ```
