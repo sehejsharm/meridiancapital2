@@ -1,0 +1,358 @@
+"""Round 12: monthly-momentum family rebuilt as a daily mark-to-market portfolio engine, Rs 50,000.
+
+Targets (per the brief): trade profit factor > 1.2, Sharpe > 1, CAGR > 50%, max drawdown < 20%.
+
+Engine (decisions on day t's close, orders at day t+1's open):
+* universe: top N by 60-day median traded value known at t (survivorship-free, round 8 panel), price >= Rs 20
+* entry score (one of): mom (C[t-skip] / C[t-L] - 1), ramom (mom / 63-day volatility), clenow (annualised
+  90-day log-regression slope x R^2), hi52 (close / 52-week high), blend (average rank of mom126, mom252, hi52)
+* filters: stock above its own SMA (optional), absolute momentum > 0 (optional)
+* hold: top k, rebalanced monthly / every two weeks / weekly, a holding kept while it ranks within k x buffer
+* sizing: equal or inverse-volatility weights of current equity (compounding), whole shares; holdings re-sized
+  at rebalances when more than 30% off target
+* risk management: market regime (NIFTYBEES above its SMA, or breadth of the top 200 above their 200-day SMA),
+  checked at rebalances or daily; volatility targeting (exposure = min(1, target / 20-day NIFTYBEES vol));
+  when risk-off, the capital goes to cash or GOLDBEES / LIQUIDBEES
+* exits: rank (at rebalance), trailing stop from the highest close (percent or ATR multiple), close below SMA
+* costs: delivery charges per order (Rs 20 brokerage, STT 0.1% each side, stamp 0.015% on buys, exchange,
+  SEBI, GST, DP Rs 15.93 per sell) and slippage per fill
+Metrics: CAGR and max drawdown on the daily equity curve; Sharpe from daily returns (x sqrt 248, risk-free 0);
+trade PF from realised P&L per sell (partial sells included).
+"""
+from __future__ import annotations
+
+import itertools
+import json
+import sys
+from functools import lru_cache
+from multiprocessing import Pool
+
+import numpy as np
+import pandas as pd
+
+from research import equity as E
+
+CAP = 50_000.0
+START = "2018-07-01"          # first trading month once every lookback (252 days) is available
+IS_END = "2022-12-31"
+OOS = ("2023-01-01", "2026-08-05")
+BASE = dict(N=200, score="mom", L=126, skip=21, k=5, reb="M", buf=2.0, sma_f=200, absmom=False,
+            regime="sma200", regime_daily=False, off=None, sizing="eq", vt=None, stop=None, sma_exit=None,
+            slip=0.001, brk=20.0)
+
+
+# ── data ─────────────────────────────────────────────────────────────────────────────────────────────
+def _roll_sum(a, n):
+    c = np.nancumsum(np.nan_to_num(a), axis=0)
+    out = np.full_like(c, np.nan)
+    out[n - 1:] = c[n - 1:] - np.vstack([np.zeros((1, c.shape[1])), c[:-n]])
+    cnt = np.cumsum(np.isfinite(a), axis=0)
+    cn = np.full_like(c, np.nan)
+    cn[n - 1:] = cnt[n - 1:] - np.vstack([np.zeros((1, c.shape[1])), cnt[:-n]])
+    out[cn < n] = np.nan
+    return out
+
+
+@lru_cache(maxsize=1)
+def D():
+    p = E.panel()
+    keep = np.flatnonzero(np.nanmin(p.rank, axis=0) <= 300).tolist()
+    for s in ("NIFTYBEES", "GOLDBEES", "LIQUIDBEES"):
+        if s in p.syms and p.syms.index(s) not in keep:
+            keep.append(p.syms.index(s))
+    syms = [p.syms[j] for j in keep]
+    C, O, H, L, rank = (a[:, keep] for a in (p.C, p.O, p.H, p.L, p.rank))
+    T = len(p.dates)
+    lc = np.log(C)
+    r = np.vstack([np.full((1, C.shape[1]), np.nan), np.diff(lc, axis=0)])
+    d = {"dates": p.dates, "syms": syms, "C": C, "O": O, "H": H, "L": L, "rank": rank}
+    for n in (50, 100, 200):
+        d[f"sma{n}"] = pd.DataFrame(C).rolling(n, min_periods=n).mean().to_numpy()
+    d["vol63"] = pd.DataFrame(r).rolling(63, min_periods=50).std().to_numpy() * np.sqrt(248)
+    pc = np.vstack([np.full((1, C.shape[1]), np.nan), C[:-1]])
+    tr = np.fmax(H - L, np.fmax(np.abs(H - pc), np.abs(L - pc)))
+    d["atr20"] = pd.DataFrame(tr).rolling(20, min_periods=15).mean().to_numpy()
+    d["hi52"] = C / pd.DataFrame(H).rolling(252, min_periods=200).max().to_numpy()
+    # 90-day log-regression slope and R^2 (vectorised with rolling sums)
+    n = 90
+    k = np.arange(T, dtype=float)[:, None]
+    Sy, Sky, Syy = _roll_sum(lc, n), _roll_sum(lc * k, n), _roll_sum(lc * lc, n)
+    kbar = k - (n - 1) / 2
+    Sxx = n * (n * n - 1) / 12
+    Sxy = Sky - kbar * Sy
+    sst = Syy - Sy * Sy / n
+    slope = Sxy / Sxx
+    r2 = np.clip(Sxy * Sxy / (Sxx * np.where(sst > 1e-12, sst, np.nan)), 0, 1)
+    d["clenow"] = (np.exp(248 * slope) - 1) * r2
+    nb = syms.index("NIFTYBEES")
+    m = C[:, nb]
+    for n_ in (100, 200):
+        d[f"mkt_up{n_}"] = m > pd.Series(m).rolling(n_, min_periods=n_).mean().to_numpy()
+    mr = pd.Series(np.r_[np.nan, np.diff(np.log(m))])
+    d["mkt_vol20"] = mr.rolling(20, min_periods=15).std().to_numpy() * np.sqrt(248)
+    with np.errstate(invalid="ignore"):
+        top = rank <= 200
+        d["breadth"] = np.nansum((C > d["sma200"]) & top, axis=1) / np.maximum(np.sum(top & np.isfinite(d["sma200"]), axis=1), 1)
+    return d
+
+
+@lru_cache(maxsize=16)
+def score_mat(score, L, skip):
+    d = D()
+    C = d["C"]
+    sh = lambda a, s: np.vstack([np.full((s, a.shape[1]), np.nan), a[:-s]]) if s else a  # noqa: E731
+    if score == "mom":
+        return sh(C, skip) / sh(C, L) - 1
+    if score == "ramom":
+        return (sh(C, skip) / sh(C, L) - 1) / d["vol63"]
+    if score == "clenow":
+        return d["clenow"]
+    if score == "hi52":
+        return d["hi52"]
+    if score == "blend":
+        parts = [sh(C, 21) / sh(C, 126) - 1, sh(C, 21) / sh(C, 252) - 1, d["hi52"]]
+        ranks = [pd.DataFrame(np.where(d["rank"] <= 300, x, np.nan)).rank(axis=1, pct=True).to_numpy() for x in parts]
+        return np.nanmean(np.stack(ranks), axis=0)
+    raise ValueError(score)
+
+
+def charges(turn, sell, brk):
+    exch, sebi = turn * 0.0000297, turn * 1e-6
+    return brk + exch + sebi + turn * 0.001 + (0 if sell else turn * 0.00015) + 0.18 * (brk + exch + sebi) + (15.93 if sell else 0)
+
+
+def reb_days(dates, reb):
+    if reb == "M":
+        flag = np.r_[True, dates[1:].month != dates[:-1].month]
+    elif reb == "2W":
+        wk = (dates - pd.Timestamp("2017-01-02")).days // 14
+        flag = np.r_[True, wk[1:] != wk[:-1]]
+    else:
+        wk = (dates - pd.Timestamp("2017-01-02")).days // 7
+        flag = np.r_[True, wk[1:] != wk[:-1]]
+    return flag
+
+
+# ── simulator ────────────────────────────────────────────────────────────────────────────────────────
+def sim(cfg, start=START, end=OOS[1]):
+    c = dict(BASE, **cfg)
+    d = D()
+    dates, C, O = d["dates"], d["C"], d["O"]
+    T = len(dates)
+    S = score_mat(c["score"], c["L"], c["skip"])
+    isreb = reb_days(dates, c["reb"])
+    t0 = int(np.searchsorted(dates, pd.Timestamp(start)))
+    t1 = int(np.searchsorted(dates, pd.Timestamp(end), side="right")) - 1
+    off_j = d["syms"].index(c["off"]) if c["off"] else None
+    sma_f = d[f"sma{c['sma_f']}"] if c["sma_f"] else None
+    sma_x = d[f"sma{c['sma_exit']}"] if c["sma_exit"] else None
+    absm = score_mat("mom", 126, 21) if c["absmom"] else None
+    slip, brk = c["slip"], c["brk"]
+
+    def risk_on(t):
+        if c["regime"] is None:
+            return True
+        if c["regime"] == "sma200":
+            return bool(d["mkt_up200"][t])
+        if c["regime"] == "sma100":
+            return bool(d["mkt_up100"][t])
+        if c["regime"] == "breadth":
+            return d["breadth"][t] >= 0.5
+        if c["regime"] == "both":
+            return bool(d["mkt_up200"][t]) and d["breadth"][t] >= 0.5
+        raise ValueError(c["regime"])
+
+    cash = CAP
+    hold = {}            # j -> [qty, basis_rs, entry_t, peak_close]
+    pend_sell = {}       # j -> qty to sell at next open
+    pend_buy = {}        # j -> qty to buy at next open
+    pnls, eq = [], np.full(T, np.nan)
+    blocked = set()      # stopped-out names, not re-bought until the next rebalance
+
+    def last_px(j, t):
+        b = t
+        while b > 0 and not np.isfinite(C[b, j]):
+            b -= 1
+        return C[b, j]
+
+    for t in range(t0, t1 + 1):
+        # 1. execute orders decided yesterday, at today's open: sells first, then buys within cash
+        for j, q in list(pend_sell.items()):
+            px = O[t, j]
+            if not np.isfinite(px):
+                if np.isfinite(C[t:min(t + 6, T), j]).any():
+                    continue                              # suspended for a day: retry tomorrow
+                px = last_px(j, t)                        # gone: out at the last price
+            del pend_sell[j]
+            h = hold[j]
+            q = min(q, h[0])
+            turn = q * px * (1 - slip)
+            proceeds = turn - charges(turn, True, brk)
+            basis = h[1] * q / h[0]
+            cash += proceeds
+            pnls.append(proceeds - basis)
+            h[0] -= q
+            h[1] -= basis
+            if h[0] <= 0:
+                del hold[j]
+        for j, q in list(pend_buy.items()):
+            del pend_buy[j]
+            px = O[t, j]
+            if not np.isfinite(px) or px <= 0:
+                continue
+            fpx = px * (1 + slip)
+            q = int(min(q, (cash - brk * 1.2) // (fpx * 1.0012)))
+            if q < 1:
+                continue
+            turn = q * fpx
+            cost = turn + charges(turn, False, brk)
+            cash -= cost
+            if j in hold:
+                hold[j][0] += q
+                hold[j][1] += cost
+            else:
+                hold[j] = [q, cost, t, C[t, j] if np.isfinite(C[t, j]) else px]
+        # 2. mark to market
+        val = 0.0
+        for j, h in hold.items():
+            cpx = C[t, j] if np.isfinite(C[t, j]) else last_px(j, t)
+            val += h[0] * cpx
+            if np.isfinite(C[t, j]):
+                h[3] = max(h[3], C[t, j])
+        eq[t] = cash + val
+        if t == t1:
+            break
+        # 3. decisions at today's close
+        on = risk_on(t)
+        stock_hold = [j for j in hold if j != off_j]
+        # daily exits
+        for j in stock_hold:
+            if j in pend_sell or not np.isfinite(C[t, j]):
+                continue
+            why = None
+            if c["stop"] is not None:
+                kind, v = c["stop"]
+                lvl = hold[j][3] * (1 - v) if kind == "pct" else hold[j][3] - v * d["atr20"][t, j]
+                if C[t, j] < lvl:
+                    why = "stop"
+            if why is None and sma_x is not None and C[t, j] < sma_x[t, j]:
+                why = "sma"
+            if why is None and c["regime_daily"] and not on:
+                why = "regime"
+            if why:
+                pend_sell[j] = hold[j][0]
+                blocked.add(j)
+        if not isreb[t]:     # entries only at rebalances (after a daily regime exit, re-entry waits for the next one)
+            continue
+        blocked.clear()
+        # rebalance
+        equity = eq[t]
+        expo = 1.0
+        if c["vt"]:
+            mv = d["mkt_vol20"][t]
+            expo = min(1.0, c["vt"] / mv) if np.isfinite(mv) and mv > 0 else 1.0
+        sc = S[t]
+        ok = (d["rank"][t] <= c["N"]) & np.isfinite(sc) & (C[t] >= 20)
+        if sma_f is not None:
+            ok &= C[t] > sma_f[t]
+        if absm is not None:
+            ok &= absm[t] > 0
+        if off_j is not None:
+            ok[off_j] = False
+        nbj = d["syms"].index("NIFTYBEES")
+        ok[nbj] = False
+        order = np.argsort(-np.where(ok, sc, -np.inf))
+        ranked = [int(j) for j in order[: max(int(c["k"] * c["buf"]) + c["k"], 1)] if ok[j]]
+        target = []
+        if on:
+            zone = set(ranked[: int(round(c["k"] * c["buf"]))])
+            target = [j for j in stock_hold if j in zone and j not in pend_sell]
+            for j in ranked:
+                if len(target) >= c["k"]:
+                    break
+                if j not in target:
+                    target.append(j)
+        # weights
+        w = {}
+        if target:
+            if c["sizing"] == "ivol":
+                iv = np.array([1 / max(d["vol63"][t, j], 0.05) if np.isfinite(d["vol63"][t, j]) else 1 / 0.4 for j in target])
+                iv = np.minimum(iv / iv.sum(), 2.0 / c["k"])
+                iv = iv / iv.sum() * min(1.0, len(target) / c["k"]) if len(target) < c["k"] else iv / iv.sum()
+                w = {j: x for j, x in zip(target, iv)}
+            else:
+                w = {j: 1.0 / c["k"] for j in target}
+        tv = {j: equity * expo * x for j, x in w.items()}
+        if off_j is not None:
+            stock_rs = sum(tv.values())
+            tv[off_j] = max(0.0, equity * 0.98 - stock_rs) if (not on or c["vt"]) else 0.0
+        # orders
+        for j in list(hold):
+            if j in pend_sell:
+                continue
+            cur = hold[j][0] * C[t, j] if np.isfinite(C[t, j]) else 0
+            want = tv.get(j, 0.0)
+            if want <= 0:
+                pend_sell[j] = hold[j][0]
+            elif cur > want * 1.3 and np.isfinite(C[t, j]):
+                q = int((cur - want) // C[t, j])
+                if q >= 1:
+                    pend_sell[j] = q
+            elif cur < want * 0.7 and np.isfinite(C[t, j]):
+                q = int((want - cur) // C[t, j])
+                if q >= 1:
+                    pend_buy[j] = q
+        for j, want in tv.items():
+            if j not in hold and want > 0 and np.isfinite(C[t, j]) and C[t, j] > 0:
+                q = int(want // (C[t, j] * (1 + slip)))
+                if q >= 1:
+                    pend_buy[j] = q
+    e = pd.Series(eq[t0:t1 + 1], index=dates[t0:t1 + 1])
+    sim.last_book = {d["syms"][j]: (h[0], h[1], last_px(j, t1)) for j, h in hold.items()}   # for checks
+    return e, np.array(pnls)
+
+
+def metrics(e, pnls, a=None, b=None):
+    if a is not None:
+        e = e[(e.index >= pd.Timestamp(a)) & (e.index <= pd.Timestamp(b))]
+        # trade P&L is not date-stamped in the series; recomputed per window by the caller when needed
+    r = e.pct_change().dropna()
+    yrs = (e.index[-1] - e.index[0]).days / 365.25
+    cagr = (e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1
+    dd = (e / e.cummax() - 1).min()
+    sh = r.mean() / r.std() * np.sqrt(248) if r.std() > 0 else 0
+    out = {"cagr%": round(100 * cagr, 1), "sharpe": round(sh, 2), "maxdd%": round(100 * dd, 1),
+           "calmar": round(cagr / -dd, 2) if dd < 0 else 0}
+    if pnls is not None:
+        w, l = pnls[pnls > 0].sum(), -pnls[pnls < 0].sum()
+        out.update({"pf": round(w / l, 2) if l > 0 else 99.0, "trades": len(pnls)})
+    return out
+
+
+def evaluate(cfg):
+    """IS and OOS metrics. Each period is simulated from scratch (fresh Rs 50,000) so PF is per period."""
+    out = {}
+    for tag, (a, b) in (("is", (START, IS_END)), ("oos", OOS)):
+        e, p = sim(cfg, a, b)
+        out.update({f"{tag}_{k}": v for k, v in metrics(e, p).items()})
+    return out
+
+
+def _job(cfg):
+    try:
+        return dict(cfg=json.dumps(cfg), **evaluate(cfg))
+    except Exception as ex:  # noqa: BLE001
+        return dict(cfg=json.dumps(cfg), err=str(ex)[:100])
+
+
+def run_jobs(cfgs, name):
+    D()
+    with Pool(4) as pool:
+        rows = pool.map(_job, cfgs, chunksize=2)
+    df = pd.DataFrame(rows)
+    df.to_csv(f"{E.D.DATA}/cache/{name}.csv", index=False)
+    return df
+
+
+if __name__ == "__main__":
+    print(json.dumps(evaluate(json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}), indent=1))
