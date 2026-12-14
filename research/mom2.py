@@ -38,7 +38,8 @@ IS_END = "2022-12-31"
 OOS = ("2023-01-01", "2026-08-05")
 BASE = dict(N=200, score="mom", L=126, skip=21, k=5, reb="M", buf=2.0, sma_f=200, absmom=False,
             regime="sma200", regime_daily=False, off=None, sizing="eq", vt=None, stop=None, sma_exit=None,
-            slip=0.001, brk=20.0)
+            slip=0.001, brk=20.0, lev=1.0)
+MTF_RATE = 0.15               # interest on borrowed money (broker margin trading facility), per year
 
 
 # ── data ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -176,6 +177,8 @@ def sim(cfg, start=START, end=OOS[1]):
         return C[b, j]
 
     for t in range(t0, t1 + 1):
+        if cash < 0 and t > t0:   # margin interest on borrowed cash, calendar-day accrual
+            cash -= -cash * MTF_RATE * (dates[t] - dates[t - 1]).days / 365
         # 1. execute orders decided yesterday, at today's open: sells first, then buys within cash
         for j, q in list(pend_sell.items()):
             px = O[t, j]
@@ -201,7 +204,8 @@ def sim(cfg, start=START, end=OOS[1]):
             if not np.isfinite(px) or px <= 0:
                 continue
             fpx = px * (1 + slip)
-            q = int(min(q, (cash - brk * 1.2) // (fpx * 1.0012)))
+            room = cash + (c["lev"] - 1.0) * max(eq[t - 1] if t > t0 and np.isfinite(eq[t - 1]) else CAP, 0.0)
+            q = int(min(q, (room - brk * 1.2) // (fpx * 1.0012)))
             if q < 1:
                 continue
             turn = q * fpx
@@ -282,7 +286,7 @@ def sim(cfg, start=START, end=OOS[1]):
                 w = {j: x for j, x in zip(target, iv)}
             else:
                 w = {j: 1.0 / c["k"] for j in target}
-        tv = {j: equity * expo * x for j, x in w.items()}
+        tv = {j: equity * expo * c["lev"] * x for j, x in w.items()}
         if off_j is not None:
             stock_rs = sum(tv.values())
             tv[off_j] = max(0.0, equity * 0.98 - stock_rs) if (not on or c["vt"]) else 0.0
