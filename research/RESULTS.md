@@ -745,7 +745,7 @@ lengths are interchangeable). Forward returns here are from a fresh start on 6 A
 | Round 16 + 10% gold core | 37.0% | -15.3% | 2.42 | 1.78 | 2.69 | 28.8% | 49.1% |
 
 Over 7 different sets of tranche days: CAGR 37.5-42.3% (mean 39.7%), max DD -16.0 to -20.3% (mean -17.2%);
-with the 10% core, 34.9-40.6% and -15.6% mean / -17.8% worst. Yearly (round 16): 2018 -3.0%, 2019 +9.1%,
+with the 10% core, CAGR 37.6% mean / 34.9% worst and max DD -15.6% mean / -17.8% worst. Yearly (round 16): 2018 -3.0%, 2019 +9.1%,
 2020 +96.7%, 2021 +63.9%, 2022 -0.3%, 2023 +90.0%, 2024 +6.7%, 2025 +42.2%, 2026 to Aug +48.6%; worst
 drawdown inside any year -16.8%. Forward window (fresh start 6 Aug): -2.2%, max DD -10.1%, against NIFTYBEES
 +5.7% and GOLDBEES -12.6%.
