@@ -41,7 +41,7 @@ BASE = dict(N=200, score="mom", L=126, skip=21, k=5, reb="M", buf=2.0, sma_f=200
             slip=0.001, brk=20.0, lev=1.0,
             # round 12b (drawdown / Calmar blocks); defaults reproduce round 12
             bthr=(0.5, 0.5), bsma=200, flip_reb=False, refill=False, gold_core=0.0, gold_trend=False,
-            ddc=None, svt=None, cap=None, uni=None)
+            ddc=None, svt=None, vx=None, vx_band=0.0, vx_rebuy=False, ventry=None, cap=None, uni=None)
 MTF_RATE = 0.15               # interest on borrowed money (broker margin trading facility), per year
 
 
@@ -98,6 +98,7 @@ def D():
             keep.append(p.syms.index(s))
     syms = [p.syms[j] for j in keep]
     C, O, H, L, rank = (a[:, keep].copy() for a in (p.C, p.O, p.H, p.L, p.rank))
+    V = p.V[:, keep].copy()
     # Nasdaq-100 ETF: traded as N100 until 15 Jun 2021, then as MON100 (same fund); stitch into MON100
     if "N100" in syms and "MON100" in syms:
         a, b = syms.index("N100"), syms.index("MON100")
@@ -144,6 +145,14 @@ def D():
             d[f"breadth{n_}"] = np.nansum((C > sm) & top, axis=1) / np.maximum(np.sum(top & np.isfinite(sm), axis=1), 1)
         d["breadth"] = d["breadth200"]
     g = syms.index("GOLDBEES")
+    # rolling n-day VWAP from daily typical price x volume (round 14); a split inside the window only
+    # shifts the weights between days, as the prices themselves are adjusted
+    tp = (H + L + C) / 3.0
+    Vf = np.where(np.isfinite(V) & np.isfinite(tp), V, 0.0)
+    pv = np.where(Vf > 0, tp * Vf, 0.0)
+    for n_ in (3, 5, 10, 20, 50):
+        sv = pd.DataFrame(Vf).rolling(n_, min_periods=1).sum().to_numpy()
+        d[f"vwap{n_}"] = np.where(sv > 0, pd.DataFrame(pv).rolling(n_, min_periods=1).sum().to_numpy() / np.where(sv > 0, sv, 1), np.nan)
     d["gold_up"] = C[:, g] > pd.Series(C[:, g]).ffill().rolling(200, min_periods=150).mean().to_numpy()
     return d
 
@@ -202,6 +211,8 @@ def sim(cfg, start=START, end=OOS[1]):
     uni_ix = [d["syms"].index(x) for x in (c["uni"] or []) if x in d["syms"]]
     sma_f = d[f"sma{c['sma_f']}"] if c["sma_f"] else None
     sma_x = d[f"sma{c['sma_exit']}"] if c["sma_exit"] else None
+    vx = d[f"vwap{c['vx']}"] if c["vx"] else None          # sell a holding that closes below its n-day VWAP
+    ven = d[f"vwap{c['ventry']}"] if c["ventry"] else None  # buy only names closing above their n-day VWAP
     absm = score_mat("mom", 126, 21) if c["absmom"] else None
     slip, brk = c["slip"], c["brk"]
 
@@ -301,6 +312,8 @@ def sim(cfg, start=START, end=OOS[1]):
                     why = "stop"
             if why is None and sma_x is not None and C[t, j] < sma_x[t, j]:
                 why = "sma"
+            if why is None and vx is not None and C[t, j] < vx[t, j] * (1 - c["vx_band"]):
+                why = "vwap"
             if why is None and c["regime_daily"] and not on:
                 why = "regime"
             if why:
@@ -308,6 +321,14 @@ def sim(cfg, start=START, end=OOS[1]):
                 if why != "regime":
                     blocked.add(j)
                     freed = True
+        # VWAP re-buy: a name sold on the VWAP exit is released once it closes back above its VWAP
+        if vx is not None and c["vx_rebuy"] and on:
+            back = [j for j in blocked if np.isfinite(C[t, j]) and C[t, j] > vx[t, j] * (1 + c["vx_band"])]
+            for j in back:
+                blocked.discard(j)
+            rebuy_now = bool(back)
+        else:
+            rebuy_now = False
         # drawdown brake on the account's own equity
         m = 1.0
         if c["ddc"]:
@@ -318,6 +339,8 @@ def sim(cfg, start=START, end=OOS[1]):
         if c["flip_reb"] and prev_on is not None and on != prev_on:
             trig = True
         if c["refill"] and freed and on:
+            trig = True
+        if rebuy_now:
             trig = True
         if c["ddc"] and m != prev_m:
             trig = True
@@ -347,6 +370,10 @@ def sim(cfg, start=START, end=OOS[1]):
             ok &= C[t] > sma_f[t]
         if absm is not None:
             ok &= absm[t] > 0
+        if ven is not None:
+            held = np.zeros(len(ok), bool)
+            held[list(hold)] = True
+            ok &= (C[t] > ven[t]) | held
         if off_j is not None:
             ok[off_j] = False
         if not c["uni"]:

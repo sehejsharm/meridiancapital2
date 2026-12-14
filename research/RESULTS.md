@@ -566,6 +566,57 @@ gold weight is a trade-off along a flat ridge (more gold: lower drawdown and
 slightly lower CAGR). Caveat: gold rose ~20%/yr over 2018-26, so the gold
 sleeve's contribution is flattered by its period.
 
+## Round 14: the 30-minute VWAP rule, alone and inside the momentum portfolio (`vwap30.py`, `mom2.py`)
+
+**Rule tested (as specified by the account owner).** 5-minute bars; rolling VWAP of the last 60 minutes
+(12 bars). At each 30-minute candle close (09:45 ... 15:15): close above the VWAP -> long, below -> sell
+(exit a long, or go short intraday). Exit on the opposite signal, an initial stop or a trailing stop.
+Target chosen per stock on a training split. Fill at the next 5-minute open plus 0.03% slippage; stops and
+targets watched on 5-minute bars (stop assumed first when both are in one bar); intraday square-off 15:20.
+
+**Data.** The only free minute data with volume found: AI-king 1-minute bars for RELIANCE, TCS and
+BHARTIARTL, 2023-08-10 to 2026-03-09 (its NIFTY and BANKNIFTY files have no volume; Yahoo keeps 5- and
+30-minute bars for 60 days only). Train 2023-08-10..2024-12-31, test 2025-01-01..2026-03-09.
+
+**Grid.** 2,048 settings per stock (6,144 runs): mode {intraday long+short, intraday long only, long only
+held overnight on delivery} x band around the VWAP {0, 0.1, 0.2, 0.4%} x stop {none, 0.5, 1, 2%} x
+trailing stop {none, 0.5, 1, 2%} x target {none, 1, 2, 4%} x re-entry {any time, only after the signal
+flips} x VWAP window {reset daily, continuous}.
+
+| | Result |
+|---|---|
+| Settings with PF > 1 | 1.2% in training, 0.9% in test |
+| Median PF by stock and mode | 0.46-0.63 training, 0.39-0.50 test |
+| Best per stock/mode on training Calmar -> test | 8 of 9 lose in test; the one winner (RELIANCE, delivery, PF 0.75 in training) is luck |
+| Raw edge of the bare rule (no stops, no slippage) | -0.7 to +2.7 bps per trade unbanded; +1 to +16 bps with a 0.4% band in training, -8 to +7 in test |
+| Cost per round trip | 8.2 bps charges + ~6 bps slippage |
+
+The signal flips 2-3 times a day per stock, and its edge before costs is about zero, so the costs decide
+the result. This matches rounds 9-11.
+
+**As an intraday buy-timing tool** (wait for the first 30-minute close above the VWAP instead of buying at
+the open): +1.9 to +4.2 bps better than the open, -2.9 to +4.1 bps vs the close. With about 20 momentum
+buys a year this is worth under 0.1% CAGR, which is noise.
+
+**Moved to daily bars inside the momentum + 20% gold portfolio** (rolling n-day VWAP from bhavcopy
+volume; sell a holding that closes below it, optionally re-buy when it closes back above; or buy only names
+above it). 41 variants, n in {3, 5, 10, 20, 50} days:
+
+| Variant | Train 2018-22 Calmar | Test 2023-26 PF | CAGR | Max DD | Calmar |
+|---|---|---|---|---|---|
+| None (round 13 reference) | 2.20 | 3.27 | 30.7% | -13.2% | **2.33** |
+| Best on training: buy only above 3-day VWAP + sell 5% below 50-day VWAP | 2.35 | 2.55 | 28.6% | -17.4% | 1.65 |
+| Second: sell 5% below 50-day VWAP, re-buy above | 2.27 | 2.77 | 28.8% | -13.9% | 2.07 |
+| Sell below 20-day VWAP | 1.09 | 1.77 | 16.1% | -23.0% | 0.70 |
+| Sell below 5-day VWAP, re-buy above | -0.20 | 0.77 | -12.9% | -43.4% | -0.30 |
+
+Short VWAP exits whipsaw a momentum book (hundreds of extra delivery round trips); slow ones act like the
+100-day SMA exit already in the strategy. None improves the held-back Calmar.
+
+**Conclusion.** The rule does not reach 1:3 and does not help the momentum portfolio get there. It loses
+on its own after costs, and every way of adding it to the momentum strategy lowers held-back Calmar from
+2.33. Limits: only three mega-cap stocks have the minute data with volume, over 2.6 years.
+
 ## Reproduce
 
 ```bash
@@ -594,4 +645,5 @@ python -m research.hourly_algo study && python -m research.hourly_algo ext   # r
 python -m research.hourly fetch_b && python -m research.inplay   # round 11, in-play first-hour momentum, holdout universe
 python -m research.mom2_study a && python -m research.mom2_study b && python -m research.mom2_study c && python -m research.mom2_study d   # round 12
 python -m research.sleeves && python -m research.sleeves 3   # round 13, sleeves (momentum variants, gold, ETF rotation)
+python -m research.vwap30 study && python -m research.vwap30 edge && python -m research.vwap30 timing && python -m research.vwap30 overlay   # round 14
 ```
