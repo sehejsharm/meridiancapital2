@@ -54,6 +54,33 @@ def _roll_sum(a, n):
     return out
 
 
+DEEP = np.array([1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 10, 1 / 20, 1 / 50, 1 / 100, 2 / 5, 1 / 1.5 / 2])
+
+
+def _fix_splits(C, O, H, L):
+    """Second split/bonus pass (round 12). The round-8 pass adjusts only when the open / previous close ratio is
+    within 3% of 1/2 .. 1/10, 2/3, 3/4, 4/5, 3/5; bonuses and splits whose first print moved more than that
+    (BSE 2:1 bonus 2022, ADANIPOWER 1:5 2025, NYKAA 5:1 bonus 2022, ...) and GOLDBEES' 1:100 unit split (2019)
+    were left as fake crashes. Here any overnight fall below 0.6x whose open or close ratio is within 8% of a
+    standard deep factor is adjusted. Demergers (no standard factor) stay as real moves."""
+    pc = np.vstack([np.full((1, C.shape[1]), np.nan), C[:-1]])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ro, rc = O / pc, C / pc
+    adj = np.ones_like(C)
+    for t, j in np.argwhere((np.fmin(ro, rc) < 0.6)):
+        best = None
+        for r in (ro[t, j], rc[t, j]):
+            if not np.isfinite(r):
+                continue
+            k = np.argmin(np.abs(DEEP - r))
+            if abs(r / DEEP[k] - 1) < 0.08:
+                best = DEEP[k]
+                break
+        if best is not None:
+            adj[:t, j] *= best
+    return C * adj, O * adj, H * adj, L * adj
+
+
 @lru_cache(maxsize=1)
 def D():
     p = E.panel()
@@ -62,7 +89,8 @@ def D():
         if s in p.syms and p.syms.index(s) not in keep:
             keep.append(p.syms.index(s))
     syms = [p.syms[j] for j in keep]
-    C, O, H, L, rank = (a[:, keep] for a in (p.C, p.O, p.H, p.L, p.rank))
+    C, O, H, L, rank = (a[:, keep].copy() for a in (p.C, p.O, p.H, p.L, p.rank))
+    C, O, H, L = _fix_splits(C, O, H, L)
     T = len(p.dates)
     lc = np.log(C)
     r = np.vstack([np.full((1, C.shape[1]), np.nan), np.diff(lc, axis=0)])

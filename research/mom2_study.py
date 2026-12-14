@@ -123,4 +123,79 @@ def report_b(df):
 
 
 if __name__ == "__main__":
-    {"a": stage_a, "b": stage_b}[sys.argv[1]]()
+    {"a": stage_a, "b": stage_b}.get(sys.argv[1], lambda: None)()
+
+
+CORE3 = dict(N=200, score="ramom", L=252, skip=21, k=3, reb="M", buf=3.0, sma_f=200, absmom=True, regime="breadth",
+             regime_daily=True, vt=None, sizing="ivol", off="GOLDBEES", stop=["pct", 0.25], sma_exit=100)
+CORE5 = dict(CORE3, k=5, absmom=False, vt=0.15, stop=["pct", 0.20])
+STEPS = {"N": [100, 300], "L": [126], "k": [3, 4, 5, 6, 8], "reb": ["2W"], "buf": [2.0, 1.5], "sma_f": [100, None],
+         "regime": ["sma200", "both", "sma100"], "regime_daily": [False], "vt": [None, 0.15, 0.20],
+         "sizing": ["eq"], "off": [None, "LIQUIDBEES"], "stop": [None, ["pct", 0.15], ["pct", 0.20], ["pct", 0.30], ["atr", 4.0]],
+         "sma_exit": [None, 50], "absmom": [False, True], "score": ["mom"]}
+
+
+def neighbours(core):
+    out = [("core", "-", core)]
+    for k, vals in STEPS.items():
+        for v in vals:
+            if core.get(k) != v:
+                out.append((k, json.dumps(v), dict(core, **{k: v})))
+    return out
+
+
+def stage_c():
+    pd.set_option("display.width", 220); pd.set_option("display.max_rows", 200)
+    for name, core in (("CORE3", CORE3), ("CORE5", CORE5)):
+        rows = [dict(change=k, to=v, **M.evaluate(c)) for k, v, c in neighbours(core)]
+        df = pd.DataFrame(rows)
+        cols = ["change", "to", "is_pf", "is_sharpe", "is_cagr%", "is_maxdd%", "oos_pf", "oos_sharpe", "oos_cagr%", "oos_maxdd%", "oos_trades"]
+        print(f"\n===== {name}: one-step neighbours =====")
+        print(df[cols].to_string(index=False))
+        nb = df.iloc[1:]
+        for tag in ("is", "oos"):
+            ok = (nb[f"{tag}_pf"] > 1.2) & (nb[f"{tag}_sharpe"] > 1) & (nb[f"{tag}_maxdd%"] > -20)
+            print(f"  {tag}: neighbours meeting PF+Sharpe+DD {ok.sum()}/{len(nb)}; median PF {nb[f'{tag}_pf'].median():.2f} "
+                  f"Sharpe {nb[f'{tag}_sharpe'].median():.2f} CAGR {nb[f'{tag}_cagr%'].median():.1f} DD {nb[f'{tag}_maxdd%'].median():.1f}")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["c"]:
+    stage_c()
+
+
+FINAL = dict(CORE3, k=4)   # chosen on in-sample grounds: the CORE3 plateau with one more name for diversification
+
+
+def stage_d():
+    """Final configuration: leverage, cost stress, start dates, continuous run with yearly breakdown."""
+    pd.set_option("display.width", 220)
+    print("FINAL:", json.dumps(FINAL))
+    rows = []
+    for tag, ch in [("unlevered", {}), ("MTF 1.25x", dict(lev=1.25)), ("MTF 1.5x", dict(lev=1.5)), ("MTF 1.75x", dict(lev=1.75)),
+                    ("MTF 2x", dict(lev=2.0)), ("slippage 0.25%", dict(slip=0.0025)), ("zero brokerage", dict(brk=0.0)),
+                    ("slip 0.25% + 1.5x", dict(slip=0.0025, lev=1.5))]:
+        rows.append(dict(test=tag, **M.evaluate(dict(FINAL, **ch))))
+    df = pd.DataFrame(rows)
+    print(df[["test", "is_pf", "is_sharpe", "is_cagr%", "is_maxdd%", "oos_pf", "oos_sharpe", "oos_cagr%", "oos_maxdd%", "oos_trades"]].to_string(index=False))
+    print("\nStart-date sensitivity (continuous run to Aug 2026, unlevered):")
+    for st in ["2018-07-01", "2018-10-01", "2019-01-01", "2019-04-01", "2019-07-01", "2020-01-01", "2021-01-01"]:
+        e, p = M.sim(FINAL, st, M.OOS[1])
+        print("  from", st, M.metrics(e, p))
+    for lev in (1.0, 1.5):
+        e, p = M.sim(dict(FINAL, lev=lev), M.START, M.OOS[1])
+        print(f"\nContinuous Jul 2018 - Aug 2026, {lev}x:", M.metrics(e, p), "final equity Rs", round(e.iloc[-1]))
+        yr = e.groupby(e.index.year).agg(["first", "last"])
+        dd = e.groupby(e.index.year).apply(lambda s: (s / e.cummax().reindex(s.index) - 1).min())
+        print("  by year: " + ", ".join(f"{y} {100 * (r['last'] / r['first'] - 1):+.0f}% (dd {100 * dd[y]:.0f}%)" for y, r in yr.iterrows()))
+    srt = np.sort(p)[::-1]
+    print("  1.5x trades:", len(p), "PF without best 5:", round(srt[5:][srt[5:] > 0].sum() / -srt[srt < 0].sum(), 2))
+    nb = M.D()["syms"].index("NIFTYBEES")
+    C = M.D()["C"][:, nb]
+    dts = M.D()["dates"]
+    i0, i1 = np.searchsorted(dts, pd.Timestamp(M.START)), np.searchsorted(dts, pd.Timestamp(M.OOS[1]), side="right") - 1
+    b = pd.Series(C[i0:i1 + 1], index=dts[i0:i1 + 1]).ffill()
+    print("benchmark NIFTYBEES:", M.metrics(b, None))
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["d"]:
+    stage_d()
