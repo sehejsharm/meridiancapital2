@@ -57,7 +57,7 @@ input[type=search] { background: var(--surface-2); color: var(--text-primary); b
 <h1>Balanced portfolio: full backtest</h1>
 <p class="sub">65% momentum stocks (round 16: 3 stocks per tranche, 3 tranches, gold-trend risk-off) and 35% gold-trend
 (GOLDBEES while above its 200-day average, otherwise a liquid fund), rebalanced back to 65/35 each month. Rs 50,000 from
-1 July 2018 to 11 December 2026, one continuous run. Train: weights and rules chosen on these years. Test: seen in earlier
+1 July 2018 to <span class="enddate"></span>, one continuous run. Train: weights and rules chosen on these years. Test: seen in earlier
 rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so not a clean test.</p>
 
 <div class="tiles" id="tiles"></div>
@@ -84,7 +84,7 @@ rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so
 
 <h2>Every momentum trade</h2>
 <p class="notes">Sells in the momentum sleeve, all three tranches, sized as in the portfolio (each tranche starts with Rs 10,833).
-Partial sells from re-sizing at rebalances count as separate rows. "(open)" rows are positions still held on 11 Dec 2026, marked
+Partial sells from re-sizing at rebalances count as separate rows. "(open)" rows are positions still held on <span class="enddate"></span>, marked
 at the last close. GOLDBEES and LIQUIDBEES rows are the momentum sleeve parking its money while the market is risk-off
 (gold when gold is above its 200-day average, otherwise the liquid fund). Costs (STT, stamp, exchange, GST, DP charge) and
 0.1% slippage are included; brokerage Rs 0.</p>
@@ -108,10 +108,12 @@ const fmt = (x, d = 1) => (x === null || x === undefined || Number.isNaN(x)) ? '
 const rs = x => 'Rs ' + Math.round(x).toLocaleString('en-IN');
 const css = v => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
 const full = D.metrics[D.metrics.length - 1];
+const endDate = new Date(D.dates[D.dates.length - 1] + 'T00:00:00');
+document.querySelectorAll('.enddate').forEach(el => { el.textContent = endDate.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); });
 
 // tiles
 const tiles = [
-  ['CAGR', fmt(full['cagr%']) + '%', 'Jul 2018 to Dec 2026'],
+  ['CAGR', fmt(full['cagr%']) + '%', 'Jul 2018 to ' + endDate.toLocaleDateString('en-GB', {month: 'short', year: 'numeric'})],
   ['Max drawdown', fmt(full['maxdd%']) + '%', 'Feb-Mar 2026'],
   ['Sharpe', fmt(full.sharpe, 2), 'Sortino ' + fmt(full.sortino, 2)],
   ['Rs 50,000 became', rs(full.end_value_rs), fmt(full['total_return%'], 0) + '% total'],
