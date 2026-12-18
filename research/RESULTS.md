@@ -320,6 +320,61 @@ first minute or two: it is only capturable by trading inside NSE's 09:00-09:08
 pre-open call auction (fills at the equilibrium price, decided on the
 indicative price), which is a fragile, unverified execution dependency.
 
+## Round 10: the owner's VWAP and moving-average ideas, per security (`minute_bars.py`, `vwap_ma.py`, `study_vwap_ma.py`)
+
+**Status: backtests built and checked; not yet run, because no data exists for them.**
+Both ideas need intraday bars with volume for single stocks or ETFs. The
+repository has none: the index series carry no volume, and the NIFTY 50 stock
+prices were rebuilt from options. Export 1-minute candles (with volume) from a
+broker's historical API, one file per symbol, to
+`$MERIDIAN_DATA/equity_minute/<SYMBOL>.parquet` (or `.csv`). The columns are a
+timestamp plus `open high low close volume`, each candle labelled by its start time.
+
+* **VWAP trend.** Uses 5-minute bars, or 30-minute bars. The last close is
+  compared with the rolling volume-weighted average price of the last 30/60/120
+  minutes. That window reaches back into the previous session, so the first
+  hour has a value. The comparison is read every 5, 15 or 30 minutes, with an
+  optional dead band of 0/0.1/0.2%.
+  * Close above the average: buy. Close below: short, or stay flat when
+    shorting is off. Long-only and long-short are both run.
+  * Entry is either on a fresh cross only, or whenever flat and the state agrees.
+* **Moving-average crossover.** Fast/slow EMA or SMA pairs on 5-minute bars:
+  5/20, 9/21, 10/50, 20/50 and 20/100. An optional volume filter allows an
+  entry only when the signal bar's volume is 1.5x its 20-day norm for that
+  time of day.
+* **Exits, shared by both.**
+  * The opposite signal (reverse, or go flat).
+  * A first-loss stop: 0.5% or 1%, or 0.5 x the previous 14 sessions' average
+    daily range.
+  * A trailing stop: off, 0.5% or 1%.
+  * Close at 15:15.
+  * No new entries after 14:45.
+* **Target, per security, from the split.** The target is one of none,
+  0.5/1/1.5/2/3%. It is chosen on each security's in-sample trades only
+  (highest PF with at least 30 trades), then applied unchanged to its held-back
+  period.
+* **Split.** By default the first 60% of each security's sessions are
+  in-sample; `--split YYYY-MM-DD` sets a fixed date instead.
+* **Pass rule (as round 4).** In-sample: at least 30 trades, PF >= 1.3, PF
+  without the 3 best trades >= 1.15. Each setting is also scored pooled across
+  all securities.
+* **Fill and costs.** Signal on a bar's close, fill at the next bar's open.
+  Stops are checked on bar highs/lows, assuming the stop came first when both
+  stop and target sit inside one bar; a gap through the stop fills at the open.
+  Product is intraday (MIS), so shorts are allowed, with whole shares and
+  Rs 50,000 per trade. Charges are full intraday charges, plus 0.05% slippage
+  per side (`--slip 0.0003` for ETFs).
+* **Grid.** 1,056 VWAP and 640 MA settings x 6 targets per security.
+* **Checks** (`test_vwap_ma.py`, synthetic prices, code only):
+  * fills, gaps, trailing stop, target and reversal on hand-built paths;
+  * charges to the paisa;
+  * changing future bars never changes past signals;
+  * on a random walk the gross PF is about 1.0 and net is below it.
+
+Expectation from rounds 1, 5 and 9 is that the edge per trade is small next to
+roughly 7 bps of intraday charges plus slippage. The report prints gross and
+net basis points per trade, so the cost drag is visible directly.
+
 ## Reproduce
 
 ```bash
@@ -343,4 +398,6 @@ python -m research.ml_walkforward eod && python -m research.ml_robust && python 
 python -m research.study_equity && python -m research.momentum && python -m research.momentum_checks   # round 8, equities
 python -m research.study_etf                    # round 9, index ETFs intraday
 python -m research.stock_intraday && python -m research.gapfade_checks && python -m research.gapfade_minute   # round 9, stock gap fade
+python -m research.test_vwap_ma                 # round 10, code checks (no data needed)
+python -m research.study_vwap_ma [SYMBOL ...]   # round 10, VWAP and MA crossover (needs equity_minute/ files)
 ```
