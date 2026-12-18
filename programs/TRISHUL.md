@@ -1,6 +1,6 @@
-# Akshaya Nidhi: Meridian program
+# Trishul: Meridian program
 
-`akshaya_nidhi.py` is the balanced portfolio from the research (reports `reports/balanced_2006/`) as a single-file
+`trishul.py` is the balanced portfolio from the research (reports `reports/balanced_2006/`) as a single-file
 Meridian program, format spec v1. It holds NSE delivery positions for weeks, so it is unlike the intraday option
 algorithms the spec was written around. The differences are listed below.
 
@@ -9,7 +9,7 @@ algorithms the spec was written around. The differences are listed below.
 1. **09:05** (server start). The program loads its state and logs in to Angel. In live mode, before the open, it
    checks the ledger against the demat holdings.
 2. It downloads the previous session's **NSE bhavcopy** (`nsearchives.nseindia.com`, the official end-of-day file)
-   into `akshaya_nidhi_data/` and keeps 300 sessions. If NSE has not answered by 09:08, it builds that session from
+   into `trishul_data/` and keeps 300 sessions. If NSE has not answered by 09:08, it builds that session from
    Angel daily candles for the 300 most traded symbols.
 3. It decides on the previous close, exactly as the backtest:
    - month-end reset of the sleeves to 65/35;
@@ -26,8 +26,8 @@ algorithms the spec was written around. The differences are listed below.
 
 ## Before it trades real money
 
-- [ ] Run `python akshaya_nidhi.py --selftest`: expect `SELFTEST: 61 passed, 0 failed`.
-- [ ] On the VM, run `python akshaya_nidhi.py --fetch` once from the program's folder. It downloads about 430
+- [ ] Run `python trishul.py --selftest`: expect `SELFTEST: 61 passed, 0 failed`.
+- [ ] On the VM, run `python trishul.py --fetch` once from the program's folder. It downloads about 430
       days, a few minutes. **Not tested here: this sandbox cannot reach nseindia.com.** If NSE refuses the VM
       (HTTP 403), the program says so in the Journal and makes no decisions.
 - [ ] **DDPI (or POA) on the Angel account.** Without it, Angel rejects API sells of demat holdings (they need a
@@ -48,7 +48,7 @@ algorithms the spec was written around. The differences are listed below.
 | Single file < 512 KB, `__main__`, `--paper`/`--live`, `MERIDIAN_TRADING_MODE` | yes (about 106 KB) |
 | No credentials; `Refusing to start: ... missing` + exit 2 in live | yes (tested) |
 | Paper never places an order | yes: `Broker.place` raises in paper mode |
-| Files beside the program, relative | yes: state per mode, status, trades, `akshaya_nidhi_data/`, token cache |
+| Files beside the program, relative | yes: state per mode, status, trades, `trishul_data/`, token cache |
 | **SIGINT: sell, record, exit 0 in 75 s** | **differs by design**: cancels unfilled orders, saves, STOPPED status, exit 0 (2.7 s in a real-signal test); it does not sell |
 | **Flat before 15:25** | **differs by design**: holds overnight; `entry_window.force_close` is null |
 | Restart with an open position | state re-read; live: holdings reconciled before the open; order ids re-checked |
@@ -74,7 +74,7 @@ Guards (all block new **buys** only; sells are never blocked):
 | `HARD_STOP_FRAC` | intraday sell 35% below the highest close | not in the daily replay |
 | `PRICE_SANITY` | skip an order if the quote is > 20% from the last close (split or bad data) | not in the daily replay |
 
-## Replay: the program's own code on real data (`research/replay_akshaya.py`)
+## Replay: the program's own code on real data (`research/replay_trishul.py`)
 
 The replay drives the program's pure functions session by session: decisions at each close, fills at the next
 open with 0.1% slippage. Data: NSE bhavcopy 2006-02-01 to 2026-11-13, survivorship-free, Rs 50,000.
@@ -108,6 +108,6 @@ point. By period, as deployed: 2006–2018 (never used in design) 12.2% / −28.
 - **Renames** (ANGELBRKG → ANGELONE) are followed by ISIN: the history and the ledger move to the new symbol.
 - **Dividends** are not modelled; in live they arrive as cash in the account.
 - **Muhurat and special sessions** count as sessions if NSE publishes a bhavcopy for them, as in the backtest.
-- **Tested offline only.** `research/smoke_akshaya.py` runs the whole program (main loop, status, queue, fills,
+- **Tested offline only.** `research/smoke_trishul.py` runs the whole program (main loop, status, queue, fills,
   SIGINT, restarts each morning) on a simulated clock with a fake NSE and a fake Angel API, in three modes. NSE,
   Angel login, the scrip master and real order placement have not been exercised against the real services.

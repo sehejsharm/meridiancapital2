@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akshaya Nidhi backtest</title>
+<title>Trishul backtest</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -54,7 +54,7 @@ input[type=search] { background: var(--surface-2); color: var(--text-primary); b
 </head>
 <body>
 <div class="viz-root">
-<h1>Akshaya Nidhi: full backtest</h1>
+<h1>Trishul: full backtest</h1>
 <p class="sub" id="intro">65% momentum stocks (round 16: 3 stocks per tranche, 3 tranches, gold-trend risk-off) and 35% gold-trend
 (GOLDBEES while above its 200-day average, otherwise a liquid fund), rebalanced back to 65/35 each month. Rs 50,000 from
 1 July 2018 to <span class="enddate"></span>, one continuous run. Train: weights and rules chosen on these years. Test: seen in earlier
@@ -63,7 +63,7 @@ rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so
 <div class="tiles" id="tiles"></div>
 
 <h2>Growth of Rs 50,000</h2>
-<div class="legend"><span><i style="background:var(--series-1)"></i>Akshaya Nidhi</span><span><i style="background:var(--bench)"></i>NIFTYBEES (buy and hold)</span><span class="muted" id="shadenote">Log scale. Shaded: test and forward periods.</span></div>
+<div class="legend"><span><i style="background:var(--series-1)"></i>Trishul</span><span><i style="background:var(--bench)"></i>NIFTYBEES (buy and hold)</span><span class="muted" id="shadenote">Log scale. Shaded: test and forward periods.</span></div>
 <div class="chart" id="eqc"><div class="tip"></div></div>
 
 <h2>Drawdown from previous high</h2>
@@ -180,7 +180,7 @@ function draw() {
   for (const id of ['eqc', 'ddc']) { const el = document.getElementById(id); el.querySelectorAll('svg').forEach(x => x.remove()); }
   lineChart(document.getElementById('eqc'), [
     {v: D.nifty, c: css('--bench'), label: 'NIFTYBEES', name: 'NIFTY', w: 1.5},
-    {v: D.eq, c: css('--series-1'), label: 'Akshaya Nidhi', name: 'Akshaya Nidhi'},
+    {v: D.eq, c: css('--series-1'), label: 'Trishul', name: 'Trishul'},
   ], {h: 340, log: true, label: 'Growth of Rs 50,000, log scale', ticks: [25000, 50000, 100000, 200000, 400000, 800000], yfmt: v => (v >= 100000 ? (v / 100000) + 'L' : (v / 1000) + 'k'), tfmt: rs});
   lineChart(document.getElementById('ddc'), [{v: D.dd, c: css('--dd'), label: 'Drawdown'}],
     {h: 190, hi: 0, lo: Math.min(...D.dd) * 1.1, area: true, label: 'Drawdown from previous high, percent', ticks: [0, -5, -10, -15], yfmt: v => v + '%', tfmt: v => fmt(v) + '%'});

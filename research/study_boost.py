@@ -1,4 +1,4 @@
-"""Round 18: can Akshaya Nidhi earn more at the same risk? (2006-2026)
+"""Round 18: can Trishul earn more at the same risk? (2006-2026)
 
     MERIDIAN_DATA=<joined 2005-2026 root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost
 

@@ -568,10 +568,10 @@ best trades made 68% of the net; VAKRANGEE alone made Rs 0.90 lakh.
 * The gold sleeve did most of its work in 2008-12, when gold trended; in
   2013-15 it sat in cash.
 
-## Akshaya Nidhi as a Meridian program (`programs/akshaya_nidhi.py`, `replay_akshaya.py`, `smoke_akshaya.py`)
+## Trishul as a Meridian program (`programs/trishul.py`, `replay_trishul.py`, `smoke_trishul.py`)
 
 The balanced portfolio as a single-file program in the dashboard's format (spec v1). Deployment notes, the spec
-checklist and every difference from it are in `programs/AKSHAYA_NIDHI.md`. By the owner's decision it keeps
+checklist and every difference from it are in `programs/TRISHUL.md`. By the owner's decision it keeps
 holdings overnight: SIGINT cancels unfilled orders and exits without selling. Paper starts with Rs 50,000.
 
 Replay of the program's own functions on the 2006-2026 bhavcopy (decisions at each close, fills at the next open):
@@ -656,9 +656,9 @@ python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA cr
 MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.backtest_2006   # unseen 2006-2018 test
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.report_2006            # full report 2006-2026 -> reports/balanced_2006/
 python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.report_balanced   # balanced portfolio (set END in report_balanced.py to the data's last day)
-python programs/akshaya_nidhi.py --selftest     # the Meridian program's own checks (no data, no network)
-MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_akshaya   # program vs backtest
-MERIDIAN_DATA=<same root> python -m research.smoke_akshaya paper     # also: paper-quotes, live-fake (offline)
+python programs/trishul.py --selftest     # the Meridian program's own checks (no data, no network)
+MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_trishul   # program vs backtest
+MERIDIAN_DATA=<same root> python -m research.smoke_trishul paper     # also: paper-quotes, live-fake (offline)
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost    # round 18a, one change at a time
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost2   # round 18b, robustness
 ```

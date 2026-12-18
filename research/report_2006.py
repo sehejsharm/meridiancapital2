@@ -1,4 +1,4 @@
-"""Full report for Akshaya Nidhi (the frozen balanced portfolio), Feb 2006 - Nov 2026 (one continuous run).
+"""Full report for Trishul (the frozen balanced portfolio), Feb 2006 - Nov 2026 (one continuous run).
 
     MERIDIAN_DATA=<root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.report_2006
 

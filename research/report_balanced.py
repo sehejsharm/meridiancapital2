@@ -1,4 +1,4 @@
-"""Full backtest report for Akshaya Nidhi, the round-17 "balanced" portfolio: 65% momentum (round 16, 3 tranches) and 35%
+"""Full backtest report for Trishul, the round-17 "balanced" portfolio: 65% momentum (round 16, 3 tranches) and 35%
 gold-trend (GOLDBEES while above its 200-day SMA, else cash), rebalanced monthly, Rs 50,000.
 
 Writes reports/balanced/: index.html (charts and tables), equity.csv (daily), monthly.csv, trades.csv,

@@ -1,6 +1,6 @@
-"""Offline smoke test of programs/akshaya_nidhi.py's running loop (not its strategy: see replay_akshaya.py).
+"""Offline smoke test of programs/trishul.py's running loop (not its strategy: see replay_trishul.py).
 
-    MERIDIAN_DATA=<root> python -m research.smoke_akshaya [paper|paper-quotes|live-fake]
+    MERIDIAN_DATA=<root> python -m research.smoke_trishul [paper|paper-quotes|live-fake]
 
 Runs the program's App.run() in a temporary folder on a fast simulated clock (one real second = 10 market
 minutes) over several sessions, with:
@@ -30,14 +30,14 @@ import pandas as pd
 
 from research import equity as E
 
-PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", "akshaya_nidhi.py")
+PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", "trishul.py")
 START = datetime(2026, 9, 28, 9, 4)      # Monday; month end on Wednesday 30 Sep -> sleeve reset on 1 Oct
 DAYS = 5
 SPEED = 600.0
 
 
 def load_program():
-    spec = importlib.util.spec_from_file_location("akshaya_nidhi_smoke", PROGRAM)
+    spec = importlib.util.spec_from_file_location("trishul_smoke", PROGRAM)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -114,10 +114,10 @@ def main():
     clock = Clock(START)
     P.now_ist = clock.now
     P.LOOP_SEC, P.STATUS_SEC, P.FILL_WAIT_SEC = 0.05, 0.2, 5.0
-    tmp = Path(tempfile.mkdtemp(prefix="akshaya_smoke_"))
-    P.HERE, P.DATA_DIR = tmp, tmp / "akshaya_nidhi_data"
-    P.STATUS_FILE, P.CONTROL_FILE = tmp / "akshaya_nidhi_status.json", tmp / "gk50k_control.json"
-    P.ALGO_ID = "akshaya_nidhi"
+    tmp = Path(tempfile.mkdtemp(prefix="trishul_smoke_"))
+    P.HERE, P.DATA_DIR = tmp, tmp / "trishul_data"
+    P.STATUS_FILE, P.CONTROL_FILE = tmp / "trishul_status.json", tmp / "gk50k_control.json"
+    P.ALGO_ID = "trishul"
     b = pd.read_parquet(E.PATH)
     b = b[(b.TradeDate >= "2025-06-01") & (b.TradeDate <= "2026-10-09") & (b.Close > 0) & (b.Open > 0)]
     b = b.rename(columns={"Symbol": "sym", "Open": "open", "High": "high", "Low": "low", "Close": "close",
@@ -185,9 +185,9 @@ def main():
         results.append((day.date().isoformat(), rc, round(time.time() - t0, 1)))
         th.join()
         day += timedelta(days=1)
-    st = json.loads((tmp / f"akshaya_nidhi_state_{mode}.json").read_text())
+    st = json.loads((tmp / f"trishul_state_{mode}.json").read_text())
     final = json.loads(P.STATUS_FILE.read_text())
-    tf = tmp / ("akshaya_nidhi_trades_paper.csv" if mode == "paper" else "akshaya_nidhi_trades.csv")
+    tf = tmp / ("trishul_trades_paper.csv" if mode == "paper" else "trishul_trades.csv")
     trades = pd.read_csv(tf) if tf.exists() else pd.DataFrame()
     running = [s for s in statuses if s.get("state") == "RUNNING"]
     print("\n=== smoke summary:", variant, "===")

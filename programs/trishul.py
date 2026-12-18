@@ -1,4 +1,4 @@
-"""AKSHAYA NIDHI: Meridian program (format spec v1, see MERIDIAN_PROGRAM_FORMAT.md)
+"""TRISHUL: Meridian program (format spec v1, see MERIDIAN_PROGRAM_FORMAT.md)
 
 A slow, long-only NSE delivery portfolio. Two sleeves, re-weighted to 65 / 35 at each month end:
 
@@ -17,14 +17,14 @@ state and exits: it does NOT sell, by the owner's decision (this departs from se
 format, which is written for intraday option algorithms).
 
 The decision functions below are line-for-line ports of the research backtest (research/mom2.py
-`sim` with mom4.R16, sleeves.gold_sleeve, mom5.mix); research/replay_akshaya.py replays this file's
+`sim` with mom4.R16, sleeves.gold_sleeve, mom5.mix); research/replay_trishul.py replays this file's
 own functions on 2006-2026 NSE data and compares them with the backtest.
 
 Run:
-    python akshaya_nidhi.py --selftest      offline checks, no network, no credentials
-    python akshaya_nidhi.py --fetch         download the price history only (about 300 sessions), then exit
-    python akshaya_nidhi.py --paper         real market data, simulated fills
-    python akshaya_nidhi.py --live          REAL MONEY (only one live algorithm at a time)
+    python trishul.py --selftest      offline checks, no network, no credentials
+    python trishul.py --fetch         download the price history only (about 300 sessions), then exit
+    python trishul.py --paper         real market data, simulated fills
+    python trishul.py --live          REAL MONEY (only one live algorithm at a time)
 
 No credentials in this file. They come from the environment (ANGEL_*).
 Live selling of demat holdings through the API needs DDPI (or POA) on the Angel account.
@@ -52,8 +52,8 @@ import numpy as np
 import pandas as pd
 
 # ── identity ────────────────────────────────────────────────────────────────
-NAME = "Akshaya Nidhi"
-VERSION = "Akshaya Nidhi v1"
+NAME = "Trishul"
+VERSION = "Trishul v1"
 
 # ── strategy (frozen from research rounds 16-17: do not tune here) ──────────
 MOM_WEIGHT = 0.65              # momentum sleeve share, reset at each month end
@@ -165,7 +165,7 @@ def fin(x) -> bool:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# >>> STRATEGY: pure functions, no I/O. research/replay_akshaya.py calls these same functions.
+# >>> STRATEGY: pure functions, no I/O. research/replay_trishul.py calls these same functions.
 # ═══════════════════════════════════════════════════════════════════════════
 def brokerage(turn: float) -> float:
     return min(BROKERAGE_RS, BROKERAGE_PCT * turn)

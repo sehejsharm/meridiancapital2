@@ -1,6 +1,6 @@
-"""Replay of programs/akshaya_nidhi.py on real NSE data, against the research backtest.
+"""Replay of programs/trishul.py on real NSE data, against the research backtest.
 
-    MERIDIAN_DATA=<root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_akshaya [start] [end]
+    MERIDIAN_DATA=<root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_trishul [start] [end]
 
 The program's own pure functions (compute_features, tranche_decide, gold_decide, mix_transfer, paper_execute,
 mark_book) are driven session by session: decisions at each close, fills at the next open with 0.1% slippage,
@@ -29,12 +29,12 @@ from research import mom5 as F5
 from research import report_balanced as RB
 from research import sleeves as SL
 
-PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", "akshaya_nidhi.py")
+PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", "trishul.py")
 CAP = 50_000.0
 
 
 def load_program():
-    spec = importlib.util.spec_from_file_location("akshaya_nidhi", PROGRAM)
+    spec = importlib.util.spec_from_file_location("trishul", PROGRAM)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -202,9 +202,9 @@ def main():
         print(f"  {a}..{b}: program {stats(eC.loc[a:b])}  backtest {stats(ref_bal.loc[a:b])}")
     out = os.path.join(E.D.DATA, "cache")
     os.makedirs(out, exist_ok=True)
-    res.to_csv(f"{out}/replay_akshaya.csv", index=False)
+    res.to_csv(f"{out}/replay_trishul.csv", index=False)
     pd.DataFrame({"program": eC, "backtest": ref_bal.reindex(eC.index).ffill() * eC.iloc[0]}).to_csv(
-        f"{out}/replay_akshaya_equity.csv")
+        f"{out}/replay_trishul_equity.csv")
 
 
 if __name__ == "__main__":
