@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balanced portfolio backtest</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f4; --border: #e4e4e0;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #ececec;
+  --series-1: #257de0; --bench: #9a9a9a; --dd: #ec4647; --band: rgba(37,125,224,0.06);
+  --pos: #257de0; --neg: #ec4647; --mid: #efefef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2c2c2c;
+    --series-1: #338ced; --bench: #7a7a7a; --dd: #eb6263; --band: rgba(51,140,237,0.08);
+    --pos: #338ced; --neg: #eb6263; --mid: #383838;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 60px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 36px 0 10px; }
+p.sub { color: var(--text-secondary); margin: 0 0 18px; max-width: 900px; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.tile .k { color: var(--text-secondary); font-size: 12px; }
+.tile .v { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .n { color: var(--text-secondary); font-size: 12px; }
+.chart { position: relative; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+.legend { display: flex; gap: 18px; color: var(--text-secondary); font-size: 12px; margin: 4px 0 6px; }
+.legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; white-space: nowrap; color: var(--text-primary); font-variant-numeric: tabular-nums; z-index: 5; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--surface-1); }
+td:first-child, th:first-child { text-align: left; }
+.wrap { overflow-x: auto; }
+.scroll { max-height: 460px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+.heat td { text-align: center; min-width: 52px; border: 2px solid var(--surface-1); border-radius: 4px; }
+.heat td.y { font-weight: 600; }
+.notes { color: var(--text-secondary); font-size: 13px; max-width: 920px; }
+.notes li { margin: 4px 0; }
+input[type=search] { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; margin: 0 0 8px; width: 260px; }
+.muted { color: var(--text-secondary); }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<h1>Balanced portfolio: full backtest</h1>
+<p class="sub">65% momentum stocks (round 16: 3 stocks per tranche, 3 tranches, gold-trend risk-off) and 35% gold-trend
+(GOLDBEES while above its 200-day average, otherwise a liquid fund), rebalanced back to 65/35 each month. Rs 50,000 from
+1 July 2018 to 11 December 2026, one continuous run. Train: weights and rules chosen on these years. Test: seen in earlier
+rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so not a clean test.</p>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>Growth of Rs 50,000</h2>
+<div class="legend"><span><i style="background:var(--series-1)"></i>Balanced portfolio</span><span><i style="background:var(--bench)"></i>NIFTYBEES (buy and hold)</span><span class="muted">Log scale. Shaded: test and forward periods.</span></div>
+<div class="chart" id="eqc"><div class="tip"></div></div>
+
+<h2>Drawdown from previous high</h2>
+<div class="chart" id="ddc"><div class="tip"></div></div>
+
+<h2>Metrics by period</h2>
+<div class="wrap"><table id="met"></table></div>
+
+<h2>Monthly returns (%)</h2>
+<div class="wrap"><table class="heat" id="heat"></table></div>
+
+<h2>Ten deepest drawdowns</h2>
+<div class="wrap"><table id="dds"></table></div>
+
+<h2>Gold-trend holding periods</h2>
+<p class="notes">Gold is held while GOLDBEES closes above its 200-day average; the return is GOLDBEES's price change over the stretch.</p>
+<div class="scroll"><table id="gold"></table></div>
+
+<h2>Every momentum trade</h2>
+<p class="notes">Sells in the momentum sleeve, all three tranches, sized as in the portfolio (each tranche starts with Rs 10,833).
+Partial sells from re-sizing at rebalances count as separate rows. "(open)" rows are positions still held on 11 Dec 2026, marked
+at the last close. GOLDBEES and LIQUIDBEES rows are the momentum sleeve parking its money while the market is risk-off
+(gold when gold is above its 200-day average, otherwise the liquid fund). Costs (STT, stamp, exchange, GST, DP charge) and
+0.1% slippage are included; brokerage Rs 0.</p>
+<input type="search" id="q" placeholder="Filter by symbol or year">
+<span class="muted" id="qn"></span>
+<div class="scroll"><table id="trades"></table></div>
+
+<h2>How this was tested</h2>
+<ul class="notes">
+<li>Data: NSE bhavcopy daily prices to 5 Aug 2026, Yahoo daily bars after it; split and bonus adjusted. Universe: the 200 most traded stocks known on each day (no survivorship bias); ETFs and liquid funds excluded from the stock list.</li>
+<li>Orders are decided on a day's close and filled at the next day's open with 0.1% slippage. Delivery charges are included; brokerage is Rs 0 (as at zero-brokerage brokers); Rs 20 per order lowers CAGR by about 3 points.</li>
+<li>Money parked in the liquid fund earns 4.5% a year in the gold sleeve; inside the momentum sleeve it earns nothing (conservative).</li>
+<li>The 65/35 mix is computed on the two sleeves' daily returns with a monthly reset and 0.15% cost on the amount moved.</li>
+<li>Past results, especially chosen from many tested settings, overstate what to expect. Gold returned about 18% a year in 2018-26, which helped.</li>
+</ul>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const fmt = (x, d = 1) => (x === null || x === undefined || Number.isNaN(x)) ? '' : Number(x).toFixed(d);
+const rs = x => 'Rs ' + Math.round(x).toLocaleString('en-IN');
+const css = v => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
+const full = D.metrics[D.metrics.length - 1];
+
+// tiles
+const tiles = [
+  ['CAGR', fmt(full['cagr%']) + '%', 'Jul 2018 to Dec 2026'],
+  ['Max drawdown', fmt(full['maxdd%']) + '%', 'Feb-Mar 2026'],
+  ['Sharpe', fmt(full.sharpe, 2), 'Sortino ' + fmt(full.sortino, 2)],
+  ['Rs 50,000 became', rs(full.end_value_rs), fmt(full['total_return%'], 0) + '% total'],
+  ['12-month windows > 0', fmt(full['pos12m%'], 0) + '%', 'worst 12m ' + fmt(full['worst12m%']) + '%'],
+  ['Trade profit factor', fmt(full.pf, 2), full.trades + ' trades, ' + fmt(full['win%'], 0) + '% winners'],
+];
+document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="n">${t[2]}</div></div>`).join('');
+
+// line chart helper
+function lineChart(el, series, opts) {
+  const W = el.clientWidth || 1100, H = opts.h, m = {l: 64, r: 74, t: 10, b: 26};
+  const n = D.dates.length, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xs = i => m.l + iw * i / (n - 1);
+  const all = series.flatMap(s => s.v);
+  let lo = opts.lo ?? Math.min(...all), hi = opts.hi ?? Math.max(...all);
+  const tf = opts.log ? Math.log : (x => x);
+  const ys = v => m.t + ih * (1 - (tf(v) - tf(lo)) / (tf(hi) - tf(lo)));
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="${opts.label}">`;
+  // shaded periods
+  const ix = d => D.dates.findIndex(x => x >= d);
+  const it = ix(D.marks.test), ifw = ix(D.marks.fwd);
+  s += `<rect x="${xs(it)}" y="${m.t}" width="${xs(ifw) - xs(it)}" height="${ih}" fill="var(--band)"/>`;
+  s += `<rect x="${xs(ifw)}" y="${m.t}" width="${xs(n - 1) - xs(ifw)}" height="${ih}" fill="var(--band)" opacity="1.8"/>`;
+  s += `<text x="${xs(0) + 4}" y="${m.t + 12}">Train</text><text x="${xs(it) + 4}" y="${m.t + 12}">Test</text><text x="${xs(ifw) + 3}" y="${m.t + ih - 6}">Fwd</text>`;
+  // grid + y labels
+  for (const t of opts.ticks) {
+    if (t < lo || t > hi) continue;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(t)}" y2="${ys(t)}" stroke="var(--grid)"/>`;
+    s += `<text x="${m.l - 8}" y="${ys(t) + 4}" text-anchor="end">${opts.yfmt(t)}</text>`;
+  }
+  // x labels: each January
+  let last = '';
+  D.dates.forEach((d, i) => { const y = d.slice(0, 4); if (y !== last && d.slice(5, 7) === '01') { s += `<text x="${xs(i)}" y="${H - 6}" text-anchor="middle">${y}</text>`; } last = y; });
+  for (const se of series) {
+    if (opts.area) {
+      s += `<path d="M${xs(0)},${ys(0)} ` + se.v.map((v, i) => `L${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ') + ` L${xs(n - 1)},${ys(0)} Z" fill="${se.c}" opacity="0.18"/>`;
+    }
+    s += `<path d="` + se.v.map((v, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ') + `" fill="none" stroke="${se.c}" stroke-width="${se.w || 2}" stroke-linejoin="round"/>`;
+    if (se.name) s += `<text x="${W - m.r + 6}" y="${ys(se.v[n - 1]) + 4}" style="fill:var(--text-primary)">${se.name}</text>`;
+  }
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s += series.map((se, k) => `<circle class="dot${k}" r="4" fill="${se.c}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`).join('');
+  s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/></svg>`;
+  el.insertAdjacentHTML('beforeend', s);
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = svg.querySelector('.xh');
+  svg.querySelector('.hit').addEventListener('mousemove', ev => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - r.left - m.l) / iw * (n - 1))));
+    xh.setAttribute('x1', xs(i)); xh.setAttribute('x2', xs(i)); xh.setAttribute('visibility', 'visible');
+    series.forEach((se, k) => { const c = svg.querySelector('.dot' + k); c.setAttribute('cx', xs(i)); c.setAttribute('cy', ys(se.v[i])); c.setAttribute('visibility', 'visible'); });
+    tip.innerHTML = `<b>${D.dates[i]}</b><br>` + series.map(se => `${se.label}: ${opts.tfmt(se.v[i])}`).join('<br>');
+    tip.style.display = 'block';
+    const x = xs(i) + 14; tip.style.left = (x > W - 220 ? xs(i) - 214 : x) + 'px'; tip.style.top = (m.t + 6) + 'px';
+  });
+  svg.querySelector('.hit').addEventListener('mouseleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); series.forEach((se, k) => svg.querySelector('.dot' + k).setAttribute('visibility', 'hidden')); });
+}
+
+function draw() {
+  for (const id of ['eqc', 'ddc']) { const el = document.getElementById(id); el.querySelectorAll('svg').forEach(x => x.remove()); }
+  lineChart(document.getElementById('eqc'), [
+    {v: D.nifty, c: css('--bench'), label: 'NIFTYBEES', name: 'NIFTY', w: 1.5},
+    {v: D.eq, c: css('--series-1'), label: 'Balanced', name: 'Balanced'},
+  ], {h: 340, log: true, label: 'Growth of Rs 50,000, log scale', ticks: [25000, 50000, 100000, 200000, 400000, 800000], yfmt: v => (v >= 100000 ? (v / 100000) + 'L' : (v / 1000) + 'k'), tfmt: rs});
+  lineChart(document.getElementById('ddc'), [{v: D.dd, c: css('--dd'), label: 'Drawdown'}],
+    {h: 190, hi: 0, lo: Math.min(...D.dd) * 1.1, area: true, label: 'Drawdown from previous high, percent', ticks: [0, -5, -10, -15], yfmt: v => v + '%', tfmt: v => fmt(v) + '%'});
+}
+draw();
+window.addEventListener('resize', draw);
+
+// tables
+function table(id, cols, rows) {
+  const t = document.getElementById(id);
+  t.innerHTML = '<thead><tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + cols.map(c => `<td>${c[2] ? c[2](r[c[0]]) : (r[c[0]] ?? '')}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+const p1 = x => fmt(x), p2 = x => fmt(x, 2), p0 = x => fmt(x, 0);
+table('met', [['period', 'Period'], ['cagr%', 'CAGR %', p1], ['maxdd%', 'Max DD %', p1], ['calmar', 'Calmar', p2], ['sharpe', 'Sharpe', p2], ['sortino', 'Sortino', p2],
+  ['vol%', 'Vol %', p1], ['ulcer%', 'Ulcer %', p1], ['worst12m%', 'Worst 12m %', p1], ['pos12m%', '12m > 0 %', p0], ['posmonth%', 'Months > 0 %', p0],
+  ['best_month%', 'Best month %', p1], ['worst_month%', 'Worst month %', p1], ['underwater_d', 'Longest under water (days)'], ['total_return%', 'Total return %', p1],
+  ['trades', 'Trades'], ['win%', 'Win %', p1], ['pf', 'PF', p2], ['avg_win%', 'Avg win %', p1], ['avg_loss%', 'Avg loss %', p1], ['avg_hold_days', 'Avg hold (days)', p0]], D.metrics);
+
+// heatmap: diverging, blue = gain, red = loss, gray midpoint; clamp at +-12%
+function mixc(a, b, t) { const h = s => [1, 3, 5].map(k => parseInt(s.slice(k, k + 2), 16)); const A = h(a), B = h(b); return `rgb(${A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(',')})`; }
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function heat() {
+  const mid = css('--mid'), pos = css('--pos'), neg = css('--neg');
+  const dark = document.querySelector('.viz-root') && getComputedStyle(document.querySelector('.viz-root')).colorScheme === 'dark';
+  let h = '<thead><tr><th>Year</th>' + months.map(m => `<th style="text-align:center">${m}</th>`).join('') + '<th style="text-align:center">Year</th></tr></thead><tbody>';
+  for (const r of D.monthly) {
+    h += `<tr><td>${r.year}</td>`;
+    for (let k = 1; k <= 13; k++) {
+      const v = k <= 12 ? r[String(k)] : r.Year;
+      if (v === null || v === undefined) { h += '<td></td>'; continue; }
+      const cap = k <= 12 ? 12 : 60, t = Math.min(1, Math.abs(v) / cap);
+      const bg = mixc(mid, v >= 0 ? pos : neg, t);
+      const ink = t > 0.55 ? '#ffffff' : (dark ? '#efefef' : '#191919');
+      h += `<td class="${k === 13 ? 'y' : ''}" style="background:${bg};color:${ink}" title="${k <= 12 ? months[k - 1] + ' ' + r.year : r.year}: ${fmt(v)}%">${fmt(v)}</td>`;
+    }
+    h += '</tr>';
+  }
+  document.getElementById('heat').innerHTML = h + '</tbody>';
+}
+heat();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw(); heat(); });
+
+table('dds', [['peak', 'Peak'], ['trough', 'Trough'], ['depth_pct', 'Depth %'], ['recovered', 'Recovered'], ['days_to_trough', 'Trading days to trough'], ['days_underwater', 'Trading days under water']], D.drawdowns);
+table('gold', [['buy', 'Into gold'], ['sell', 'Out of gold'], ['ret_pct', 'GOLDBEES change %']], D.gold);
+const tcols = [['symbol', 'Symbol'], ['tranche', 'Tranche (day)'], ['entry', 'Entry'], ['exit', 'Exit'], ['days', 'Days', p0], ['qty', 'Qty'], ['cost_rs', 'Cost Rs', x => fmt(x, 0)], ['proceeds_rs', 'Proceeds Rs', x => fmt(x, 0)], ['pnl_rs', 'P&L Rs', x => fmt(x, 0)], ['ret_pct', 'Return %', p1]];
+const clean = D.trades.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, (v === 'None' || v === 'nan') ? '' : v])));
+function trades() {
+  const q = document.getElementById('q').value.trim().toUpperCase();
+  const rows = clean.filter(r => !q || r.symbol.toUpperCase().includes(q) || String(r.exit).includes(q) || String(r.entry).includes(q))
+    .sort((a, b) => String(a.exit || '9').localeCompare(String(b.exit || '9')));
+  table('trades', tcols, rows);
+  document.getElementById('qn').textContent = rows.length + ' rows';
+}
+document.getElementById('q').addEventListener('input', trades);
+trades();
+</script>
+</body>
+</html>

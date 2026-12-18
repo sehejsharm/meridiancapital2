@@ -397,6 +397,85 @@ indicative price), which is a fragile, unverified execution dependency.
   have a small real edge before costs, but per trade it is a tenth of what
   retail intraday costs take.
 
+## Balanced portfolio rerun in this session (`report_balanced.py`, `forward_upstox.py`)
+
+The "balanced" portfolio (65% momentum, 35% gold) comes from another session, branch
+`claude/vigilant-lovelace-jr15n4`, rounds 11-17. Its code is copied here unchanged:
+`mom2.py`, `mom2_study.py`, `mom3.py`, `mom4.py`, `mom5.py`, `sleeves.py`,
+`report_balanced.py` and `report_balanced.html`. The other session's results
+file explains the rules.
+
+* **Momentum sleeve (65%).** Volatility-adjusted 12-month momentum on the top
+  200 liquid NSE stocks. Three tranches rebalance on trading days 1, 8 and 14
+  of each month. A breadth regime filter moves money into GOLDBEES (while gold
+  trends) or LIQUIDBEES when the market is risk-off.
+* **Gold-trend sleeve (35%).** GOLDBEES while it is above its 200-day average;
+  otherwise cash at 4.5% a year.
+* **Mixing.** The two sleeves are rebalanced monthly. The account starts at
+  Rs 50,000 on July 2018.
+
+**Data.**
+* July 2018 to 5 Aug 2026: the same NSE bhavcopy master the other session
+  used (Hugging Face `Abhishek9045/nse-bhavcopy-data`).
+* After 5 Aug 2026: Yahoo, which the other session used, is not reachable from
+  here. The prices come from the Upstox daily candles in
+  `xxparthparekhxx/indian-stock-market-minute-data`, which end 13 Nov 2026.
+  They are rescaled to bhavcopy units by the median close ratio over June to
+  5 August, the same method as `forward.py`.
+* 318 of 320 symbols were found; HEG and ICICIPRULI have no Upstox series.
+* The code expects `/home/user/meridian_data` (bhavcopy only) and
+  `/home/user/meridian_fwd` (extended). Both are symlinks to the downloaded
+  files.
+
+**Reproduction.**
+* The daily equity curve matches the other session's report within 0.07% on
+  all 2,070 common days, through 13 Nov 2026. Upstox and Yahoo give the same
+  forward curve to within Rs 2.
+* 359 of the closed trades are identical. The rest differ by one share
+  (whole-share rounding) or fall after 13 Nov.
+* Round 17's figures on the bhavcopy alone reproduce: CAGR 33.0% (round 17
+  said 32.9%), max drawdown -12.8%, Sharpe 1.90, worst 12 months -5.5%.
+* A spot-check of 8 trades against raw bhavcopy opens: the buy cost is the
+  next open + 0.22% (0.1% slippage plus charges). BSE shows 1/3 of the raw
+  price because of its 2:1 bonus adjustment.
+
+| Period (real 65/35 sizing) | CAGR | Max DD | Sharpe | Trade PF | Win | Total |
+|---|---|---|---|---|---|---|
+| Train Jul 2018 - Dec 2022 | 24.1% | -11.4% | 1.59 | 2.79 | 44% | +163.5% |
+| Test Jan 2023 - 5 Aug 2026 (seen while designing) | 43.2% | -12.7% | 2.19 | 2.45 | 47% | +261.4% |
+| Forward 6 Aug - 13 Nov 2026 (unseen) | - | -5.2% | 0.74 | 14 trades | 86% | +2.4% |
+| Full Jul 2018 - 13 Nov 2026 | 31.4% | -12.7% | 1.85 | 3.54 | 47% | Rs 50,000 -> Rs 4.90 lakh |
+
+(The other session's report runs to 11 Dec: forward +6.7%, full 31.8%,
+Rs 5.11 lakh. Its curve rises from Rs 4.91 lakh to Rs 5.11 lakh after
+13 Nov, beyond this data.)
+
+**What the forward window shows.** Most of the Aug - Nov 2026 window was
+spent in cash.
+* On 28-29 Sep the regime turned risk-off. Every stock was sold into
+  LIQUIDBEES, and the gold sleeve went to cash.
+* October and November 2026 are flat (0.0%). This is behaviour, not missing
+  data: LIQUIDBEES's bhavcopy price is flat because it pays its yield in extra
+  units, so the engine counts it as earning nothing.
+* The forward PF (90) only says that the few positions closed at the
+  risk-off sale were winners.
+
+**Concentration.**
+* The 20 best of 374 closed trades made 71% of the closed profit; the 10 best
+  made 48%.
+* By exit year: 2026 (to 13 Nov) made Rs 1.99 lakh of the Rs 4.32 lakh total,
+  and 2023 Rs 0.92 lakh. 2018 and 2022 lost.
+* CUPID alone made Rs 0.97 lakh, LAURUSLABS Rs 0.68 lakh, GOLDBEES Rs 0.62 lakh.
+
+**Reading it.**
+* This rerun confirms that the code computes what the report says on real
+  prices. It does not show that the strategy will hold up.
+* The rules were picked over rounds 11-17 with 2023-26 visible, so the "test"
+  figures are partly in-sample.
+* The only unseen data is Aug - Nov 2026: +2.4%, mostly in cash.
+* Returns depend on a handful of big momentum winners and on gold's
+  unusually strong 2018-26 run.
+
 ## Reproduce
 
 ```bash
@@ -423,4 +502,5 @@ python -m research.stock_intraday && python -m research.gapfade_checks && python
 python -m research.test_vwap_ma                 # round 10, code checks (no data needed)
 python -m research.fetch_equity_minute          # round 10 data: 55 symbols from the Upstox minute dump
 python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA crossover
+python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.report_balanced   # balanced portfolio (set END in report_balanced.py to the data's last day)
 ```
