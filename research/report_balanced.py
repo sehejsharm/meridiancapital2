@@ -4,7 +4,7 @@ gold-trend (GOLDBEES while above its 200-day SMA, else cash), rebalanced monthly
 Writes reports/balanced/: index.html (charts and tables), equity.csv (daily), monthly.csv, trades.csv,
 gold_switches.csv, drawdowns.csv, metrics.csv.
 
-Run with MERIDIAN_DATA=/home/user/meridian_fwd (data to 2026-12-11).
+Run with MERIDIAN_DATA=/home/user/meridian_fwd (set END to the data's last day).
 """
 from __future__ import annotations
 
@@ -113,6 +113,15 @@ def gold_switches():
 
 def main():
     assert os.environ.get("MERIDIAN_DATA") == "/home/user/meridian_fwd"
+    build()
+
+
+def build(out=None, periods=None, marks=None, extra=None, bench_periods=()):
+    """Write the report. ``periods``: metric rows (the last one is the headline); ``marks``: where the two
+    shaded bands start; ``extra``: more fields for the page (intro, howto, labels, shade_note);
+    ``bench_periods``: period names also scored for NIFTYBEES buy and hold."""
+    OUT = out or globals()["OUT"]
+    PERIODS = periods or globals()["PERIODS"]
     os.makedirs(OUT, exist_ok=True)
     curves, trades = build_curves(1.0)
     e = F.mix(curves, W) * CAP
@@ -127,7 +136,14 @@ def main():
         seg = seg / seg.iloc[0] * CAP
         tr = closed[(closed.exit >= pd.Timestamp(a)) & (closed.exit <= pd.Timestamp(b))]
         rows.append(dict(period=name, **metrics(seg, tr)))
+    nbx = M.D()["syms"].index("NIFTYBEES")
+    nser = pd.Series(M.D()["C"][:, nbx], index=M.D()["dates"]).ffill().reindex(e65.index).ffill()
+    for name in bench_periods:
+        a, b = PERIODS[name]
+        seg = nser.loc[a:b]
+        rows.append(dict(period=f"NIFTYBEES buy and hold, {name}", **metrics(seg / seg.iloc[0] * CAP, None)))
     met = pd.DataFrame(rows)
+    full_row = json.loads(met.iloc[[len(PERIODS) - 1]].to_json(orient="records"))[0]
     sizing = dict(full_scale=F.consistency(e), real_size=F.consistency(e65))
 
     mo = e65.resample("ME").last()
@@ -157,11 +173,11 @@ def main():
 
     data = dict(dates=[str(x.date()) for x in e65.index], eq=[round(float(x)) for x in e65],
                 nifty=[round(float(x)) for x in eq.niftybees_rs], dd=[float(x) for x in eq.drawdown_pct],
-                marks={"test": "2023-01-02", "fwd": "2026-08-06"},
+                marks=marks or {"test": "2023-01-02", "fwd": "2026-08-06"}, full=full_row,
                 metrics=json.loads(met.to_json(orient="records")), monthly=json.loads(mtab.reset_index().to_json(orient="records")),
                 drawdowns=json.loads(dd.astype(str).to_json(orient="records")),
                 trades=json.loads(trades65.astype(str).to_json(orient="records")),
-                gold=json.loads(gs.astype(str).to_json(orient="records")), sizing=sizing)
+                gold=json.loads(gs.astype(str).to_json(orient="records")), sizing=sizing, **(extra or {}))
     with open(os.path.join(os.path.dirname(__file__), "report_balanced.html")) as f:
         html = f.read()
     with open(f"{OUT}/index.html", "w") as f:

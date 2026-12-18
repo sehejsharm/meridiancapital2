@@ -55,7 +55,7 @@ input[type=search] { background: var(--surface-2); color: var(--text-primary); b
 <body>
 <div class="viz-root">
 <h1>Balanced portfolio: full backtest</h1>
-<p class="sub">65% momentum stocks (round 16: 3 stocks per tranche, 3 tranches, gold-trend risk-off) and 35% gold-trend
+<p class="sub" id="intro">65% momentum stocks (round 16: 3 stocks per tranche, 3 tranches, gold-trend risk-off) and 35% gold-trend
 (GOLDBEES while above its 200-day average, otherwise a liquid fund), rebalanced back to 65/35 each month. Rs 50,000 from
 1 July 2018 to <span class="enddate"></span>, one continuous run. Train: weights and rules chosen on these years. Test: seen in earlier
 rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so not a clean test.</p>
@@ -63,7 +63,7 @@ rounds. Forward: data after 5 August 2026, which shaped round 16's gold rule, so
 <div class="tiles" id="tiles"></div>
 
 <h2>Growth of Rs 50,000</h2>
-<div class="legend"><span><i style="background:var(--series-1)"></i>Balanced portfolio</span><span><i style="background:var(--bench)"></i>NIFTYBEES (buy and hold)</span><span class="muted">Log scale. Shaded: test and forward periods.</span></div>
+<div class="legend"><span><i style="background:var(--series-1)"></i>Balanced portfolio</span><span><i style="background:var(--bench)"></i>NIFTYBEES (buy and hold)</span><span class="muted" id="shadenote">Log scale. Shaded: test and forward periods.</span></div>
 <div class="chart" id="eqc"><div class="tip"></div></div>
 
 <h2>Drawdown from previous high</h2>
@@ -93,7 +93,7 @@ at the last close. GOLDBEES and LIQUIDBEES rows are the momentum sleeve parking 
 <div class="scroll"><table id="trades"></table></div>
 
 <h2>How this was tested</h2>
-<ul class="notes">
+<ul class="notes" id="howto">
 <li>Data: NSE bhavcopy daily prices to 5 Aug 2026, Yahoo daily bars after it; split and bonus adjusted. Universe: the 200 most traded stocks known on each day (no survivorship bias); ETFs and liquid funds excluded from the stock list.</li>
 <li>Orders are decided on a day's close and filled at the next day's open with 0.1% slippage. Delivery charges are included; brokerage is Rs 0 (as at zero-brokerage brokers); Rs 20 per order lowers CAGR by about 3 points.</li>
 <li>Money parked in the liquid fund earns 4.5% a year in the gold sleeve; inside the momentum sleeve it earns nothing (conservative).</li>
@@ -107,14 +107,19 @@ const D = /*DATA*/null;
 const fmt = (x, d = 1) => (x === null || x === undefined || Number.isNaN(x)) ? '' : Number(x).toFixed(d);
 const rs = x => 'Rs ' + Math.round(x).toLocaleString('en-IN');
 const css = v => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
-const full = D.metrics[D.metrics.length - 1];
+const full = D.full || D.metrics[D.metrics.length - 1];
+if (D.intro) document.getElementById('intro').innerHTML = D.intro;
+if (D.howto) document.getElementById('howto').innerHTML = D.howto.map(x => `<li>${x}</li>`).join('');
+if (D.shade_note) document.getElementById('shadenote').textContent = D.shade_note;
+const LBL = D.labels || ['Train', 'Test', 'Fwd'];
+const mon = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short', year: 'numeric'});
 const endDate = new Date(D.dates[D.dates.length - 1] + 'T00:00:00');
 document.querySelectorAll('.enddate').forEach(el => { el.textContent = endDate.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); });
 
 // tiles
 const tiles = [
-  ['CAGR', fmt(full['cagr%']) + '%', 'Jul 2018 to ' + endDate.toLocaleDateString('en-GB', {month: 'short', year: 'numeric'})],
-  ['Max drawdown', fmt(full['maxdd%']) + '%', 'Feb-Mar 2026'],
+  ['CAGR', fmt(full['cagr%']) + '%', mon(D.dates[0]) + ' to ' + mon(D.dates[D.dates.length - 1])],
+  ['Max drawdown', fmt(full['maxdd%']) + '%', D.drawdowns && D.drawdowns.length ? mon(D.drawdowns[0].peak) + ' to ' + mon(D.drawdowns[0].trough) : ''],
   ['Sharpe', fmt(full.sharpe, 2), 'Sortino ' + fmt(full.sortino, 2)],
   ['Rs 50,000 became', rs(full.end_value_rs), fmt(full['total_return%'], 0) + '% total'],
   ['12-month windows > 0', fmt(full['pos12m%'], 0) + '%', 'worst 12m ' + fmt(full['worst12m%']) + '%'],
@@ -137,7 +142,7 @@ function lineChart(el, series, opts) {
   const it = ix(D.marks.test), ifw = ix(D.marks.fwd);
   s += `<rect x="${xs(it)}" y="${m.t}" width="${xs(ifw) - xs(it)}" height="${ih}" fill="var(--band)"/>`;
   s += `<rect x="${xs(ifw)}" y="${m.t}" width="${xs(n - 1) - xs(ifw)}" height="${ih}" fill="var(--band)" opacity="1.8"/>`;
-  s += `<text x="${xs(0) + 4}" y="${m.t + 12}">Train</text><text x="${xs(it) + 4}" y="${m.t + 12}">Test</text><text x="${xs(ifw) + 3}" y="${m.t + ih - 6}">Fwd</text>`;
+  s += `<text x="${xs(0) + 4}" y="${m.t + 12}">${LBL[0]}</text><text x="${xs(it) + 4}" y="${m.t + 12}">${LBL[1]}</text><text x="${xs(ifw) + 3}" y="${m.t + ih - 6}">${LBL[2]}</text>`;
   // grid + y labels
   for (const t of opts.ticks) {
     if (t < lo || t > hi) continue;

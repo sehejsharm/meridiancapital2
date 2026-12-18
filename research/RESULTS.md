@@ -546,6 +546,13 @@ Figures are CAGR / max drawdown.
 * -17.7%: Nov 2010 - Feb 2011.
 * -15.8%: Jan - Mar 2018, recovered only in Aug 2019.
 
+**Full report** (`report_2006.py`, `reports/balanced_2006/index.html`): one continuous run at the real
+65/35 sizing, Feb 2006 - 13 Nov 2026.
+* Rs 50,000 became Rs 29.0 lakh: 21.7% a year, max drawdown -25.6%
+  (Jan 2015 - Jan 2016), Sharpe 1.32.
+* Momentum trades: 924, PF 3.07, 46% winners.
+* NIFTYBEES over the same span: 11.5%, -59.7%, Rs 4.78 lakh.
+
 **Momentum trades closed 2006-17.** 507 trades, PF 2.29, 46% winners. The 10
 best trades made 68% of the net; VAKRANGEE alone made Rs 0.90 lakh.
 
@@ -588,5 +595,6 @@ python -m research.test_vwap_ma                 # round 10, code checks (no data
 python -m research.fetch_equity_minute          # round 10 data: 55 symbols from the Upstox minute dump
 python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA crossover
 MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.backtest_2006   # unseen 2006-2018 test
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.report_2006            # full report 2006-2026 -> reports/balanced_2006/
 python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.report_balanced   # balanced portfolio (set END in report_balanced.py to the data's last day)
 ```
