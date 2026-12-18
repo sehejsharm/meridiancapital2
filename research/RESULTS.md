@@ -568,6 +568,29 @@ best trades made 68% of the net; VAKRANGEE alone made Rs 0.90 lakh.
 * The gold sleeve did most of its work in 2008-12, when gold trended; in
   2013-15 it sat in cash.
 
+## Akshaya Nidhi as a Meridian program (`programs/akshaya_nidhi.py`, `replay_akshaya.py`, `smoke_akshaya.py`)
+
+The balanced portfolio as a single-file program in the dashboard's format (spec v1). Deployment notes, the spec
+checklist and every difference from it are in `programs/AKSHAYA_NIDHI.md`. By the owner's decision it keeps
+holdings overnight: SIGINT cancels unfilled orders and exits without selling. Paper starts with Rs 50,000.
+
+Replay of the program's own functions on the 2006-2026 bhavcopy (decisions at each close, fills at the next open):
+* momentum tranches vs `mom2.sim`: **identical on every one of 5,136 sessions** (Rs 56,06,733 both), when the
+  replay uses the backtest's rule for names that stop trading. The backtest sells them at once because it peeks
+  ahead; the program retries for 6 sessions (25.26% vs 25.50% CAGR). This showed that a rename (ANGELBRKG to
+  ANGELONE, Dec 2021) would strand a live holding, so the program now follows renames by ISIN;
+* gold book vs `sleeves.gold_sleeve`: identical on every session;
+* as deployed: **18.9% CAGR, −28.5% max drawdown** (report 21.7% / −25.5%). The gap comes from brokerage of
+  min(Rs 20, 0.1%) per order (about 1 point; the report assumed Rs 0), the 45% per-stock cap (0.2 point), and
+  0% on the gold sleeve's LIQUIDBEES (about 1 point; the report credited 4.5%, and the fund's real yield comes as
+  units the bhavcopy does not show). The month-end 65/35 reset by cash transfers costs about 0.3 point; rescaling
+  every holding instead was no closer (21.2% vs 21.4% under the backtest's costs).
+* guards over 20 years: day loss ≥ 6% on 3 days, week ≥ 10% never, the 30% drawdown halt never, losing-session
+  streak ≥ 6 eleven times (blocking the next session's buys cost nothing measurable).
+
+Not tested against the real services: NSE (not reachable from this sandbox), Angel login, scrip master, orders.
+The smoke test runs the whole program offline (fake NSE, fake Angel; paper, paper with quotes, and live paths).
+
 ## Reproduce
 
 ```bash
@@ -597,4 +620,7 @@ python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA cr
 MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.backtest_2006   # unseen 2006-2018 test
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.report_2006            # full report 2006-2026 -> reports/balanced_2006/
 python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.report_balanced   # balanced portfolio (set END in report_balanced.py to the data's last day)
+python programs/akshaya_nidhi.py --selftest     # the Meridian program's own checks (no data, no network)
+MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_akshaya   # program vs backtest
+MERIDIAN_DATA=<same root> python -m research.smoke_akshaya paper     # also: paper-quotes, live-fake (offline)
 ```
