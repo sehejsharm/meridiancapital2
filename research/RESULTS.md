@@ -591,6 +591,42 @@ Replay of the program's own functions on the 2006-2026 bhavcopy (decisions at ea
 Not tested against the real services: NSE (not reachable from this sandbox), Angel login, scrip master, orders.
 The smoke test runs the whole program offline (fake NSE, fake Angel; paper, paper with quotes, and live paths).
 
+## Round 18: more return at the same risk? (`study_boost.py`, `study_boost2.py`)
+
+The frozen portfolio (R16 tranches + gold sleeve, 65/35) against one change at a time, 2006-2026. Test: CAGR after
+rescaling each variant to the base's volatility (cash 4.5%, borrowing 15%) must beat the base by more than 0.1 point
+in **both** halves (A 2006-02..2018-06, B 2018-07..2026-11), with max drawdown no more than 2 points worse.
+Base: A 14.87% / −25.45%, B 32.49% / −13.93%, all 21.66% / −25.45%, Sharpe 1.04.
+
+Round 18a (about 70 variants): **none passed.** Vol-matched CAGR gain vs base, A / B:
+* other scores (plain 12-1, 6-1, ensemble, residual, Clenow), k 4-5, universe 100/300, equal weights, other exits:
+  worse in B, mostly in A too. k=2 −0.28 / +0.42, frog-in-pan −0.55 / +0.56, correlation cap 0.7 −0.35 / +0.33;
+* no 25% trailing stop +0.77 / −0.12; max stock vol 60% +1.39 / −1.63; stock vol target 25% +0.06 / −2.34;
+* trading the account's own equity curve (owner's question): every form lowered vol-matched return in both
+  halves. Below its 50/100/200-day average → 0% or 50% invested: −1.2 to −4.3 / −1.7 to −6.8; 8% drawdown → 50%:
+  −3.30 / −1.31; 3-month return < 0 → 50%: −1.93 / −3.76; vol target 16%: −0.92 / −0.42; vol target with up to
+  1.5x borrowing: −0.54 / −3.02 and a −37.7% drawdown. The strategy already steps aside through its own trend,
+  breadth and gold switches, so a filter on its equity sells after the loss and misses the rebound;
+* sleeve weights: 75/25 −0.04 / −0.00 (22.8% / −27.9%); 100% momentum 25.5% / −36.0%, worse after vol matching.
+
+Round 18b, robustness of the near-misses on three other sets of rebalance days (2/9/15, 3/10/16, 4/11/17):
+* **breadth regime checked only at the tranche's rebalance** (no daily breadth sell): A +2.67, +3.17, +2.57, +2.96;
+  B −0.24, −0.81, +1.14, +0.85. Whole-period CAGR +1.9 to +2.6 points, Sharpe 1.04-1.07 → 1.12-1.21, whole-period
+  drawdown equal or better, but the B half's drawdown about 1 point worse. Passes the rule on 1 of 4 day sets:
+  the most consistent candidate, **not proven**: the gain sits in 2006-2018;
+* breadth threshold 45% (daily): A +0.8 to +2.0 on all four; B +0.27, −0.02, −0.68, +0.05. Passes on 1 of 4;
+* the threshold grid (35-55%, with bands) has no plateau that helps B: 40% and below cost 1-3 points in B, 55% costs
+  3.5-7.5 points;
+* LIQUIDBEES credited 4.5% inside the tranches: +0.32 / +0.22. Not a strategy change: the fund pays its yield in
+  units the bhavcopy price does not show, so live returns should beat the replays by this much (and by about 1
+  point more on the gold sleeve's parked cash);
+* a third sleeve (round 17's ETF trend basket) at 15-25%: −0.8 to −3.6 in both halves.
+
+Fundamentals were not tested. The only free source found (`HarshitKZ/india-quarterly-results-2019-2026` on
+Hugging Face) is a 25% sample of companies from Dec 2018, BSE codes only, without share counts or balance sheets.
+A valid test needs point-in-time data back to 2006 (results with their announcement dates, shares, book value),
+e.g. CMIE Prowess, Capitaline or a paid API; screener-style current snapshots would leak the future.
+
 ## Reproduce
 
 ```bash
@@ -623,4 +659,6 @@ python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd pytho
 python programs/akshaya_nidhi.py --selftest     # the Meridian program's own checks (no data, no network)
 MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.replay_akshaya   # program vs backtest
 MERIDIAN_DATA=<same root> python -m research.smoke_akshaya paper     # also: paper-quotes, live-fake (offline)
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost    # round 18a, one change at a time
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost2   # round 18b, robustness
 ```
