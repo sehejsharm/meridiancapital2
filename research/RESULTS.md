@@ -5,7 +5,9 @@
 > (delivery), Rs 50,000, survivorship-free universe: 49 of 64 settings have PF
 > > 1.3 in both the in-sample (Jul 2017 - Dec 2022) and held-back (Jan 2023 -
 > Aug 2026) periods, whole shares and full charges included. Details in
-> "Round 8" below. Everything on index and stock options (rounds 1-7) failed.
+> "Round 8" below. Everything on index and stock options (rounds 1-7) failed,
+> and so did intraday VWAP and moving-average trading on 55 stocks/ETFs
+> (round 10).
 
 Brief: a new algorithm on a different broker, a strategy different from Ganesh
 Kavach (GK), preferably a different index, Rs 50,000 starting capital, and a
@@ -320,60 +322,80 @@ first minute or two: it is only capturable by trading inside NSE's 09:00-09:08
 pre-open call auction (fills at the equilibrium price, decided on the
 indicative price), which is a fragile, unverified execution dependency.
 
-## Round 10: the owner's VWAP and moving-average ideas, per security (`minute_bars.py`, `vwap_ma.py`, `study_vwap_ma.py`)
+## Round 10: the owner's VWAP and moving-average ideas, per security (`minute_bars.py`, `vwap_ma.py`, `study_vwap_ma.py`, `fetch_equity_minute.py`)
 
-**Status: backtests built and checked; not yet run, because no data exists for them.**
-Both ideas need intraday bars with volume for single stocks or ETFs. The
-repository has none: the index series carry no volume, and the NIFTY 50 stock
-prices were rebuilt from options. Export 1-minute candles (with volume) from a
-broker's historical API, one file per symbol, to
-`$MERIDIAN_DATA/equity_minute/<SYMBOL>.parquet` (or `.csv`). The columns are a
-timestamp plus `open high low close volume`, each candle labelled by its start time.
+**Result: both fail.**
+* Of 93,280 security x setting cells, none has PF > 1.3 in both periods.
+* The 19 that pass the in-sample rule (all moving-average) have a held-back
+  median PF of 0.59, and none of them is above 1.0.
+* Before any costs the signals are close to coin flips: median gross PF is
+  1.03-1.11, and median gross profit is 0.7-2.4 bps per trade. Charges plus
+  slippage are about 20 bps per round trip.
+* Even at zero cost, no pooled setting reaches PF 1.3 held back (best gross PF
+  1.10 VWAP, 1.19 MA).
 
-* **VWAP trend.** Uses 5-minute bars, or 30-minute bars. The last close is
-  compared with the rolling volume-weighted average price of the last 30/60/120
-  minutes. That window reaches back into the previous session, so the first
-  hour has a value. The comparison is read every 5, 15 or 30 minutes, with an
-  optional dead band of 0/0.1/0.2%.
-  * Close above the average: buy. Close below: short, or stay flat when
-    shorting is off. Long-only and long-short are both run.
-  * Entry is either on a fresh cross only, or whenever flat and the state agrees.
-* **Moving-average crossover.** Fast/slow EMA or SMA pairs on 5-minute bars:
-  5/20, 9/21, 10/50, 20/50 and 20/100. An optional volume filter allows an
-  entry only when the signal bar's volume is 1.5x its 20-day norm for that
-  time of day.
-* **Exits, shared by both.**
-  * The opposite signal (reverse, or go flat).
-  * A first-loss stop: 0.5% or 1%, or 0.5 x the previous 14 sessions' average
-    daily range.
-  * A trailing stop: off, 0.5% or 1%.
-  * Close at 15:15.
-  * No new entries after 14:45.
-* **Target, per security, from the split.** The target is one of none,
-  0.5/1/1.5/2/3%. It is chosen on each security's in-sample trades only
-  (highest PF with at least 30 trades), then applied unchanged to its held-back
-  period.
-* **Split.** By default the first 60% of each security's sessions are
-  in-sample; `--split YYYY-MM-DD` sets a fixed date instead.
-* **Pass rule (as round 4).** In-sample: at least 30 trades, PF >= 1.3, PF
-  without the 3 best trades >= 1.15. Each setting is also scored pooled across
-  all securities.
-* **Fill and costs.** Signal on a bar's close, fill at the next bar's open.
-  Stops are checked on bar highs/lows, assuming the stop came first when both
-  stop and target sit inside one bar; a gap through the stop fills at the open.
-  Product is intraday (MIS), so shorts are allowed, with whole shares and
-  Rs 50,000 per trade. Charges are full intraday charges, plus 0.05% slippage
-  per side (`--slip 0.0003` for ETFs).
-* **Grid.** 1,056 VWAP and 640 MA settings x 6 targets per security.
-* **Checks** (`test_vwap_ma.py`, synthetic prices, code only):
-  * fills, gaps, trailing stop, target and reversal on hand-built paths;
-  * charges to the paisa;
-  * changing future bars never changes past signals;
-  * on a random walk the gross PF is about 1.0 and net is below it.
+**Data.** Upstox 1-minute candles with volume, from the Hugging Face dump
+`xxparthparekhxx/indian-stock-market-minute-data` (MIT): Jan 2022 - Nov 2026,
+1,188-1,200 sessions per symbol.
+* Checks against the dump's own daily candles:
+  * Daily high rebuilt from the minutes matches within 0.2% on 98-100% of days
+    for 49 of the 55 names.
+  * Minute volume sums to 99-100% of daily volume.
+  * Six names (TATASTEEL, VEDL, TECHM, MPHASIS, BANKBARODA, CANBK) differ by a
+    constant 2-6% scale in older history, a dividend-style adjustment. It is the
+    same all day, so it does not affect intraday returns.
+  * NMDC's 2024 bonus is caught by the overnight-break guard.
+* Universe (55 symbols), chosen on 2021 daily data only: the 30 most-traded
+  stocks, the 30 most volatile of the 100 most-traded, plus NIFTYBEES and
+  BANKBEES.
+* In-sample Jan 2022 - Dec 2024; held back Jan 2025 - Nov 2026.
 
-Expectation from rounds 1, 5 and 9 is that the edge per trade is small next to
-roughly 7 bps of intraday charges plus slippage. The report prints gross and
-net basis points per trade, so the cost drag is visible directly.
+**The rules tested.**
+* **VWAP trend.** 5-minute bars (or 30-minute bars). The last close is compared
+  with the rolling VWAP of the last 30/60/120 minutes, read every 5, 15 or 30
+  minutes, with an optional dead band of 0/0.1/0.2%. Above the average: buy.
+  Below: short, or stay flat (long-only is run too). Entry is on a fresh cross
+  only, or whenever flat and the state agrees.
+* **Moving-average crossover.** EMA/SMA pairs 5/20, 9/21, 10/50, 20/50 and
+  20/100 on 5-minute bars, with an optional filter: signal-bar volume at least
+  1.5x its 20-day norm for that time of day.
+* **Exits.** The opposite signal; a first-loss stop of 0.5%, 1% or 0.5 x the
+  14-day average range; a trailing stop (off, 0.5% or 1%); close at 15:15; no
+  entries after 14:45.
+* **Target.** One of none, 0.5/1/1.5/2/3%, chosen per security on in-sample
+  trades only.
+* **Fill and costs.** Next-bar-open fills; intraday (MIS) charges; 0.05%
+  slippage per side; whole shares; Rs 50,000 per trade.
+* **Grid.** 1,056 VWAP and 640 MA settings x 6 targets x 55 securities.
+
+| | VWAP | MA crossover |
+|---|---|---|
+| Median PF in-sample / held back (net) | 0.42 / 0.40 | 0.51 / 0.45 |
+| Same before any cost (gross) | 1.04 / 1.03 | 1.11 / 1.05 |
+| Median gross / net profit per trade | 0.7 / -19.9 bps | 2.4 / -18.2 bps |
+| Median trades per security, 3 in-sample years | 2,183 | 294 |
+| Cells PF > 1.3 both periods | 0 of 58,080 | 0 of 35,200 |
+| Pass in-sample rule -> held-back PF | none pass | 19 pass -> median 0.59, max 0.87 |
+| Pooled across securities, best setting in-sample (net) | 0.63 | 0.82 |
+| Best security, median net PF in-sample | RBLBANK 0.57 | EMBDL 0.74 |
+| Long-only vs long-short (median net held back) | 0.41 / 0.42 | 0.49 / 0.49 |
+
+* **The owner's exact setting** (5-minute bars, 60-minute VWAP, read every
+  30 minutes): about 1,840 trades per security in three years (2.5 a day).
+  Gross profit 1.1 bps a trade; PF 0.43 in-sample and 0.41 held back (gross
+  1.06 / 1.04).
+* **Patterns across the grid.**
+  * Reading less often, using a longer window or adding a band raises gross
+    profit per trade, but never above about 1.7 bps.
+  * Volatile names do slightly better than the large caps and ETFs, before and
+    after costs.
+  * The chosen target was "none" in 32-39% of cells.
+* **The 19 in-sample passes.** All are 20/50 or 20/100 crossovers with the
+  volume filter, on volatile names, with 40-190 trades each. That is the
+  pattern of a few lucky trends in one period.
+* **Why this fails.** Round 9's lesson applies again: intraday trend signals
+  have a small real edge before costs, but per trade it is a tenth of what
+  retail intraday costs take.
 
 ## Reproduce
 
@@ -399,5 +421,6 @@ python -m research.study_equity && python -m research.momentum && python -m rese
 python -m research.study_etf                    # round 9, index ETFs intraday
 python -m research.stock_intraday && python -m research.gapfade_checks && python -m research.gapfade_minute   # round 9, stock gap fade
 python -m research.test_vwap_ma                 # round 10, code checks (no data needed)
-python -m research.study_vwap_ma [SYMBOL ...]   # round 10, VWAP and MA crossover (needs equity_minute/ files)
+python -m research.fetch_equity_minute          # round 10 data: 55 symbols from the Upstox minute dump
+python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA crossover
 ```

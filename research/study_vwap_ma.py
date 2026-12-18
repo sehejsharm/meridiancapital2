@@ -96,13 +96,10 @@ def one_symbol(sym):
         row.update({f"is_{k}": v for k, v in s_is.items()})
         row.update({f"oos_{k}": v for k, v in s_oos.items()})
         rows.append(row)
-        pooled.append(pd.DataFrame({"gi": gi, "date": t["date"], "is": ins, "net": t["net"], "gross": t["gross"]}))
-    return pd.DataFrame(rows), pd.concat(pooled, ignore_index=True)
-
-
-def _pf(z):
-    w, l_ = z[z > 0].sum(), -z[z < 0].sum()
-    return w / l_ if l_ > 0 else np.nan
+        for flag, m in ((True, ins), (False, ~ins)):     # totals only: pooled PF = sum of wins / sum of losses
+            z, g = t["net"][m], t["gross"][m]
+            pooled.append((gi, flag, len(z), z[z > 0].sum(), -z[z < 0].sum(), g[g > 0].sum(), -g[g < 0].sum()))
+    return pd.DataFrame(rows), pd.DataFrame(pooled, columns=["gi", "is", "n", "w", "l", "gw", "gl"])
 
 
 def report(df: pd.DataFrame, tr: pd.DataFrame):
@@ -124,9 +121,8 @@ def report(df: pd.DataFrame, tr: pd.DataFrame):
                                       gbps=("is_gbps", "median"), n=("is_n", "median"))
         print(by_sym.round(2).to_string())
     # pooled: one P&L stream per setting across all securities (targets as chosen per security)
-    g = tr.groupby(["gi", "is"])
-    pool = pd.DataFrame({"pf": g.net.apply(lambda z: _pf(z.to_numpy())), "gpf": g.gross.apply(lambda z: _pf(z.to_numpy())),
-                         "n": g.net.size()}).unstack("is")
+    g = tr.groupby(["gi", "is"]).sum()
+    pool = pd.DataFrame({"pf": g.w / g.l.where(g.l > 0), "gpf": g.gw / g.gl.where(g.gl > 0), "n": g.n}).unstack("is")
     pool.columns = [f"{a}_{'is' if b else 'oos'}" for a, b in pool.columns]
     meta = df.drop_duplicates("gi").set_index("gi")[["fam", "sig", "exit"]]
     pool = meta.join(pool)
