@@ -91,6 +91,8 @@ def _fix_splits(C, O, H, L):
             if abs(r / DEEP[k] - 1) < 0.08:
                 best = DEEP[k]
                 break
+        if best is not None and E.SPLIT_CONFIRM and not abs(rc[t, j] / best - 1) < 0.15:
+            best = None     # the close does not confirm the factor (see equity.SPLIT_CONFIRM)
         if best is not None:
             adj[:t, j] *= best
     return C * adj, O * adj, H * adj, L * adj

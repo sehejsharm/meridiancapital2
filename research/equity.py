@@ -34,6 +34,11 @@ POS_RS = 15_000.0
 MAX_POS = 3
 SLIP = 0.001
 FACTORS = np.array([1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10, 2 / 3, 3 / 4, 4 / 5, 3 / 5])
+# Split detection from the open alone also fires on crash-day gap-down opens that recover by the close
+# (13 Mar 2020, 7 Apr 2025) and on bad opening prints: ~2,300 false events in 2005-17 and ~440 in 2017-26.
+# MERIDIAN_SPLIT_CONFIRM=1 requires the close to confirm the factor (within 15%). Off by default so that
+# earlier rounds reproduce; see "Unseen history 2006-2018" in RESULTS.md.
+SPLIT_CONFIRM = os.environ.get("MERIDIAN_SPLIT_CONFIRM", "0") == "1"
 
 
 @dataclass
@@ -59,12 +64,15 @@ def panel() -> Panel:
     adj = np.ones_like(C)
     prevC = np.vstack([np.full((1, C.shape[1]), np.nan), C[:-1]])
     ratio = O / prevC
+    rclose = C / prevC
     for j in range(C.shape[1]):
         r = ratio[:, j]
         ev = np.where(np.isfinite(r) & (r < 0.85))[0]
         for t in ev:
             k = np.argmin(np.abs(FACTORS - r[t]))
             if abs(r[t] / FACTORS[k] - 1) < 0.03:
+                if SPLIT_CONFIRM and not abs(rclose[t, j] / FACTORS[k] - 1) < 0.15:
+                    continue        # a gap-down open that the close did not confirm: not a split
                 adj[:t, j] *= FACTORS[k]
     O, H, L, C = O * adj, H * adj, L * adj, C * adj
     V = V / adj

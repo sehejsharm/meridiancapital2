@@ -476,6 +476,91 @@ spent in cash.
 * Returns depend on a handful of big momentum winners and on gold's
   unusually strong 2018-26 run.
 
+## Unseen history: the frozen balanced portfolio on 2006-2018 (`backtest_2006.py`)
+
+**Result: the strategy holds up as an index beater, but much less well than
+2018-26 suggested.**
+* On 2006-2018, which nothing was ever designed on, the balanced mix made
+  **14.9% a year with a -25.4% max drawdown** (Calmar 0.59, Sharpe 0.96).
+  NIFTYBEES made 11.2% with -59.7% over the same years.
+* For comparison, 2018-26 gave 33% with -13 to -14% (Calmar about 2.4).
+* The drawdown roughly doubles and the return halves. The design-period figures
+  were the strategy's best era, not its normal one.
+
+**Data.**
+* Before 3 Jul 2017: NSE daily bhavcopy from Hugging Face
+  `lavish5555/nse-intraday-parquet` (2005 - Jul 2024). It is survivorship-free:
+  Satyam, Kingfisher, Jet Airways, DHFL, Unitech and HDIL are present.
+* On the 2.8 million rows that overlap the round-8 master (Jul 2017 -
+  Jul 2024), the two sources agree exactly on open, close and volume.
+* After 3 Jul 2017: the master, extended to 13 Nov 2026 (`forward_upstox.py`).
+* Symbol renames start a new series (INFOSYSTCH -> INFY in 2011), so a renamed
+  stock cannot be picked for about a year.
+* GOLDBEES listed in Mar 2007. Until its 200-day trend exists (late 2007), the
+  gold sleeve sits in cash and the risk-off money goes to LIQUIDBEES.
+
+**Rules.** Frozen exactly as in rounds 16-17: three tranches, the gold-trend
+sleeve, a monthly 65/35 mix. Nothing was re-tuned.
+
+**Data bug found on the way (split adjustment).**
+* The round-8 adjustment (`equity.py`), and the second pass in `mom2.py`,
+  detect a split from the open alone. That also fires on crash-day gap-down
+  opens that recover by the close (13 Mar 2020, 7 Apr 2025) and on bad
+  opening prints.
+* Each false event scales all earlier prices down. For example, NIFTYBEES
+  showed +69% for 2006 instead of +35%.
+* Detected splits that the close does not confirm: about 2,300 in 2005-17 (half
+  of all detected) and 440 in 2017-26.
+* `MERIDIAN_SPLIT_CONFIRM=1` requires the close to confirm the factor (within
+  15%). It is off by default so that earlier rounds reproduce. All figures
+  below have it on.
+* Effect on the design period (fresh start Jul 2018, real data, to
+  13 Nov 2026):
+  * Train CAGR 25.1% (was 25.0%).
+  * Test 42.1% / -13.3% (was 43.5% / -12.8%).
+  * Full 31.6% / -13.3%.
+  * Small, but the original figures were slightly flattered.
+
+| Period | Balanced 65/35 | Steady 30/35/35 | Momentum alone | NIFTYBEES |
+|---|---|---|---|---|
+| Feb 2006 - Dec 2007 (no gold ETF yet) | 16.5% / -12.6% | 9.3% / -5.7% | 20.0% / -19.6% | 46.1% / -29.9% |
+| 2008 (crash year), total | -17.5% (DD -24.3%) | -7.2% (-15.4%) | -28.7% (-32.3%) | -52.1% (-59.7%) |
+| Jan 2008 - Jun 2018 | 14.7% / -25.4% | 8.7% / -15.4% | 16.8% / -33.9% | 5.8% / -59.7% |
+| **Feb 2006 - Jun 2018 (all unseen)** | **14.9% / -25.4%, Sharpe 0.96** | 8.7% / -15.4% | 17.3% / -35.9% | 11.2% / -59.7% |
+| Jul 2018 - Aug 2026 (design period) | 33.4% / -13.9%, Sharpe 1.88 | 18.6% / -11.2% | 39.8% / -19.4% | 12.1% / -36.3% |
+| Feb 2006 - Nov 2026 (everything) | 21.7% / -25.4%, Sharpe 1.32 | 12.4% / -15.4% | 25.6% / -35.9% | 11.5% / -59.7% |
+
+Figures are CAGR / max drawdown.
+
+**Balanced mix, year by year.**
+* 2006 +16.9%, 2007 +14.7%, 2008 -17.8%, 2009 +47.1%, 2010 +8.4%,
+  2011 +24.2%, 2012 +19.9%, 2013 -5.5%, 2014 +69.3%, 2015 -22.0%,
+  2016 +6.2%, 2017 +59.8%.
+* 4 losing years out of 12 in 2006-17, against 1 out of 8 in 2018-26.
+* 82% of rolling 12-month windows ended positive (2018-26: 96%).
+
+**Deepest drawdowns (balanced).**
+* -25.4%: Jan 2015 - Jan 2016, 578 days to recover. Momentum names reversed
+  while gold was in a downtrend, so the gold sleeve sat in cash.
+* -24.3%: 2008.
+* -17.7%: Nov 2010 - Feb 2011.
+* -15.8%: Jan - Mar 2018, recovered only in Aug 2019.
+
+**Momentum trades closed 2006-17.** 507 trades, PF 2.29, 46% winners. The 10
+best trades made 68% of the net; VAKRANGEE alone made Rs 0.90 lakh.
+
+**Reading it.**
+* The edge over the index is real out of sample: about +3.7 points a year,
+  with less than half the index's drawdown.
+* The 2018-26 numbers (33%, -13%) came from an unusually good stretch for both
+  momentum and gold.
+* Planning figures for this strategy should be roughly 15-22% CAGR with
+  drawdowns of 25%. Losing years of -18% to -22% happen (2008, 2015).
+* Before tax: short-term gains at 20% take several more points (about 6
+  points at 2018-26 returns).
+* The gold sleeve did most of its work in 2008-12, when gold trended; in
+  2013-15 it sat in cash.
+
 ## Reproduce
 
 ```bash
@@ -502,5 +587,6 @@ python -m research.stock_intraday && python -m research.gapfade_checks && python
 python -m research.test_vwap_ma                 # round 10, code checks (no data needed)
 python -m research.fetch_equity_minute          # round 10 data: 55 symbols from the Upstox minute dump
 python -m research.study_vwap_ma --split 2025-01-01   # round 10, VWAP and MA crossover
+MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 python -m research.backtest_2006   # unseen 2006-2018 test
 python -m research.forward_upstox && MERIDIAN_DATA=/home/user/meridian_fwd python -m research.report_balanced   # balanced portfolio (set END in report_balanced.py to the data's last day)
 ```
