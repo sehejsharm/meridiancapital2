@@ -72,6 +72,8 @@ TREND_SMA = 200                # buy only above the 200-day average
 EXIT_SMA = 100                 # sell on a close below the 100-day average
 TRAIL_STOP = 0.25              # sell on a close below 75% of the highest close since entry
 BREADTH_ON = 0.50              # risk-on while >= 50% of the top 200 close above their 200-day average
+REGIME_DAILY = True            # True: sell all stocks on any close with breadth below 50%; False: only at the
+                               # tranche's rebalance (the "Trishul RB" paper variant, research round 18b)
 SAFE_FRAC = 0.98               # share of a tranche put in the safe ETF when risk-off
 GOLD_SMA_MIN = 160             # min sessions for the safe-asset gold average (tranches)
 GOLD_TREND_MIN = 150           # min sessions for the gold-sleeve average
@@ -382,7 +384,7 @@ def tranche_decide(book: dict, v: dict, isreb: bool, pending=frozenset()) -> lis
             why = "STOP"
         elif c < v["sma100"][ix[s]]:
             why = "SMA"
-        elif not on:
+        elif not on and REGIME_DAILY:
             why = "REGIME"
         if why:
             sells[s] = [h["qty"], why]
@@ -1126,6 +1128,20 @@ def holdings_summary(st: dict, ltp: dict) -> dict | None:
             "opened_ts": min(r["opened_ts"] for r in rows), "holdings": rows}
 
 
+def slip_bps(side: str, fill: float, ref: float) -> float:
+    """Fill against a reference price, in basis points; positive = worse than the reference."""
+    if not (fin(fill) and fin(ref) and ref > 0):
+        return NAN
+    return (fill / ref - 1) * 1e4 * (1 if side == "BUY" else -1)
+
+
+def slippage_summary(st: dict) -> dict | None:
+    """Live fills against the session's official open (the price the backtest assumes, plus 10 bps)."""
+    s = st.get("slip") or {}
+    n = s.get("n", 0)
+    return {"fills": n, "avg_bps": round(s["sum"] / n, 1), "assumed_bps": SLIPPAGE * 1e4} if n else None
+
+
 def build_status(st: dict, now: datetime, *, halted=False, ltp=None, money=None, note="", signal_view="",
                  breadth=None, state="RUNNING", reason="") -> dict:
     if state == "STOPPED":
@@ -1151,6 +1167,7 @@ def build_status(st: dict, now: datetime, *, halted=False, ltp=None, money=None,
         "books": {b["name"]: {"cash": round(b["cash"], 2), "equity": round(book_equity(b), 2),
                               "holdings": len(b["hold"])} for b in st["books"]},
         "queued_orders": len(st["queue"]), "last_data_day": st["last_data_day"], "note": note,
+        "slippage": slippage_summary(st),
         "position": holdings_summary(st, ltp or {}),
         "money": money,
     }
@@ -1201,7 +1218,7 @@ def startup_block(mode: str, capital: float) -> None:
                  f"rebalance  : T1/T2/T3 on trading days {', '.join(str(o + 1) for o in TRANCHE_OFFSETS)} of the month; "
                  f"sleeves reset to {MOM_WEIGHT:.0%}/{GOLD_WEIGHT:.0%} at month end",
                  f"exits      : close < {1 - TRAIL_STOP:.0%} of highest close, close < {EXIT_SMA}-day average, "
-                 f"breadth < {BREADTH_ON:.0%}",
+                 f"breadth < {BREADTH_ON:.0%} " + ("(daily)" if REGIME_DAILY else "(at the tranche's rebalance only)"),
                  f"risk-off   : {SAFE_FRAC:.0%} to {GOLD} if above its {TREND_SMA}-day average, else {LIQUID}",
                  f"orders     : at the open from {ENTRY_START} (late restarts until {ENTRY_CUTOFF}), market, delivery",
                  "overnight  : holdings are kept; SIGINT cancels unfilled orders and does not sell",
@@ -1645,6 +1662,8 @@ class App:
                         if o["tries"] >= SELL_RETRY_DAYS:
                             o["status"] = "DROPPED"
                         continue
+            o["ref_open"] = (quote or {}).get("open") or None   # the official open, once the auction has printed
+            o["ref_px"] = px
             oid = self.broker.place(o["sym"], o["side"], o["qty"])
             st["orders_today"] += 1
             if not oid:
@@ -1675,7 +1694,18 @@ class App:
                     continue
                 status, filled, avg, text = s
                 if status == "complete" or (status in ("cancelled", "rejected") and filled > 0):
-                    log(f"{o['sym']} FILLED {filled} @ {avg:.2f}")
+                    ref = o.get("ref_open") or o.get("ref_px") or NAN
+                    bps = slip_bps(o["side"], avg, ref)
+                    if fin(bps):
+                        sl = st.setdefault("slip", {"n": 0, "sum": 0.0})
+                        sl["n"] += 1
+                        sl["sum"] += bps
+                        log(f"{o['sym']} FILLED {filled} @ {avg:.2f} ({bps:+.0f} bps vs "
+                            f"{'the open' if o.get('ref_open') else 'the quote'} {ref:.2f}; "
+                            f"average {sl['sum'] / sl['n']:+.0f} bps over {sl['n']} fills, backtest assumes "
+                            f"{SLIPPAGE * 1e4:.0f})")
+                    else:
+                        log(f"{o['sym']} FILLED {filled} @ {avg:.2f}")
                     self.book_fill(o, filled, avg, now.date().isoformat(), now_ist().isoformat(timespec="seconds"))
                     o["status"], o["filled"] = "FILLED", filled
                     if filled < o["qty"] and o["side"] == "SELL":
@@ -1684,6 +1714,9 @@ class App:
                                             "exec": (now.date() + timedelta(days=1)).isoformat()})
                 elif status == "rejected":
                     log(f"{o['sym']} REJECTED by Angel: {text}")
+                    if o["side"] == "SELL":
+                        log("WARNING: a sell of a delivery holding was refused. If DDPI/POA is not active on the "
+                            "Angel account, authorise the holding (eDIS) in the Angel app before the next open")
                     o["tries"] = o.get("tries", 0) + 1
                     if o["side"] == "SELL" and o["tries"] < SELL_RETRY_DAYS:
                         o["status"], o["broker_id"] = "QUEUED", None
@@ -1868,6 +1901,10 @@ def selftest() -> int:
                                                          + 0.18 * 10_000 * (0.0000297 + 1e-6))) < 1e-9)
     ck("sell charges include DP", abs(charges(10_000, True, 0.0) - charges(10_000, False, 0.0) - (DP_CHARGE - 1.5)) < 1e-9)
     ck("brokerage capped", brokerage(100_000) == BROKERAGE_RS and abs(brokerage(5_000) - 5.0) < 1e-9)
+    ck("slippage sign: dearer buy and cheaper sell are both positive",
+       abs(slip_bps("BUY", 100.2, 100.0) - 20) < 1e-6 and abs(slip_bps("SELL", 99.8, 100.0) - 20) < 1e-6)
+    ck("slippage summary", slippage_summary({"slip": {"n": 4, "sum": 60.0}})["avg_bps"] == 15.0
+       and slippage_summary({}) is None and not fin(slip_bps("BUY", 100.0, NAN)))
 
     # split adjustment: a real 1:2 split is adjusted, a crash-day gap down that recovers is not
     C = np.array([[100.0, 100], [102, 101], [51.5, 70], [52, 99]])
@@ -1933,7 +1970,10 @@ def selftest() -> int:
     b = new_book("T1", "mom", 0.0)
     held(b, "AAA", 10, 100, 120)
     o = tranche_decide(b, view({"AAA": 115.0, "GOLDBEES": 50, "LIQUIDBEES": 1000}, breadth=0.4), False)
-    ck("regime exit, not blocked", o[0]["reason"] == "REGIME" and "AAA" not in b["blocked"])
+    if REGIME_DAILY:
+        ck("regime exit, not blocked", o[0]["reason"] == "REGIME" and "AAA" not in b["blocked"])
+    else:
+        ck("no regime exit between rebalances", o == [])
     # rebalance: 3 targets by score, inverse-vol weights, cap 2/k
     b = new_book("T1", "mom", 30_000.0)
     cl = {"A": 100.0, "B": 100.0, "C": 100.0, "D": 100.0, "GOLDBEES": 50.0, "LIQUIDBEES": 1000.0}

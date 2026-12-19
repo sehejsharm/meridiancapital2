@@ -52,8 +52,11 @@ def raw_panel():
 
 
 def replay(P, F, start, end, *, books, brk_mom, brk_gold, reserve, use_cap, mix, gold_cash_yield=0.0,
-           lookahead_exit=False, streak_halt=None):
-    """lookahead_exit: a name that stops trading (rename, delisting) is sold at its last price at once if it
+           lookahead_exit=False, streak_halt=None, dd_halt=None, fill="open"):
+    """dd_halt: the program's drawdown halt (no new buys while equity < peak x (1 - dd_halt)); None = off.
+    fill: "open" = next session's open (the program); "close_same" = the deciding session's close (orders sent
+    near the close on that day's prices); "close_next" = the next session's close.
+    lookahead_exit: a name that stops trading (rename, delisting) is sold at its last price at once if it
     does not trade again within 6 sessions, as research/mom2.sim does (it peeks ahead). Without it, the
     program's rule: retry for SELL_RETRY_DAYS sessions, then out at the last price."""
     dates = F["dates"]
@@ -70,7 +73,12 @@ def replay(P, F, start, end, *, books, brk_mom, brk_gold, reserve, use_cap, mix,
 
         def px(s):
             j = ix.get(s)
-            p = float(O[j]) if j is not None else np.nan
+            if fill == "open":
+                p = float(O[j]) if j is not None else np.nan
+            elif fill == "close_next":
+                p = float(F["C"][t, j]) if j is not None else np.nan
+            else:
+                p = float(F["C"][t - 1, j]) if j is not None else np.nan
             if lookahead_exit and j is not None and not np.isfinite(p) and not np.isfinite(F["C"][t:t + 6, j]).any():
                 p = float(F["close_ff"][t, j])
             return p
@@ -82,6 +90,8 @@ def replay(P, F, start, end, *, books, brk_mom, brk_gold, reserve, use_cap, mix,
             sit_out = False
         elif deferred:
             queue, deferred = queue + deferred, []
+        if dd_halt and eq and eq[-1] < max(eq) * (1 - dd_halt):
+            queue = [o for o in queue if o["side"] != "BUY"]
         n0 = len(trades)
         for k, brk in (("mom", brk_mom), ("gold", brk_gold)):
             bk = [b for b in books if b["kind"] == k]

@@ -637,6 +637,20 @@ Trishul as deployed (replay of `programs/trishul.py`, Feb 2006 to Nov 2026), par
 * tax at today's rates (short-term 20%, long-term 12.5% above Rs 1.25 lakh), paid from the account each July:
   16.95% at Rs 50,000, 17.81% at Rs 10 lakh. Median holding 32 days; 2-3% of sells are long-term.
 
+## Round 19b: drawdown halt, order timing, Trishul RB as deployed (`study_ops.py`)
+
+Same base as round 19 (Rs 50,000, parked gold cash at 4.5%): 20.01% / −26.53%.
+* drawdown halt (no new buys below peak × (1 − x)): 30% and 35% never fire (identical to no halt); 25% fires
+  Dec 2008, 16.74%; 20% May 2008, 14.43%; 15% Jan 2008, 7.03%. A halt near the bottom costs the recovery;
+* fill timing: at the deciding close 20.03%, at the next close 19.67%, against 20.01% at the next open. Daily data
+  cannot show the spread or auction effects that separate them, so the open stays;
+* Trishul RB (breadth regime only at each tranche's rebalance, `programs/trishul_rb.py`): 21.88% / −25.15%,
+  2006-2018 16.16% vs 13.24%, 2018-2026 30.89% vs 30.83%, 1,039 sells vs 1,083. Its tranches match
+  `mom2.sim(R16, regime_daily=False)` on every session.
+
+Program changes: live slippage against the official open (Journal and status), a DDPI/eDIS hint when a sell is
+refused, `REGIME_DAILY` with the generated RB variant, and `research/tax_report.py` for a yearly gains summary.
+
 ## Reproduce
 
 ```bash
@@ -672,4 +686,6 @@ MERIDIAN_DATA=<same root> python -m research.smoke_trishul paper     # also: pap
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost    # round 18a, one change at a time
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost2   # round 18b, robustness
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_levers   # round 19, account size, brokerage, slippage, tax
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_ops      # round 19b, halt, fill timing, Trishul RB
+python -m research.make_trishul_rb     # regenerate programs/trishul_rb.py after editing trishul.py
 ```
