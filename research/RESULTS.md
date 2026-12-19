@@ -627,6 +627,16 @@ Hugging Face) is a 25% sample of companies from Dec 2018, BSE codes only, withou
 A valid test needs point-in-time data back to 2006 (results with their announcement dates, shares, book value),
 e.g. CMIE Prowess, Capitaline or a paid API; screener-style current snapshots would leak the future.
 
+## Round 19: operating levers on the program's own code (`study_levers.py`)
+
+Trishul as deployed (replay of `programs/trishul.py`, Feb 2006 to Nov 2026), parked gold cash earning 4.5%:
+20.01% CAGR, −26.5% max drawdown at Rs 50,000, about 1,080 sells. One lever at a time:
+* account size: Rs 2 lakh 21.15%, Rs 10 lakh 21.63%, Rs 50 lakh 21.73% (whole-share rounding, fixed DP charge);
+* brokerage Rs 0: +0.92 point at Rs 50,000, +0.09 at Rs 10 lakh;
+* slippage at the open (0.1% assumed): 0.05% 20.72%, 0.25% 18.49%, 0.5% 15.82%, about 1.4 points a year per 0.1%;
+* tax at today's rates (short-term 20%, long-term 12.5% above Rs 1.25 lakh), paid from the account each July:
+  16.95% at Rs 50,000, 17.81% at Rs 10 lakh. Median holding 32 days; 2-3% of sells are long-term.
+
 ## Reproduce
 
 ```bash
@@ -661,4 +671,5 @@ MERIDIAN_DATA=<root with joined 2005-2026 bhavcopy> MERIDIAN_SPLIT_CONFIRM=1 pyt
 MERIDIAN_DATA=<same root> python -m research.smoke_trishul paper     # also: paper-quotes, live-fake (offline)
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost    # round 18a, one change at a time
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost2   # round 18b, robustness
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_levers   # round 19, account size, brokerage, slippage, tax
 ```
