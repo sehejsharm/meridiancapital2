@@ -644,12 +644,31 @@ Same base as round 19 (Rs 50,000, parked gold cash at 4.5%): 20.01% / −26.53%.
   Dec 2008, 16.74%; 20% May 2008, 14.43%; 15% Jan 2008, 7.03%. A halt near the bottom costs the recovery;
 * fill timing: at the deciding close 20.03%, at the next close 19.67%, against 20.01% at the next open. Daily data
   cannot show the spread or auction effects that separate them, so the open stays;
-* Trishul RB (breadth regime only at each tranche's rebalance, `programs/trishul_rb.py`): 21.88% / −25.15%,
+* RB, breadth regime only at each tranche's rebalance (3 tranches): 21.88% / −25.15%,
   2006-2018 16.16% vs 13.24%, 2018-2026 30.89% vs 30.83%, 1,039 sells vs 1,083. Its tranches match
   `mom2.sim(R16, regime_daily=False)` on every session.
 
 Program changes: live slippage against the official open (Journal and status), a DDPI/eDIS hint when a sell is
 refused, `REGIME_DAILY` with the generated RB variant, and `research/tax_report.py` for a yearly gains summary.
+
+## Round 20: untuned parts and combinations (`study_round20.py`)
+
+Backtest engine, the study_boost test (CAGR at the base's volatility in both halves, drawdown within 2 points).
+Base A 14.87 / B 32.49, all 21.66% / −25.45%. Gains at the same risk, A / B:
+* tranches: 1 (day 1) +1.10 / +1.45 but drawdown −28.6%; 2 −0.04 / +1.09; 4 (days 1/6/11/16) +0.64 / +0.78 but −28.6%;
+* regime from the index (NIFTYBEES above its 200-day average) +1.13 / −8.32; breadth and index −0.22 / −6.70;
+* risk-off to the best of gold / gilt / liquid +0.33 / −2.88; gold only while beating liquid +0.33 / −0.42;
+* gold sleeve average 100 days −1.12 / −0.77, 150 +0.24 / −2.18, 250 −0.10 / −0.50, always in gold +0.10 / +0.26;
+* 65/35 reset quarterly +0.02 / −0.07, on a 5-point drift +0.09 / +0.03;
+* RB (breadth at rebalance only) +2.67 / −0.24; with no trail stop +3.39 / −0.70, breadth 45% +3.04 / −0.43,
+  max volatility 60% +3.68 / −1.13, k=2 +2.01 / −0.71;
+* **RB + 4 tranches: +3.95 / +1.15, 24.49% / −24.67%, Sharpe 1.19.** On three shifted sets of days: A +3.40,
+  +4.48, +3.20; B +0.07, +0.99, +1.94; drawdown better each time. The only variant ahead in both halves on all
+  four day sets.
+
+Program replay as deployed (Rs 50,000 / 2 lakh / 10 lakh): Trishul 20.01 / 21.15 / 21.63%, RB (3 tranches) 21.88 /
+22.89 / 23.22%, RB + 4 tranches 23.19 / 24.04 / 24.50%, 4 tranches alone 20.63 / 21.79 / 22.30% with a −28 to −29.5%
+drawdown. `programs/trishul_rb.py` is now RB + 4 tranches; its tranches match `mom2.sim` on every session.
 
 ## Reproduce
 
@@ -687,5 +706,6 @@ MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boos
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boost2   # round 18b, robustness
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_levers   # round 19, account size, brokerage, slippage, tax
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_ops      # round 19b, halt, fill timing, Trishul RB
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_round20  # round 20
 python -m research.make_trishul_rb     # regenerate programs/trishul_rb.py after editing trishul.py
 ```

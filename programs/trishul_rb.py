@@ -1,8 +1,9 @@
 """TRISHUL RB: Meridian program (format spec v1, see MERIDIAN_PROGRAM_FORMAT.md)
 
-Generated from trishul.py by research/make_trishul_rb.py: the same program with REGIME_DAILY = False, so a
-breadth reading below 50% sells a tranche's stocks only at that tranche's rebalance, not on any day.
-Meant for paper beside the live Trishul.
+Generated from trishul.py by research/make_trishul_rb.py: the same program with two changes. A breadth
+reading below 50% sells a tranche's stocks only at that tranche's rebalance, not on any day
+(REGIME_DAILY = False), and the momentum sleeve has four tranches, rebalancing on trading days 1, 6, 11
+and 16 (TRANCHE_OFFSETS). Meant for paper beside the live Trishul.
 
 A slow, long-only NSE delivery portfolio. Two sleeves, re-weighted to 65 / 35 at each month end:
 
@@ -62,7 +63,7 @@ VERSION = "Trishul RB v1"
 # ── strategy (frozen from research rounds 16-17: do not tune here) ──────────
 MOM_WEIGHT = 0.65              # momentum sleeve share, reset at each month end
 GOLD_WEIGHT = 0.35             # gold-trend sleeve share
-TRANCHE_OFFSETS = (0, 7, 13)   # trading day of the month (0 = first) on which T1, T2, T3 rebalance
+TRANCHE_OFFSETS = (0, 5, 10, 15)   # trading day of the month (0 = first) on which T1, T2, T3... rebalance
 UNIVERSE_N = 200               # most traded stocks by 60-day median traded value
 KEEP_RANK = 300                # columns kept for computing (any symbol ever this liquid in the window)
 MIN_PRICE = 20.0
@@ -1214,12 +1215,12 @@ def _on_sigint(signum, frame) -> None:
 
 def startup_block(mode: str, capital: float) -> None:
     for line in (f"version    : {VERSION}", f"mode       : {mode}",
-                 f"capital    : Rs {capital:,.0f} ({MOM_WEIGHT:.0%} momentum in 3 tranches, {GOLD_WEIGHT:.0%} gold trend)",
+                 f"capital    : Rs {capital:,.0f} ({MOM_WEIGHT:.0%} momentum in {len(TRANCHE_OFFSETS)} tranches, {GOLD_WEIGHT:.0%} gold trend)",
                  f"universe   : top {UNIVERSE_N} NSE stocks by 60-day median traded value, price >= Rs {MIN_PRICE:.0f}, "
                  f"above {TREND_SMA}-day average, ETFs excluded",
                  f"selection  : {TOP_K} per tranche by {SCORE_LOOKBACK}-day return skipping {SCORE_SKIP} / volatility, "
                  f"kept while in top {int(round(TOP_K * BUFFER))}, inverse-volatility weights",
-                 f"rebalance  : T1/T2/T3 on trading days {', '.join(str(o + 1) for o in TRANCHE_OFFSETS)} of the month; "
+                 f"rebalance  : {'/'.join(f'T{i + 1}' for i in range(len(TRANCHE_OFFSETS)))} on trading days {', '.join(str(o + 1) for o in TRANCHE_OFFSETS)} of the month; "
                  f"sleeves reset to {MOM_WEIGHT:.0%}/{GOLD_WEIGHT:.0%} at month end",
                  f"exits      : close < {1 - TRAIL_STOP:.0%} of highest close, close < {EXIT_SMA}-day average, "
                  f"breadth < {BREADTH_ON:.0%} " + ("(daily)" if REGIME_DAILY else "(at the tranche's rebalance only)"),
@@ -1318,7 +1319,8 @@ class App:
                 cap = min(LIVE_CAPITAL_LIMIT, cash)
             st = new_state(cap)
             st["mixed_for"] = now_ist().strftime("%Y-%m")
-            log(f"new {self.mode} account: Rs {cap:,.0f} split T1/T2/T3 {MOM_WEIGHT / 3:.1%} each, G {GOLD_WEIGHT:.0%}")
+            log(f"new {self.mode} account: Rs {cap:,.0f} split into {len(TRANCHE_OFFSETS)} tranches of "
+                f"{MOM_WEIGHT / len(TRANCHE_OFFSETS):.1%} each, G {GOLD_WEIGHT:.0%}")
         self.st = st
         save_state(st)
 

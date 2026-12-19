@@ -30,7 +30,7 @@ import pandas as pd
 
 from research import equity as E
 
-PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", "trishul.py")
+PROGRAM = os.path.join(os.path.dirname(__file__), "..", "programs", os.environ.get("SMOKE_PROGRAM", "trishul.py"))
 START = datetime(2026, 9, 28, 9, 4)      # Monday; month end on Wednesday 30 Sep -> sleeve reset on 1 Oct
 DAYS = 5
 SPEED = 600.0

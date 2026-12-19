@@ -5,7 +5,7 @@
 Trishul as deployed at Rs 50,000 (parked gold cash earning 4.5%, as in study_levers):
 * the drawdown halt (no new buys while equity < peak x (1 - x)) at 15-35% and off;
 * fills at the next open (the program), at the deciding session's close, at the next session's close;
-* Trishul RB: the breadth regime checked only at each tranche's rebalance (programs/trishul_rb.py).
+* RB: the breadth regime checked only at each tranche's rebalance (3 tranches).
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ VARS = {
     "halt at 35%": dict(dd_halt=0.35),
     "fill at the deciding close": dict(fill="close_same"),
     "fill at the next close": dict(fill="close_next"),
-    "Trishul RB (breadth at rebalance only)": dict(regime_daily=False),
+    "RB, 3 tranches (breadth at rebalance only)": dict(regime_daily=False),
 }
 
 
