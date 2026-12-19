@@ -707,5 +707,6 @@ MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_boos
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_levers   # round 19, account size, brokerage, slippage, tax
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_ops      # round 19b, halt, fill timing, Trishul RB
 MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.study_round20  # round 20
+MERIDIAN_DATA=<same root> MERIDIAN_SPLIT_CONFIRM=1 python -m research.compare_rb      # Trishul vs Trishul RB as deployed, growth curves
 python -m research.make_trishul_rb     # regenerate programs/trishul_rb.py after editing trishul.py
 ```
